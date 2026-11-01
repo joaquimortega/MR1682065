@@ -321,7 +321,7 @@ theorem IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I {Λ : Set ℂ} (hsep : IsSe
 
 ### 4.1 As implemented (2026-11-02)
 
-All 25 frozen declarations are proved; no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound` only. The three files have 200 + 164 + 362 = 726 lines. The proofs follow §1. Deviations and additions:
+All 28 `sorry`s of the scaffold (31 frozen theorems, 4 definitions) are proved; no `sorry` remains, axioms `propext`, `Classical.choice`, `Quot.sound` only. The three files have 200 + 164 + 362 = 726 lines. The proofs follow §1. Deviations and additions:
 
 - **Helpers.**
   - `Basic`: `preimage_conj_ball_ofReal` (`conj⁻¹' D(x,r) = D(x,r)`), `expIm_density_le_one`, `measurable_expIm_density`, and `volume_reIoo_imIcc` (area of `(a,b) × [c,d]`, via `Complex.measurableEquivRealProd` and `MeasurePreserving.measure_preimage_equiv`). The rectangle lemma serves both the strip (§1.4) and the counting in rectangles (§1.6.5).
