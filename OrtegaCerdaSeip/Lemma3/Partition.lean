@@ -69,91 +69,338 @@ def multErr (m : ℝ → ℝ) (g : ℝ → ℝ) (j : ℤ) : ℝ :=
 theorem IsMultWeight.le_b {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) : a ≤ b :=
   (hw.le 0).trans (hw.ge 0)
 
+theorem IsMultWeight.nonneg {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (t : ℝ) :
+    0 ≤ m t :=
+  hw.pos.le.trans (hw.le t)
+
+theorem IsMultWeight.b_pos {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) : 0 < b :=
+  hw.pos.trans_le hw.le_b
+
+theorem IsMultWeight.norm_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (t : ℝ) :
+    ‖m t‖ ≤ b := by
+  rw [Real.norm_eq_abs, abs_of_nonneg (hw.nonneg t)]; exact hw.ge t
+
 theorem IsMultWeight.intervalIntegrable {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     (x y : ℝ) : IntervalIntegrable m volume x y := by
-  sorry
+  have : IntervalIntegrable (fun _ ↦ b) volume x y := intervalIntegrable_const
+  refine this.mono_fun hw.measurable.aestronglyMeasurable (ae_of_all _ fun t ↦ ?_)
+  rw [Real.norm_eq_abs b, abs_of_nonneg (by linarith [hw.le t, hw.pos, hw.ge t])]
+  exact hw.norm_le t
+
+/-- A bounded measurable factor preserves interval integrability. -/
+theorem IsMultWeight.intervalIntegrable_mul {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    {g : ℝ → ℝ} {x y : ℝ} (hg : IntervalIntegrable g volume x y) :
+    IntervalIntegrable (fun t ↦ g t * m t) volume x y :=
+  ⟨hg.1.mul_bdd hw.measurable.aestronglyMeasurable (ae_of_all _ hw.norm_le),
+    hg.2.mul_bdd hw.measurable.aestronglyMeasurable (ae_of_all _ hw.norm_le)⟩
+
+theorem IsMultWeight.integrable_mul {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    {g : ℝ → ℝ} {μ : Measure ℝ} (hg : Integrable g μ) : Integrable (fun t ↦ g t * m t) μ :=
+  hg.mul_bdd hw.measurable.aestronglyMeasurable (ae_of_all _ hw.norm_le)
+
+theorem multPrim_zero (m : ℝ → ℝ) : multPrim m 0 = 0 :=
+  intervalIntegral.integral_same
+
+theorem multPrim_sub_eq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (x y : ℝ) :
+    multPrim m y - multPrim m x = ∫ t in x..y, m t := by
+  unfold multPrim
+  rw [intervalIntegral.integral_interval_sub_left (hw.intervalIntegrable _ _)
+    (hw.intervalIntegrable _ _)]
 
 theorem multPrim_sub_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {x y : ℝ}
     (hxy : x ≤ y) :
     a * (y - x) ≤ multPrim m y - multPrim m x ∧ multPrim m y - multPrim m x ≤ b * (y - x) := by
-  sorry
+  rw [multPrim_sub_eq hw]
+  constructor
+  · have := intervalIntegral.integral_mono_on hxy intervalIntegrable_const
+      (hw.intervalIntegrable x y) (fun t _ ↦ hw.le t)
+    simpa [mul_comm] using this
+  · have := intervalIntegral.integral_mono_on hxy (hw.intervalIntegrable x y)
+      intervalIntegrable_const (fun t _ ↦ hw.ge t)
+    simpa [mul_comm] using this
 
 theorem continuous_multPrim {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
-    Continuous (multPrim m) := by
-  sorry
+    Continuous (multPrim m) :=
+  intervalIntegral.continuous_primitive (fun x y ↦ hw.intervalIntegrable x y) 0
 
 theorem strictMono_multPrim {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     StrictMono (multPrim m) := by
-  sorry
+  intro x y hxy
+  have := (multPrim_sub_bounds hw hxy.le).1
+  nlinarith [hw.pos, mul_pos hw.pos (sub_pos.mpr hxy)]
 
 /-! ## The partition -/
 
+theorem surjective_multPrim {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    Function.Surjective (multPrim m) := by
+  refine (continuous_multPrim hw).surjective ?_ ?_
+  · refine tendsto_atTop_mono' atTop ?_ (tendsto_id.const_mul_atTop hw.pos)
+    filter_upwards [eventually_ge_atTop 0] with x hx
+    have := (multPrim_sub_bounds hw hx).1
+    rw [multPrim_zero, sub_zero, sub_zero] at this
+    exact this
+  · refine tendsto_atBot_mono' atBot ?_ (tendsto_id.const_mul_atBot hw.pos)
+    filter_upwards [eventually_le_atBot 0] with x hx
+    have := (multPrim_sub_bounds hw hx).1
+    rw [multPrim_zero] at this
+    simp only [id]
+    linarith
+
+theorem multPt_eq_of {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j : ℤ} {x : ℝ}
+    (hx : multPrim m x = j) : multPt m j = x := by
+  unfold multPt
+  have : {y : ℝ | (j : ℝ) ≤ multPrim m y} = Ici x := by
+    ext y
+    show (j : ℝ) ≤ multPrim m y ↔ x ≤ y
+    rw [← hx]
+    exact (strictMono_multPrim hw).le_iff_le
+  rw [this, csInf_Ici]
+
 theorem multPrim_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     multPrim m (multPt m j) = j := by
-  sorry
+  obtain ⟨x, hx⟩ := surjective_multPrim hw j
+  rw [multPt_eq_of hw hx, hx]
 
-theorem multPt_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) : multPt m 0 = 0 := by
-  sorry
+theorem multPt_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) : multPt m 0 = 0 :=
+  multPt_eq_of hw (by rw [multPrim_zero]; simp)
 
 theorem strictMono_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     StrictMono (multPt m) := by
-  sorry
+  intro j k hjk
+  rw [← (strictMono_multPrim hw).lt_iff_lt, multPrim_multPt hw, multPrim_multPt hw]
+  exact_mod_cast hjk
 
 /-- `∫_{I_j} m = 1`. -/
 theorem integral_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     ∫ t in multPt m j..multPt m (j + 1), m t = 1 := by
-  sorry
+  rw [← multPrim_sub_eq hw, multPrim_multPt hw, multPrim_multPt hw]
+  push_cast; ring
 
 /-- `1/b ≤ |I_j| ≤ 1/a`. -/
 theorem multPt_succ_sub_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     1 / b ≤ multPt m (j + 1) - multPt m j ∧ multPt m (j + 1) - multPt m j ≤ 1 / a := by
-  sorry
+  have h := multPrim_sub_bounds hw (strictMono_multPt hw (lt_add_one j)).le
+  rw [multPrim_multPt hw, multPrim_multPt hw] at h
+  push_cast at h
+  have hb := hw.b_pos
+  have ha := hw.pos
+  constructor
+  · rw [div_le_iff₀ hb]; linarith
+  · rw [le_div_iff₀ ha]; linarith
 
 /-- `|x_j| ≥ |j|/b`. -/
 theorem abs_multPt_ge {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     |(j : ℝ)| / b ≤ |multPt m j| := by
-  sorry
+  have hb := hw.b_pos
+  rw [div_le_iff₀ hb]
+  have hM := multPrim_multPt hw j
+  rcases le_total 0 (multPt m j) with h | h
+  · have := multPrim_sub_bounds hw h
+    rw [multPrim_zero, hM] at this
+    rw [abs_of_nonneg h, abs_le]
+    constructor <;> nlinarith [hw.pos]
+  · have := multPrim_sub_bounds hw h
+    rw [multPrim_zero, hM] at this
+    rw [abs_of_nonpos h, abs_le]
+    constructor <;> nlinarith [hw.pos]
 
 /-- `x ∈ I_{j(x)} = [x_{j(x)}, x_{j(x)+1})`. -/
 theorem multIdx_mem {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (x : ℝ) :
     multPt m (multIdx m x) ≤ x ∧ x < multPt m (multIdx m x + 1) := by
-  sorry
+  have h1 := Int.floor_le (multPrim m x)
+  have h2 := Int.lt_floor_add_one (multPrim m x)
+  unfold multIdx
+  constructor
+  · rw [← (strictMono_multPrim hw).le_iff_le, multPrim_multPt hw]; exact h1
+  · rw [← (strictMono_multPrim hw).lt_iff_lt, multPrim_multPt hw]; push_cast; exact h2
 
 theorem multIdx_eq_iff {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {x : ℝ} {j : ℤ} :
     multIdx m x = j ↔ x ∈ Ico (multPt m j) (multPt m (j + 1)) := by
-  sorry
+  constructor
+  · rintro rfl; exact multIdx_mem hw x
+  · rintro ⟨h1, h2⟩
+    unfold multIdx
+    rw [Int.floor_eq_iff]
+    constructor
+    · rw [← multPrim_multPt hw j]; exact (strictMono_multPrim hw).monotone h1
+    · have := (strictMono_multPrim hw) h2
+      rw [multPrim_multPt hw] at this
+      push_cast at this
+      exact this
 
 /-! ## The barycentres -/
+
+theorem multBary_sub_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+    multBary m j - multPt m j =
+      ∫ t in multPt m j..multPt m (j + 1), (t - multPt m j) * m t := by
+  have h1 : IntervalIntegrable (fun t ↦ t * m t) volume (multPt m j) (multPt m (j + 1)) :=
+    hw.intervalIntegrable_mul (continuous_id.intervalIntegrable _ _)
+  have h2 : IntervalIntegrable (fun t ↦ multPt m j * m t) volume (multPt m j)
+      (multPt m (j + 1)) := (hw.intervalIntegrable _ _).const_mul _
+  simp_rw [sub_mul]
+  rw [intervalIntegral.integral_sub h1 h2, intervalIntegral.integral_const_mul,
+    integral_multPt hw, mul_one]
+  rfl
+
+theorem multPt_sub_multBary {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+    multPt m (j + 1) - multBary m j =
+      ∫ t in multPt m j..multPt m (j + 1), (multPt m (j + 1) - t) * m t := by
+  have h1 : IntervalIntegrable (fun t ↦ t * m t) volume (multPt m j) (multPt m (j + 1)) :=
+    hw.intervalIntegrable_mul (continuous_id.intervalIntegrable _ _)
+  have h2 : IntervalIntegrable (fun t ↦ multPt m (j + 1) * m t) volume (multPt m j)
+      (multPt m (j + 1)) := (hw.intervalIntegrable _ _).const_mul _
+  simp_rw [sub_mul]
+  rw [intervalIntegral.integral_sub h2 h1, intervalIntegral.integral_const_mul,
+    integral_multPt hw, mul_one]
+  rfl
 
 /-- `γ_j` is at distance `≥ a/(2b²)` from both endpoints of `I_j`. -/
 theorem multBary_mem {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     multPt m j + a / (2 * b ^ 2) ≤ multBary m j ∧
       multBary m j + a / (2 * b ^ 2) ≤ multPt m (j + 1) := by
-  sorry
+  set x₀ := multPt m j
+  set x₁ := multPt m (j + 1)
+  have hL := (multPt_succ_sub_bounds hw j).1
+  have hb := hw.b_pos
+  have ha := hw.pos
+  have hlow : a / (2 * b ^ 2) ≤ a * (x₁ - x₀) ^ 2 / 2 := by
+    have h1 : (1 / b) ^ 2 ≤ (x₁ - x₀) ^ 2 := pow_le_pow_left₀ (by positivity) hL 2
+    have h2 : a / (2 * b ^ 2) = a * (1 / b) ^ 2 / 2 := by field_simp
+    rw [h2]; gcongr
+  have hx : x₀ ≤ x₁ := (strictMono_multPt hw (lt_add_one j)).le
+  have hc : IntervalIntegrable (fun t : ℝ ↦ t) volume x₀ x₁ := continuous_id.intervalIntegrable _ _
+  constructor
+  · have e := multBary_sub_multPt hw j
+    have : ∫ t in x₀..x₁, (t - x₀) * a ≤ ∫ t in x₀..x₁, (t - x₀) * m t :=
+      intervalIntegral.integral_mono_on hx ((hc.sub intervalIntegrable_const).mul_const _)
+        (hw.intervalIntegrable_mul (hc.sub intervalIntegrable_const))
+        (fun t ht ↦ mul_le_mul_of_nonneg_left (hw.le t) (sub_nonneg.mpr ht.1))
+    have hv : ∫ t in x₀..x₁, (t - x₀) * a = a * (x₁ - x₀) ^ 2 / 2 := by
+      simp [intervalIntegral.integral_mul_const, intervalIntegral.integral_sub, integral_id]
+      ring
+    linarith
+  · have e := multPt_sub_multBary hw j
+    have : ∫ t in x₀..x₁, (x₁ - t) * a ≤ ∫ t in x₀..x₁, (x₁ - t) * m t :=
+      intervalIntegral.integral_mono_on hx ((intervalIntegrable_const.sub hc).mul_const _)
+        (hw.intervalIntegrable_mul (intervalIntegrable_const.sub hc))
+        (fun t ht ↦ mul_le_mul_of_nonneg_left (hw.le t) (sub_nonneg.mpr ht.2))
+    have hv : ∫ t in x₀..x₁, (x₁ - t) * a = a * (x₁ - x₀) ^ 2 / 2 := by
+      rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_sub (f := fun _ ↦ x₁)
+        (g := fun x ↦ x) intervalIntegrable_const hc]
+      simp [integral_id]
+      ring
+    linarith
 
 /-- `γ_k − γ_j ≥ a/b²` for `j < k`. -/
 theorem multBary_sub_ge {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j k : ℤ} (hjk : j < k) :
     a / b ^ 2 ≤ multBary m k - multBary m j := by
-  sorry
+  have h1 := (multBary_mem hw j).2
+  have h2 := (multBary_mem hw k).1
+  have h3 : multPt m (j + 1) ≤ multPt m k := (strictMono_multPt hw).monotone (by omega)
+  have : a / b ^ 2 = a / (2 * b ^ 2) + a / (2 * b ^ 2) := by ring
+  linarith
 
 theorem strictMono_multBary {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     StrictMono (multBary m) := by
-  sorry
+  intro j k hjk
+  have := multBary_sub_ge hw hjk
+  have : 0 < a / b ^ 2 := div_pos hw.pos (pow_pos hw.b_pos 2)
+  linarith
 
 /-- `0 ∉ Γ` (`0 = x_0` is an endpoint, `γ_j` is interior). -/
 theorem zero_notMem_multGamma {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     (0 : ℝ) ∉ multGamma m := by
-  sorry
+  rintro ⟨j, hj⟩
+  have hc : 0 < a / (2 * b ^ 2) := div_pos hw.pos (by positivity [hw.b_pos])
+  have h0 := multPt_zero hw
+  rcases le_or_gt 0 j with h | h
+  · have h1 := (multBary_mem hw j).1
+    have h2 : multPt m 0 ≤ multPt m j := (strictMono_multPt hw).monotone h
+    linarith
+  · have h1 := (multBary_mem hw j).2
+    have h2 : multPt m (j + 1) ≤ multPt m 0 := (strictMono_multPt hw).monotone (by omega)
+    linarith
 
 /-- `Γ` is separated (for the paper's `σ`). -/
 theorem isSeparated_multGamma {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     IsSeparated ((fun t : ℝ ↦ (t : ℂ)) '' multGamma m) := by
-  sorry
+  set c := a / b ^ 2 with hc_def
+  have hc : 0 < c := div_pos hw.pos (pow_pos hw.b_pos 2)
+  refine ⟨c / (1 + c), by positivity, ?_⟩
+  rintro _ ⟨_, ⟨j, rfl⟩, rfl⟩ _ ⟨_, ⟨k, rfl⟩, rfl⟩ hne
+  have hjk : j ≠ k := by rintro rfl; exact hne rfl
+  have hd : c ≤ |multBary m j - multBary m k| := by
+    rcases lt_or_gt_of_ne hjk with h | h
+    · rw [abs_sub_comm, abs_of_pos (by linarith [multBary_sub_ge hw h])]
+      exact multBary_sub_ge hw h
+    · rw [abs_of_pos (by linarith [multBary_sub_ge hw h])]
+      exact multBary_sub_ge hw h
+  unfold sigmaDist
+  rw [Complex.conj_ofReal, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith
 
 /-- `∑_j γ_j⁻² < ∞`. -/
 theorem summable_multBary_inv_sq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     Summable fun j : ℤ ↦ (multBary m j)⁻¹ ^ 2 := by
-  sorry
+  have hb := hw.b_pos
+  have hbound : ∀ j : ℤ, (|(j : ℝ)| - 1) / b ≤ |multBary m j| := by
+    intro j
+    rcases le_or_gt 0 j with h | h
+    · have h1 := (multBary_mem hw j).1
+      have h2 := abs_multPt_ge hw j
+      have h3 : multPt m 0 ≤ multPt m j := (strictMono_multPt hw).monotone h
+      rw [multPt_zero hw] at h3
+      have hc : 0 < a / (2 * b ^ 2) := div_pos hw.pos (by positivity)
+      rw [abs_of_nonneg h3] at h2
+      rw [abs_of_pos (a := multBary m j) (by linarith)]
+      have : (|(j : ℝ)| - 1) / b ≤ |(j : ℝ)| / b := by gcongr; linarith
+      linarith
+    · have h1 := (multBary_mem hw j).2
+      have h2 := abs_multPt_ge hw (j + 1)
+      have h3 : multPt m (j + 1) ≤ multPt m 0 := (strictMono_multPt hw).monotone (by omega)
+      rw [multPt_zero hw] at h3
+      have hc : 0 < a / (2 * b ^ 2) := div_pos hw.pos (by positivity)
+      rw [abs_of_nonpos h3] at h2
+      rw [abs_of_neg (a := multBary m j) (by linarith)]
+      have hj : |((j + 1 : ℤ) : ℝ)| = |(j : ℝ)| - 1 := by
+        have : (j : ℝ) + 1 ≤ 0 := by exact_mod_cast (show j + 1 ≤ 0 by omega)
+        push_cast
+        rw [abs_of_nonpos this, abs_of_neg (by linarith)]
+        ring
+      rw [hj] at h2
+      linarith
+  refine Summable.of_norm_bounded_eventually (g := fun j : ℤ ↦ 4 * b ^ 2 * (1 / (j : ℝ) ^ 2))
+    ((Real.summable_one_div_int_pow.mpr one_lt_two).mul_left _) ?_
+  have hfin : {j : ℤ | ¬ 2 ≤ |j|}.Finite := by
+    refine (Set.finite_Icc (-1 : ℤ) 1).subset fun j hj ↦ ?_
+    simp only [Set.mem_ofPred_eq, not_le] at hj
+    rw [abs_lt] at hj
+    exact ⟨by omega, by omega⟩
+  filter_upwards [hfin.compl_mem_cofinite] with j hj
+  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_not] at hj
+  have hj' : (2 : ℝ) ≤ |(j : ℝ)| := by exact_mod_cast hj
+  have h1 := hbound j
+  have hpos : 0 < (|(j : ℝ)| - 1) / b := div_pos (by linarith) hb
+  have h2 : |(j : ℝ)| / (2 * b) ≤ (|(j : ℝ)| - 1) / b := by
+    rw [div_le_div_iff₀ (by positivity) hb]; nlinarith
+  have h3 : |(j : ℝ)| / (2 * b) ≤ |multBary m j| := h2.trans h1
+  have hjpos : 0 < |(j : ℝ)| / (2 * b) := by positivity
+  rw [norm_pow, norm_inv, Real.norm_eq_abs, inv_pow]
+  calc (|multBary m j| ^ 2)⁻¹ ≤ ((|(j : ℝ)| / (2 * b)) ^ 2)⁻¹ := by
+        gcongr
+    _ = 4 * b ^ 2 * (1 / (j : ℝ) ^ 2) := by
+        rw [div_pow, ← sq_abs (j : ℝ)]
+        field_simp
+        ring
+
+theorem norm_sub_ofReal_le_of_abs_le {z : ℂ} {s t : ℝ} (h : |z.re - s| ≤ |z.re - t|) :
+    ‖z - s‖ ≤ ‖z - t‖ := by
+  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), Complex.sq_norm, Complex.sq_norm,
+    Complex.normSq_apply, Complex.normSq_apply]
+  simp only [sub_re, ofReal_re, sub_im, ofReal_im, sub_zero]
+  have := sq_le_sq.mpr h
+  nlinarith
 
 /-- The nearest points of `Γ` to `z` with `Re z ∈ I_k` are among `γ_{k−1}, γ_k, γ_{k+1}`:
 every `γ_j` with `|j − k| ≥ 2` is farther than one of them. -/
@@ -161,7 +408,29 @@ theorem norm_sub_multBary_far {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m
     (hj : 2 ≤ |j - multIdx m z.re|) :
     (‖z - multBary m (multIdx m z.re + 1)‖ ≤ ‖z - multBary m j‖ ∧ multIdx m z.re < j) ∨
       (‖z - multBary m (multIdx m z.re - 1)‖ ≤ ‖z - multBary m j‖ ∧ j < multIdx m z.re) := by
-  sorry
+  set k := multIdx m z.re
+  have hk := multIdx_mem hw z.re
+  have hmono := (strictMono_multPt hw).monotone
+  rcases le_or_gt k j with h | h
+  · left
+    have hj : k + 2 ≤ j := by rw [abs_of_nonneg (by omega)] at hj; omega
+    refine ⟨norm_sub_ofReal_le_of_abs_le ?_, by omega⟩
+    have h1 := multBary_mem hw (k + 1)
+    have h2 := multBary_mem hw j
+    have h3 : multPt m (k + 1 + 1) ≤ multPt m j := hmono (by omega)
+    have hc : 0 < a / (2 * b ^ 2) := div_pos hw.pos (by positivity [hw.b_pos])
+    rw [abs_of_neg (by linarith), abs_of_neg (by linarith)]
+    linarith
+  · right
+    have hj : j + 2 ≤ k := by rw [abs_of_neg (by omega)] at hj; omega
+    refine ⟨norm_sub_ofReal_le_of_abs_le ?_, h⟩
+    have h1 := multBary_mem hw (k - 1)
+    have h2 := multBary_mem hw j
+    have h3 : multPt m (j + 1) ≤ multPt m (k - 1) := hmono (by omega)
+    have h4 : multPt m (k - 1 + 1) ≤ multPt m k := hmono (by omega)
+    have hc : 0 < a / (2 * b ^ 2) := div_pos hw.pos (by positivity [hw.b_pos])
+    rw [abs_of_pos (by linarith), abs_of_pos (by linarith)]
+    linarith
 
 /-! ## The Peano kernel -/
 
