@@ -1,4 +1,5 @@
 import OrtegaCerdaSeip.Products.Blaschke
+import OrtegaCerdaSeip.Products.Canonical
 
 /-!
 # M06 (Products) — Blaschke products of Carleson sequences
@@ -8,6 +9,8 @@ See `blueprint/M06_Products.md`, §1.9–§1.12.
 For `Λ ⊆ ℂ⁺` satisfying the two-sided Carleson condition of the paper:
 * `sum_poisson_le_of_carleson`: `∑_{w} Im z Im w/|z − w̄|² ≤ 5C` (Poisson bound, dyadic shells);
 * `isBlaschkeSeq_of_carleson`: separation + Carleson ⇒ `∑ |Im w|/|w|² < ∞`;
+* `isGenusOneData_re_inv_of_carleson`: the paper's `F_A = ∏ (1 − z/λ) e^{z Re(1/λ)}` converges
+  (`∑ |λ|⁻² < ∞`, `∑ |Im(1/λ)| < ∞`) for separated Carleson `Λ ∌ 0`;
 * `exists_norm_blaschkeProd_ge`: `|B(z)| ≥ c(δ) > 0` when `ρ(z, Λ) ≥ δ`
   (`log(1/ρ) ≤ (1 − ρ²)/(2δ²)` and `1 − ρ² = 4 Im z Im w/|z − w̄|²`);
 * with **pseudo-hyperbolic separation** (`IsHypSeparated`) in addition: uniform separation
@@ -79,6 +82,14 @@ theorem sum_poisson_le_of_carleson {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im)
 `blaschkeProd` (for `Λ ∩ ℝ = ∅`). -/
 theorem isBlaschkeSeq_of_carleson {Λ : Set ℂ} (hsep : IsSeparated Λ)
     (hC : IsTwoSidedCarlesonSeq Λ) (hreal : ∀ w ∈ Λ, w.im ≠ 0) : IsBlaschkeSeq Λ := by
+  sorry
+
+/-- Separation and the two-sided Carleson condition make `F_A = ∏_{λ ∈ Λ} (1 − z/λ) e^{z Re(1/λ)}`
+(p. 407) a convergent genus-one product: `∑ |λ|⁻² < ∞` and `∑ |Re(1/λ) − 1/λ| = ∑ |Im λ|/|λ|² < ∞`.
+-/
+theorem isGenusOneData_re_inv_of_carleson {Λ : Set ℂ} (hsep : IsSeparated Λ)
+    (hC : IsTwoSidedCarlesonSeq Λ) (h0 : (0 : ℂ) ∉ Λ) :
+    IsGenusOneData Λ (fun w ↦ ((w⁻¹).re : ℂ)) := by
   sorry
 
 /-! ## Lower bounds for `|B|` -/
