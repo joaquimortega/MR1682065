@@ -174,7 +174,7 @@ Together with Weyl's lemma, 1.7.2 and 1.7.3 show that `v` is holomorphic in `ℂ
 
 ## 2. Lean statements
 
-All compile; proofs `sorry` except `jonesExponent_self` (`simp`) and the copied `Foundations/HoloKernel.lean`, which is fully proved.
+All statements below compile and are proved; see §5 for the implementation notes. (At the scaffold stage every proof was `sorry` except `jonesExponent_self` and the copied `Foundations/HoloKernel.lean`.)
 
 ```lean
 -- OrtegaCerdaSeip/Jones/LayerCake.lean
