@@ -6,7 +6,8 @@ import OrtegaCerdaSeip.Foundations.Weyl
 See `blueprint/M05_Lemma4.md` (§1.4).
 
 * `IsWeakDbarSolMeasure.add`: `∂̄u₁ = σν₁`, `∂̄u₂ = σν₂` ⇒ `∂̄(u₁ + u₂) = σ(ν₁ + ν₂)`;
-* `IsWeakDbarSolMeasure.reflect`: if `∂̄u = σν` then `∂̄(conj ∘ u ∘ conj) = (conj ∘ σ ∘ conj) · conj_*ν`.
+* `IsWeakDbarSolMeasure.reflect`: if `∂̄u = σν` then
+  `∂̄(conj ∘ u ∘ conj) = (conj ∘ σ ∘ conj) · conj_*ν`.
   This turns the solution for the part of `μ` in `Im z ≥ 10` into the one for `Im z ≤ -10`
   (the paper's `v₂`, "analogously", p. 410);
 * `IsWeakDbarSolMeasure.differentiableOn`: a solution that is continuous off a closed set `L`
@@ -58,21 +59,22 @@ theorem dbar_reflectFun {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt ℝ f
   ring
 
 /-- `conj` maps `cocompact ℂ` to itself. -/
-theorem tendsto_conj_cocompact : Tendsto (starRingEnd ℂ) (cocompact ℂ) (cocompact ℂ) :=
+theorem tendsto_starRingEnd_cocompact : Tendsto (starRingEnd ℂ) (cocompact ℂ) (cocompact ℂ) :=
   Complex.conjLIE.toHomeomorph.map_cocompact.le
 
 theorem tendsto_reflectFun {f : ℂ → ℂ} {ε : ℝ}
     (h : Tendsto (fun z ↦ ‖f z‖ * Real.exp (-ε * |z.im|)) (cocompact ℂ) (𝓝 0)) :
     Tendsto (fun z ↦ ‖reflectFun f z‖ * Real.exp (-ε * |z.im|)) (cocompact ℂ) (𝓝 0) :=
-  Tendsto.congr (fun z ↦ by simp [reflectFun, Complex.conj_im]) (h.comp tendsto_conj_cocompact)
+  Tendsto.congr (fun z ↦ by simp [reflectFun, Complex.conj_im])
+    (h.comp tendsto_starRingEnd_cocompact)
 
-theorem measurePreserving_conj : MeasurePreserving (starRingEnd ℂ) (volume : Measure ℂ) volume :=
+theorem volume_preserving_conj : MeasurePreserving (starRingEnd ℂ) (volume : Measure ℂ) volume :=
   Complex.conjLIE.measurePreserving
 
-theorem measurableEmbedding_conj : MeasurableEmbedding (starRingEnd ℂ) :=
+theorem measurableEmbedding_starRingEnd : MeasurableEmbedding (starRingEnd ℂ) :=
   Complex.conjLIE.toHomeomorph.measurableEmbedding
 
-theorem locallyIntegrable_reflectFun {u : ℂ → ℂ} (hu : LocallyIntegrable u) :
+theorem reflectFun_locallyIntegrable {u : ℂ → ℂ} (hu : LocallyIntegrable u) :
     LocallyIntegrable (reflectFun u) := by
   rw [locallyIntegrable_iff] at hu ⊢
   intro K hK
@@ -86,7 +88,8 @@ theorem locallyIntegrable_reflectFun {u : ℂ → ℂ} (hu : LocallyIntegrable u
     ext z; simp
   have h1 : IntegrableOn (u ∘ starRingEnd ℂ) K := by
     rw [← hpre]
-    exact (measurePreserving_conj.integrableOn_comp_preimage measurableEmbedding_conj).2 (hu _ hK')
+    exact (volume_preserving_conj.integrableOn_comp_preimage
+      measurableEmbedding_starRingEnd).2 (hu _ hK')
   exact h1.congr' (Complex.continuous_conj.comp_aestronglyMeasurable h1.1)
     (Eventually.of_forall fun z ↦ by simp [OCS.reflectFun])
 
@@ -95,7 +98,7 @@ theorem IsWeakDbarSolMeasure.reflect {u : ℂ → ℂ} {ν : Measure ℂ} {σ : 
     (h : IsWeakDbarSolMeasure u ν σ) :
     IsWeakDbarSolMeasure (reflectFun u) (ν.map (starRingEnd ℂ)) (reflectFun σ) := by
   obtain ⟨hloc, hweak⟩ := h
-  refine ⟨locallyIntegrable_reflectFun hloc, fun β hβ hβc ↦ ?_⟩
+  refine ⟨reflectFun_locallyIntegrable hloc, fun β hβ hβc ↦ ?_⟩
   set α := reflectFun β with hα_def
   have hα : ContDiff ℝ (⊤ : ℕ∞) α :=
     (conjCLE : ℂ ≃L[ℝ] ℂ).contDiff.comp (hβ.comp (conjCLE : ℂ ≃L[ℝ] ℂ).contDiff)
@@ -107,14 +110,14 @@ theorem IsWeakDbarSolMeasure.reflect {u : ℂ → ℂ} {ν : Measure ℂ} {σ : 
     rw [hα_def, dbar_reflectFun (by simpa using hβd (conj (conj z))), Complex.conj_conj,
       Complex.conj_conj]
   have hL : ∫ z, reflectFun u z * dbar β z = conj (∫ w, u w * dbar α w) := by
-    have h1 := measurePreserving_conj.integral_comp measurableEmbedding_conj
+    have h1 := volume_preserving_conj.integral_comp measurableEmbedding_starRingEnd
       (fun w ↦ u w * dbar α w)
     rw [← h1, ← integral_conj]
     congr 1
     ext z
     rw [hdb z, reflectFun, map_mul]
   have hR : ∫ z, β z * reflectFun σ z ∂(ν.map (starRingEnd ℂ)) = conj (∫ w, α w * σ w ∂ν) := by
-    rw [measurableEmbedding_conj.integral_map, ← integral_conj]
+    rw [measurableEmbedding_starRingEnd.integral_map, ← integral_conj]
     congr 1
     ext w
     simp [hα_def, reflectFun, map_mul]

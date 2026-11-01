@@ -41,8 +41,8 @@ theorem differentiable_sinKernelFactor (ε : ℝ) (ζ : ℂ) :
 
 theorem sinKernelFactor_self {ε : ℝ} (hε : ε ≠ 0) (ζ : ℂ) : sinKernelFactor ε ζ ζ = 1 := by
   have hd : HasDerivAt (fun z ↦ Complex.sin (ε * (z - ζ))) (Complex.cos (ε * (ζ - ζ)) * ε) ζ :=
-    (Complex.hasDerivAt_sin _).comp ζ (((hasDerivAt_id ζ).sub_const ζ).const_mul (ε : ℂ) |>.congr_deriv
-      (by simp))
+    (Complex.hasDerivAt_sin _).comp ζ
+      (((hasDerivAt_id ζ).sub_const ζ).const_mul (ε : ℂ) |>.congr_deriv (by simp))
   have hε' : (ε : ℂ) ≠ 0 := by exact_mod_cast hε
   rw [sinKernelFactor, dslope_same, hd.deriv]
   simp [hε']
@@ -469,8 +469,9 @@ theorem enorm_sinKernel_le_inv_sq {ε : ℝ} (hε : 0 < ε) {w : ℂ} {B : ℝ} 
   gcongr
 
 /-- **The kernel on a horizontal strip.**  If `|Im w| ≤ B` on the strip `a ≤ Im w ≤ a'`, then
-`∫_{a ≤ Im w ≤ a'} |k(w)| dm(w) ≤ e^{εB} (2 + 12 (a' - a)/(π ε))`: near `0` use `|k| ≤ e^{εB}/(π|w|)`,
-away from `0` use `|k| ≤ e^{εB}/(πε|w|²)` and the tail bound for the Carleson measure `m|_strip`. -/
+`∫_{a ≤ Im w ≤ a'} |k(w)| dm(w) ≤ e^{εB} (2 + 12 (a' - a)/(π ε))`: near `0` use
+`|k| ≤ e^{εB}/(π|w|)`, away from `0` use `|k| ≤ e^{εB}/(πε|w|²)` and the tail bound for the
+Carleson measure `m|_strip` (M03). -/
 theorem lintegral_sinKernel_strip_le {ε : ℝ} (hε : 0 < ε) {a a' B : ℝ} (haa' : a ≤ a')
     (hB : ∀ w : ℂ, a ≤ w.im → w.im ≤ a' → |w.im| ≤ B) :
     ∫⁻ w in {w : ℂ | a ≤ w.im ∧ w.im ≤ a'}, ‖sinKernel ε w‖ₑ ≤
@@ -596,8 +597,8 @@ theorem integrable_sinKernel_sub_mul {ε : ℝ} (hε : 0 < ε) {θ : ℂ → ℂ
     (hθ : AEStronglyMeasurable θ volume) {b M : ℝ} (hb : 0 ≤ b) (hθM : ∀ ζ, ‖θ ζ‖ ≤ M)
     (hθb : ∀ ζ, θ ζ ≠ 0 → |ζ.im| ≤ b) (z : ℂ) :
     Integrable (fun ζ ↦ sinKernel ε (z - ζ) * θ ζ) := by
-  refine ⟨((measurable_sinKernel ε).comp (measurable_const.sub measurable_id)).aestronglyMeasurable.mul
-    hθ, ?_⟩
+  refine ⟨((measurable_sinKernel ε).comp
+    (measurable_const.sub measurable_id)).aestronglyMeasurable.mul hθ, ?_⟩
   rw [hasFiniteIntegral_iff_enorm]
   exact (lintegral_enorm_sinKernel_sub_mul_le hε hb hθM hθb z).trans_lt ENNReal.ofReal_lt_top
 
@@ -629,8 +630,8 @@ theorem continuous_kerSol_volume {ε : ℝ} (hε : 0 < ε) {g : ℂ → ℂ} (hg
     by_cases hB : 0 ≤ B
     · refine ⟨(measurable_sinKernel ε).aestronglyMeasurable, ?_⟩
       rw [hasFiniteIntegral_iff_enorm]
-      exact (lintegral_sinKernel_strip_le hε (by linarith) (fun w h1 h2 ↦ abs_le.2 ⟨h1, h2⟩)).trans_lt
-        ENNReal.ofReal_lt_top
+      exact (lintegral_sinKernel_strip_le hε (by linarith)
+        (fun w h1 h2 ↦ abs_le.2 ⟨h1, h2⟩)).trans_lt ENNReal.ofReal_lt_top
     · have : {w : ℂ | -B ≤ w.im ∧ w.im ≤ B} = ∅ := by
         ext w; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and, not_le]
         intro h; linarith
