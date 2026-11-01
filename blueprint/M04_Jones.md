@@ -174,7 +174,7 @@ Together with Weyl's lemma, 1.7.2 and 1.7.3 show that `v` is holomorphic in `ℂ
 
 ## 2. Lean statements
 
-All compile; proofs `sorry` except `jonesExponent_self` (`simp`) and the copied `Foundations/HoloKernel.lean`, which is fully proved.
+All statements below compile and are proved; see §5 for the implementation notes. (At the scaffold stage every proof was `sorry` except `jonesExponent_self` and the copied `Foundations/HoloKernel.lean`.)
 
 ```lean
 -- OrtegaCerdaSeip/Jones/LayerCake.lean
@@ -371,3 +371,55 @@ theorem integral_holo_mul_dbar_div {Ω : Set ℂ} (hΩ : IsOpen Ω) {H : ℂ →
 | `continuousOn_jonesSol` | 50 | `continuousAt_of_dominated` with a constant bound; `Metric.infDist_pos_iff_notMem_closure`, `IsClosed.closure_eq`. |
 
 **Risks.** Moderate. All arguments are elementary, but there are many integrability side conditions. The only conceptual step is the layer-cake lemma, whose proof is self-contained. Total estimate: 800–1000 lines.
+
+---
+
+## 5. Implementation notes (formal proof)
+
+All statements of §2 are proved (0 `sorry` in `Jones/*.lean`; 893 lines in total). The only
+`sorryAx` in `#print axioms` comes from M03: `jonesPot_self_le` and, through it,
+`norm_jonesKernel_le_strip` and `norm_jonesSol_le_strip` use `IsCarlesonLarge.lintegral_poisson_le`.
+Everything else depends only on `propext`, `Classical.choice`, `Quot.sound`.
+
+Deviations from §1:
+- **1.1.1** (`measure_setOf_measure_le_le`). No case analysis on `sup D`. The proof uses
+  `m(h⁻¹ D) ≤ (h_*m)(D)` (`Measure.le_map_apply`, no measurability needed) and inner regularity of
+  the finite measure `h_*m` on `ℝ` (`MeasurableSet.measure_eq_iSup_isCompact_of_ne_top`). A
+  non-empty compact `K ⊆ D` has `max K = sSup K ∈ D` (`IsCompact.sSup_mem`), so
+  `(h_*m)(K) ≤ G(max K) ≤ s`.
+- **1.1.4**. Tonelli is applied to the indicator of the measurable set `{(a, s) | f a < s}`.
+  Measurability of `F` comes from `Monotone.measurable` for `t ↦ (h_*m)(Iic t)`.
+- **1.3**. The case `Im ζ < 10` needs no separate treatment except in `jonesPot_self_le`. The helper
+  `ae_restrict_im_le` gives `10 ≤ Im w ≤ Im ζ` for a.e. `w` on `{Im w ≤ Im ζ}`. When `Im ζ < 10`,
+  the restricted measure is `0` (`restrict_im_le_eq_zero`).
+- **1.5.3**. `lintegral_withDensity_eq_lintegral_mul_non_measurable` replaces
+  `lintegral_withDensity_eq_lintegral_mul`. This avoids proving that `ζ ↦ e^{−P(z, Im ζ)}` is
+  measurable.
+- **1.6.2** (`jonesSol_decay`). The proof first derives `h10` from `hL10` and `ρ(Lᶜ) = 0`. With
+  `R₁ = max(R₀, 0)` it takes `C = (8/π) R₁ e^{ρ(ℂ)/20} ρ(ℂ)` and `R = 2R₁ + 1`, and uses
+  `norm_integral_le_of_norm_le_const`.
+- **1.7.2**. The measurability, local integrability and Fubini steps are separate lemmas:
+  - `stronglyMeasurable_jonesSol`;
+  - `setLIntegral_enorm_jonesKernel_le` and `lintegral_setLIntegral_enorm_jonesKernel_le`, the bound
+    `C_ρ(2π + |Q|)ρ(ℂ)`, with `C_ρ = jonesConst ρ`;
+  - `locallyIntegrableOn_jonesSol`;
+  - `integrable_jonesKernel_mul_dbar`, integrability of `k θ ∂̄β` on `m × ρ`, via `lintegral_prod_symm`.
+- **1.7.3**. A ball `D(z₀, r) ⊆ Lᶜ` (`Metric.isOpen_iff`) replaces `dist(z₀, L)`, so the case
+  `L = ∅` needs no separate treatment. The dominating constant is `C_ρ/(r/2)`.
+  `continuousAt_jonesKernel` is a separate lemma.
+- **Linter.** The `Measure` section of `Basic.lean` sets
+  `set_option linter.unusedSectionVars false`. Some frozen statements there (`jonesPot_nonneg`,
+  `jonesPot_self_le`, `jonesPot_eq_toReal`) carry an `[IsFiniteMeasure ρ]` that their proofs do not
+  use.
+
+New helper declarations:
+- `Basic.lean`: `im_sub_conj_eq_add`, `add_im_le_norm_sub_conj`, `norm_jonesWeight_le`,
+  `norm_I_div_sub_conj_le`, `jonesWeight_le_poisson`, `measurableSet_im_le`,
+  `measurable_jonesWeight`, `ae_restrict_im_le`, `restrict_im_le_eq_zero`,
+  `integrable_I_div_sub_conj`, `integrable_jonesWeight`, `measurable_jonesExponent`,
+  `hasDerivAt_jonesExponent_integrand`, `half_im_le_of_mem_ball`.
+- `Estimates.lean`: `norm_jonesKernel_eq` (the exact modulus of the kernel), `exp_jonesPot_sub_le`.
+- `Weak.lean`: `measurable_jonesKernel_mul`, `stronglyMeasurable_jonesSol`, `jonesConst`,
+  `jonesConst_nonneg`, `setLIntegral_enorm_jonesKernel_le`,
+  `lintegral_setLIntegral_enorm_jonesKernel_le`, `locallyIntegrableOn_jonesSol`,
+  `integrable_jonesKernel_mul_dbar`, `continuousAt_jonesKernel`.
