@@ -572,6 +572,133 @@ theorem blaschkeProd_eq_zero_iff_lower {Λ : Set ℂ} (hlow : ∀ w ∈ Λ, w.im
   · intro h
     exact ⟨z, h, rfl⟩
 
+/-- `ρ ≤ 1` on the closed upper half-plane. -/
+theorem pseudoHyp_le_one {z w : ℂ} (hz : 0 ≤ z.im) (hw : 0 < w.im) : pseudoHyp z w ≤ 1 := by
+  have hD : 0 < ‖z - conj w‖ := norm_pos_iff.2 (sub_conj_ne_zero_of_im_pos' hz hw)
+  have hid := sq_norm_sub_conj_sub_sq_norm_sub z w
+  have hle : ‖z - w‖ ≤ ‖z - conj w‖ := by
+    have : ‖z - w‖ ^ 2 ≤ ‖z - conj w‖ ^ 2 := by nlinarith
+    exact (pow_le_pow_iff_left₀ (norm_nonneg _) hD.le two_ne_zero).1 this
+  exact (div_le_one hD).2 hle
+
+/-- The Möbius map `φ_w(ζ) = (w − w̄ζ)/(1 − ζ)` from the unit disc onto `ℂ⁺`, inverse of
+`z ↦ (z − w)/(z − w̄)`. -/
+def moebiusUpper (w ζ : ℂ) : ℂ :=
+  (w - conj w * ζ) / (1 - ζ)
+
+theorem im_moebiusUpper (w ζ : ℂ) :
+    (moebiusUpper w ζ).im = w.im * (1 - normSq ζ) / normSq (1 - ζ) := by
+  simp only [moebiusUpper, div_im, normSq_apply, sub_re, sub_im, mul_re, mul_im, conj_re,
+    conj_im, one_re, one_im]
+  ring
+
+theorem moebiusUpper_pos {w ζ : ℂ} (hw : 0 < w.im) (hζ : ‖ζ‖ < 1) :
+    0 < (moebiusUpper w ζ).im := by
+  have h1 : 1 - ζ ≠ 0 := by
+    intro h
+    rw [sub_eq_zero] at h
+    rw [← h, norm_one] at hζ
+    exact lt_irrefl _ hζ
+  rw [im_moebiusUpper]
+  have : normSq ζ < 1 := by
+    rw [← Complex.sq_norm]
+    nlinarith [norm_nonneg ζ]
+  have : 0 < normSq (1 - ζ) := normSq_pos.2 h1
+  apply div_pos _ this
+  apply mul_pos hw
+  linarith
+
+theorem moebiusUpper_inv {w z : ℂ} (hw : 0 < w.im) (hz : 0 < z.im) :
+    moebiusUpper w ((z - w) / (z - conj w)) = z := by
+  have hzw : z - conj w ≠ 0 := sub_conj_ne_zero_of_im_pos hz hw.le
+  have hww : w - conj w ≠ 0 := sub_conj_ne_zero_of_im_pos hw hw.le
+  have e : 1 - (z - w) / (z - conj w) = (w - conj w) / (z - conj w) := by
+    field_simp
+    ring
+  rw [moebiusUpper, e]
+  field_simp
+  ring
+
+/-- **Schwarz lemma in `ℂ⁺`.**  If `f` is holomorphic and bounded by `M` in `ℂ⁺` and `f(w) = 0`,
+then `|f(z)| ≤ M ρ(z, w)`. -/
+theorem norm_le_mul_pseudoHyp_of_eq_zero {f : ℂ → ℂ} {M : ℝ} {w : ℂ} (hw : 0 < w.im)
+    (hf : DifferentiableOn ℂ f {z | 0 < z.im}) (hM : ∀ z : ℂ, 0 < z.im → ‖f z‖ ≤ M)
+    (h0 : f w = 0) {z : ℂ} (hz : 0 < z.im) : ‖f z‖ ≤ M * pseudoHyp z w := by
+  set h : ℂ → ℂ := fun ζ ↦ f (moebiusUpper w ζ) with hh
+  have h00 : h 0 = 0 := by simp [hh, moebiusUpper, h0]
+  have hd : DifferentiableOn ℂ h (Metric.ball 0 1) := by
+    intro ζ hζ
+    rw [Metric.mem_ball, dist_zero_right] at hζ
+    have h1 : 1 - ζ ≠ 0 := by
+      intro h
+      rw [sub_eq_zero] at h
+      rw [← h, norm_one] at hζ
+      exact lt_irrefl _ hζ
+    have hφ : DifferentiableAt ℂ (moebiusUpper w) ζ := by
+      show DifferentiableAt ℂ (fun ζ ↦ (w - conj w * ζ) / (1 - ζ)) ζ
+      exact ((differentiableAt_const _).sub (differentiableAt_id.const_mul _)).div
+        ((differentiableAt_const _).sub differentiableAt_id) h1
+    have hfφ : DifferentiableAt ℂ f (moebiusUpper w ζ) :=
+      hf.differentiableAt (isOpen_upperHalf.mem_nhds (moebiusUpper_pos hw hζ))
+    exact (hfφ.comp ζ hφ).differentiableWithinAt
+  have hmaps : Set.MapsTo h (Metric.ball 0 1) (Metric.closedBall (h 0) M) := by
+    intro ζ hζ
+    rw [Metric.mem_ball, dist_zero_right] at hζ
+    rw [Metric.mem_closedBall, h00, dist_zero_right]
+    exact hM _ (moebiusUpper_pos hw hζ)
+  set ζ := (z - w) / (z - conj w) with hζdef
+  have hζn : ‖ζ‖ = pseudoHyp z w := by simp only [ζ, pseudoHyp, norm_div]
+  have hζ1 : ζ ∈ Metric.ball (0 : ℂ) 1 := by
+    rw [Metric.mem_ball, dist_zero_right, hζn]
+    exact pseudoHyp_lt_one hz hw
+  have := Complex.dist_le_div_mul_dist_of_mapsTo_ball hd hmaps hζ1
+  rw [h00, dist_zero_right, dist_zero_right, div_one, hζn] at this
+  have e : h ζ = f z := by simp only [hh, ζ, moebiusUpper_inv hw hz]
+  rwa [e] at this
+
+/-- **Division by one Blaschke factor.**  If `f` is holomorphic and bounded by `M` in `ℂ⁺` and
+`f(w) = 0`, then `f = b_w g` with `g` holomorphic and bounded by `M` in `ℂ⁺`. -/
+theorem exists_eq_blaschkeFactor_mul {f : ℂ → ℂ} {M : ℝ} {w : ℂ}
+    (hf : DifferentiableOn ℂ f {z | 0 < z.im}) (hM : ∀ z : ℂ, 0 < z.im → ‖f z‖ ≤ M)
+    (hw : 0 < w.im) (h0 : f w = 0) :
+    ∃ g : ℂ → ℂ, DifferentiableOn ℂ g {z | 0 < z.im} ∧ (∀ z : ℂ, 0 < z.im → ‖g z‖ ≤ M) ∧
+      ∀ z : ℂ, 0 < z.im → f z = blaschkeFactor w z * g z := by
+  have hw0 : w ≠ 0 := ne_zero_of_im_pos hw
+  have hcw : conj w ≠ 0 := (map_ne_zero _).2 hw0
+  set g : ℂ → ℂ := fun z ↦ w / conj w * (z - conj w) * dslope f w z with hgdef
+  have hdslope : DifferentiableOn ℂ (dslope f w) {z | 0 < z.im} :=
+    (Complex.differentiableOn_dslope (isOpen_upperHalf.mem_nhds hw)).2 hf
+  have hg : DifferentiableOn ℂ g {z | 0 < z.im} :=
+    (((differentiableOn_id.sub_const _).const_mul _).mul hdslope)
+  have hfg : ∀ z : ℂ, 0 < z.im → f z = blaschkeFactor w z * g z := by
+    intro z hz
+    have hzw : z - conj w ≠ 0 := sub_conj_ne_zero_of_im_pos hz hw.le
+    rcases eq_or_ne z w with rfl | hne
+    · simp [blaschkeFactor, h0]
+    · have hzw' : z - w ≠ 0 := sub_ne_zero.2 hne
+      simp only [hgdef, blaschkeFactor, dslope_of_ne _ hne, slope_def_field, h0, sub_zero]
+      field_simp
+  have hgM' : ∀ z : ℂ, 0 < z.im → z ≠ w → ‖g z‖ ≤ M := by
+    intro z hz hne
+    have hρ : 0 < pseudoHyp z w :=
+      div_pos (norm_pos_iff.2 (sub_ne_zero.2 hne))
+        (norm_pos_iff.2 (sub_conj_ne_zero_of_im_pos hz hw.le))
+    have h1 := norm_le_mul_pseudoHyp_of_eq_zero hw hf hM h0 hz
+    rw [hfg z hz, norm_mul, norm_blaschkeFactor hw0] at h1
+    rw [mul_comm M] at h1
+    exact le_of_mul_le_mul_left h1 hρ
+  refine ⟨g, hg, fun z hz ↦ ?_, hfg⟩
+  rcases eq_or_ne z w with rfl | hne
+  · have hcont : ContinuousAt g z :=
+      (hg.differentiableAt (isOpen_upperHalf.mem_nhds hz)).continuousAt
+    have ht : Tendsto (fun v ↦ ‖g v‖) (𝓝[≠] z) (𝓝 ‖g z‖) :=
+      (hcont.norm).mono_left nhdsWithin_le_nhds
+    refine le_of_tendsto ht ?_
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (isOpen_upperHalf.mem_nhds hz)]
+      with v hv hv'
+    exact hgM' v hv' hv
+  · exact hgM' z hz hne
+
 /-! ## Finite Blaschke products (for M10) -/
 
 /-- The finite Blaschke product `∏_{w ∈ s} b_w`. -/
@@ -580,19 +707,32 @@ def finBlaschke (s : Finset ℂ) (z : ℂ) : ℂ :=
 
 theorem differentiableOn_finBlaschke {s : Finset ℂ} (hs : ∀ w ∈ s, 0 < w.im) :
     DifferentiableOn ℂ (finBlaschke s) {z | 0 ≤ z.im} := by
-  sorry
+  intro z hz
+  show DifferentiableWithinAt ℂ (fun z ↦ ∏ w ∈ s, blaschkeFactor w z) _ z
+  exact (DifferentiableAt.fun_finsetProd fun w hw ↦ differentiableAt_blaschkeFactor
+    (sub_ne_zero.1 (sub_conj_ne_zero_of_im_pos' hz (hs w hw)))).differentiableWithinAt
 
 theorem norm_finBlaschke {s : Finset ℂ} (hs : ∀ w ∈ s, 0 < w.im) (z : ℂ) :
     ‖finBlaschke s z‖ = ∏ w ∈ s, pseudoHyp z w := by
-  sorry
+  simp only [finBlaschke, norm_prod]
+  exact Finset.prod_congr rfl fun w hw ↦ norm_blaschkeFactor (ne_zero_of_im_pos (hs w hw)) z
 
 theorem norm_finBlaschke_le_one {s : Finset ℂ} (hs : ∀ w ∈ s, 0 < w.im) {z : ℂ}
     (hz : 0 ≤ z.im) : ‖finBlaschke s z‖ ≤ 1 := by
-  sorry
+  rw [norm_finBlaschke hs]
+  exact Finset.prod_le_one₀ (fun w _ ↦ pseudoHyp_nonneg _ _)
+    fun w hw ↦ pseudoHyp_le_one hz (hs w hw)
 
 theorem finBlaschke_eq_zero_iff {s : Finset ℂ} (hs : ∀ w ∈ s, 0 < w.im) {z : ℂ}
     (hz : 0 ≤ z.im) : finBlaschke s z = 0 ↔ z ∈ s := by
-  sorry
+  simp only [finBlaschke, Finset.prod_eq_zero_iff]
+  constructor
+  · rintro ⟨w, hw, h⟩
+    rw [blaschkeFactor_eq_zero_iff (hs w hw).ne'
+      (sub_ne_zero.1 (sub_conj_ne_zero_of_im_pos' hz (hs w hw)))] at h
+    exact h ▸ hw
+  · intro h
+    exact ⟨z, h, by simp [blaschkeFactor]⟩
 
 /-- **Division by a finite Blaschke product.**  If `f` is holomorphic and bounded by `M` in `ℂ⁺`
 and vanishes on the finite set `s ⊆ ℂ⁺`, then `|f(z)| ≤ M |B_s(z)|` in `ℂ⁺`. -/
@@ -600,6 +740,28 @@ theorem norm_le_mul_norm_finBlaschke {f : ℂ → ℂ} {M : ℝ} {s : Finset ℂ
     (hs : ∀ w ∈ s, 0 < w.im) (hf : DifferentiableOn ℂ f {z | 0 < z.im})
     (hM : ∀ z : ℂ, 0 < z.im → ‖f z‖ ≤ M) (h0 : ∀ w ∈ s, f w = 0) {z : ℂ} (hz : 0 < z.im) :
     ‖f z‖ ≤ M * ‖finBlaschke s z‖ := by
-  sorry
+  induction s using Finset.induction_on generalizing f with
+  | empty => simp [finBlaschke, hM z hz]
+  | insert w t hwt ih =>
+    have hw : 0 < w.im := hs w (Finset.mem_insert_self w t)
+    obtain ⟨g, hg, hgM, hfg⟩ := exists_eq_blaschkeFactor_mul hf hM hw (h0 w (Finset.mem_insert_self w t))
+    have hg0 : ∀ v ∈ t, g v = 0 := by
+      intro v hv
+      have hvw : v ≠ w := fun h ↦ hwt (h ▸ hv)
+      have hv' : 0 < v.im := hs v (Finset.mem_insert_of_mem hv)
+      have h1 := hfg v hv'
+      rw [h0 v (Finset.mem_insert_of_mem hv)] at h1
+      have hb : blaschkeFactor w v ≠ 0 := by
+        rw [Ne, blaschkeFactor_eq_zero_iff hw.ne' (ne_conj_of_im_pos hv' hw.le)]
+        exact hvw
+      exact (mul_eq_zero.1 h1.symm).resolve_left hb
+    have ih' := ih (fun v hv ↦ hs v (Finset.mem_insert_of_mem hv)) hg hgM hg0
+    rw [hfg z hz, norm_mul]
+    have hfin : finBlaschke (insert w t) z = blaschkeFactor w z * finBlaschke t z := by
+      simp only [finBlaschke, Finset.prod_insert hwt]
+    rw [hfin, norm_mul]
+    calc ‖blaschkeFactor w z‖ * ‖g z‖ ≤ ‖blaschkeFactor w z‖ * (M * ‖finBlaschke t z‖) :=
+          mul_le_mul_of_nonneg_left ih' (norm_nonneg _)
+      _ = M * (‖blaschkeFactor w z‖ * ‖finBlaschke t z‖) := by ring
 
 end OCS
