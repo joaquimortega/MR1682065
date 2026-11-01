@@ -23,6 +23,7 @@ import OrtegaCerdaSeip.Jones.Weak
 import OrtegaCerdaSeip.Lemma4.Kernel
 import OrtegaCerdaSeip.Lemma4.Upper
 import OrtegaCerdaSeip.Lemma4.Weak
+import OrtegaCerdaSeip.Lemma4.WeakAux
 import OrtegaCerdaSeip.Lemma4.Main
 import OrtegaCerdaSeip.Products.Canonical
 import OrtegaCerdaSeip.Products.Blaschke
