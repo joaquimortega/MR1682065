@@ -340,7 +340,7 @@ Checked against NOTEBOOK.md (N-01–N-27): N-12 (Lemmas 1, 2 without proof) and 
 ### 4.1 API notes
 
 - **`IsInterpolatingWithConst` as a function.** It unfolds to `∀ a M, … → ∃ f, …`; apply it as `h a M hM`. Dot notation works on hypotheses stated with the predicate (`hK.nonneg`), not on unfolded ones.
-- **`dite` data.** For `a(z) = if h : z ∈ Λ then y ⟨z, h⟩ * … else 0` use `dif_pos`/`dif_neg`; `Classical.propDecidable` is available (`noncomputable section`, `open Classical` not needed with `Set.indicator`/`by classical`).
+- **`dite` data.** For `a(z) = if h : z ∈ Λ then y ⟨z, h⟩ * … else 0` use `dif_pos`/`dif_neg` (decidability by `classical`).
 - **`lp` with `p = ∞`.** `lp (fun _ : Λ ↦ ℂ) ∞`; elements are subtypes of `∀ i, ℂ`; build with `⟨fun w ↦ g w, memℓp_infty ⟨‖g‖, by rintro _ ⟨w, rfl⟩; exact g.norm_coe_le_norm w⟩⟩`. `lp.norm_apply_le_norm` needs `(∞ : ℝ≥0∞) ≠ 0` (`ENNReal.top_ne_zero`).
 - **The CLM.** `LinearMap.mkContinuous (f : E →ₗ[ℂ] F) 1 (fun g ↦ …)`; linearity `map_add'`, `map_smul'` by `ext; simp`.
 - **Submodule coercions.** `g : bernsteinWeighted τ` is `⟨g, hg⟩`; `(g : ℂ →ᵇ ℂ) z`. `‖(g : bernsteinWeighted τ)‖ = ‖(g : ℂ →ᵇ ℂ)‖` (`Submodule.coe_norm`, `rfl`).

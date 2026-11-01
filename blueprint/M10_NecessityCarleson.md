@@ -15,7 +15,7 @@
 **Exported to:** M11 (`theorem1_necessity_separated_carleson`), M15 (`theorem1_necessity_separated_carleson`, with **exactly** the statement of `comparator/statements.lean`; `Main.lean` must re-export it, not redeclare it).
 
 **Flags.**
-- `sigmaDist_comm` lives in `Sampling/Lemma5.lean` (M08). This file imports `Sampling.Lemma5` only for it; it would be better placed in a basic file (e.g. `Bernstein/Basic.lean` or a new `Basics.lean`), together with `sigmaDist_conj_conj` (declared here).
+- `sigmaDist_comm` lives in `Sampling/Lemma5.lean` (M08). This file imports `Sampling.Lemma5` only for it (a new M10 → M08 edge, not in the README dependency graph); it would be better placed in a basic file (e.g. `Bernstein/Basic.lean` or a new `Basics.lean`), together with `sigmaDist_conj_conj` (declared here).
 - `IsUniformlySeparated` and the "uniform separation ⇒ Carleson" lemmas are general facts about `ℂ⁺` (Carleson's theorem, easy half); they could move to M06 (`Products/BlaschkeCarleson.lean`), next to the converse `exists_uniformSep`.
 - The module docstring of M06's `Products/BlaschkeCarleson.lean` still carries the "Warning (E1)" written for the old Euclidean `σ`; with the corrected `σ` it is obsolete (`IsSeparated.isHypSeparated`).
 

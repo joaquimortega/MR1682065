@@ -14,7 +14,7 @@
 - Mathlib:
   - Jensen: `AnalyticOnNhd.circleAverage_log_norm` (`Analysis/Complex/JensenFormula.lean`: `circleAverage (log ‖f ·‖) c R = ∑ᶠ u, divisor f (closedBall c |R|) u * log (R * ‖c - u‖⁻¹) + log ‖f c‖`), `AnalyticOnNhd.divisor_apply`, `Function.locallyFinsuppWithin.finiteSupport`, `finsum_mem_*`/`finsum_le_finsum`, `Differentiable.analyticOnNhd` (entire ⇒ analytic), `AnalyticOnNhd.analyticOrderAt_ne_top_of_isPreconnected` (identity theorem: finite order), `AnalyticAt.analyticOrderAt_ne_zero`/`analyticOrderAt_pos_iff`-type lemmas (a zero has order `≥ 1`);
   - circle averages (`MeasureTheory/Integral/CircleAverage.lean`, namespace `Real`): `Real.circleAverage`, `Real.circleAverage_def`, `Real.circleAverage_mono`, `Real.circleAverage_add`, `Real.circleAverage_const`, `MeromorphicOn.circleIntegrable_log_norm`, `circleMap`, `circleMap_mem_sphere'`;
-  - integrals: `integral_sin`, `integral_log`, `integral_inv`/`integral_one_div`, `intervalIntegral.integral_finset_sum`, `intervalIntegral.integral_mono_on`, `intervalIntegral.integral_const`, `intervalIntegral.integral_comp_sub_left`, `intervalIntegral.integral_add_adjacent_intervals`, `Continuous.intervalIntegrable`, `MeasureTheory.lintegral_lintegral_swap` (layer-cake route);
+  - integrals: `integral_sin`, `integral_log`, `integral_inv`/`integral_one_div`, `intervalIntegral.integral_finsetSum`, `intervalIntegral.integral_mono_on`, `intervalIntegral.integral_const`, `intervalIntegral.integral_comp_sub_left`, `intervalIntegral.integral_add_adjacent_intervals`, `Continuous.intervalIntegrable`, `MeasureTheory.lintegral_lintegral_swap` (layer-cake route);
   - logs: `Real.log_le_log`, `Real.log_nonneg`, `Real.log_le_sub_one_of_pos`, `Real.log_div`, `Real.add_one_le_exp`, `Real.log_le_rpow_div`;
   - counting: `Set.encard_union_le`, `Set.encard_le_card`, `Set.encard_ne_top_iff`, `Set.Finite.encard_eq_coe_toFinset_card`, `Set.encard_le_one_iff`;
   - `ℝ≥0∞`: `ENNReal.ofReal_le_ofReal`, `ENNReal.ofReal_add`, `ENNReal.ofReal_div_of_pos`, `ENNReal.div_le_of_le_mul`, `ENNReal.add_div`, `ENNReal.ofReal_lt_ofReal_iff`, `ENNReal.continuous_ofReal`, `Filter.limsup_le_limsup`, `Filter.Tendsto.limsup_eq`, `Filter.eventually_lt_of_limsup_lt`, `iSup_le`, `iSup_mono`.
@@ -129,7 +129,7 @@ The paper's lower bound `2A − 2(log A + 1)y`, valid for `y ≥ 1`, needs the c
 ### 1.3 Jensen's formula on discs centred on `ℝ`
 
 **Lemma 1.3.1 (`circleAverage_abs_im`).** For `A ≥ 0`, `(1/2π)∫_0^{2π} |Im(x + Ae^{iθ})| dθ = 2A/π`.
-*Proof.* `Im(circleMap x A θ) = A sin θ` (`circleMap`, `Complex.exp_mul_I`, `x` real). `∫_0^{2π} |sin θ| dθ = ∫_0^π sin + ∫_π^{2π} (−sin) = 2 + 2 = 4` (`integral_add_adjacent_intervals`, `integral_congr` with `Real.sin_nonneg_of_nonneg_of_le_pi`, `Real.sin_nonpos_of_nonnpos_of_neg_pi_le` after a shift, `integral_sin`, `cos π = −1`). So the average is `A · 4/(2π) = 2A/π`. ∎
+*Proof.* `Im(circleMap x A θ) = A sin θ` (`circleMap`, `Complex.exp_mul_I`, `x` real). `∫_0^{2π} |sin θ| dθ = ∫_0^π sin + ∫_π^{2π} (−sin) = 2 + 2 = 4` (`integral_add_adjacent_intervals`, `integral_congr` with `Real.sin_nonneg_of_nonneg_of_le_pi`, `Real.sin_nonpos_of_nonpos_of_neg_pi_le` after a shift, `integral_sin`, `cos π = −1`). So the average is `A · 4/(2π) = 2A/π`. ∎
 
 **Lemma 1.3.2 (`sum_log_div_le_circleAverage`, Jensen for a finite set of zeros).** `f` entire, `f(c) ≠ 0`, `A > 0`, `Z` finite, `f = 0` on `Z ⊆ D̄(c, A)`. Then `Σ_{u∈Z} log(A/|c − u|) ≤ circleAverage(log|f|) c A − log|f(c)|`.
 *Proof.* Mathlib `AnalyticOnNhd.circleAverage_log_norm` (with `hR : A ≠ 0`, `f.analyticOnNhd`): the right side equals `∑ᶠ u, d(u) log(A/|c − u|)`, `d = divisor f (closedBall c |A|)`.
@@ -191,7 +191,7 @@ With `N = Q + 2` this is the paper's `∫_1^A m_Λ(x, s) ds/s + (Q + 1) log A �
 
 `Σ_{λ∈F} (2(A − 1) − 2|Im λ| log A) ≤ (r + 2A) B.`
 
-*Proof.* Integrate over `x ∈ [t − A, t + r + A]` (length `r + 2A`): `intervalIntegral.integral_mono_on` (continuity, 1.2.4), `intervalIntegral.integral_finset_sum`, `intervalIntegral.integral_const`. For `λ ∈ F`, `c := Re λ ∈ (t, t + r)`, so `[c − A, c + A] ⊆ [t − A, t + r + A]`, and 1.2.5 (with `y = |Im λ|`) bounds each integral from below. ∎
+*Proof.* Integrate over `x ∈ [t − A, t + r + A]` (length `r + 2A`): `intervalIntegral.integral_mono_on` (continuity, 1.2.4), `intervalIntegral.integral_finsetSum`, `intervalIntegral.integral_const`. For `λ ∈ F`, `c := Re λ ∈ (t, t + r)`, so `[c − A, c + A] ⊆ [t − A, t + r + A]`, and 1.2.5 (with `y = |Im λ|`) bounds each integral from below. ∎
 
 The paper normalises by `(2R + 2A)^{−1}` with `r = 2R`; the sum over `F ⊆ S_A(x₀, R)` is its `∫_{S_A(x,R)} … dμ_Λ`.
 
@@ -217,7 +217,7 @@ This is the last display of p. 405: `(2A/(2R + 2A)) #(Λ ∩ S_A(x, R)) ≤ 2τA
 *Proof.*
 1. M10: `Λ` separated and two-sided Carleson; M03 `IsTwoSidedCarlesonSeq.ofReal_mul_encard_le` gives `K_C` (the hypothesis of 1.1.4). 1.5.3 gives `A₀`.
 2. Choose `A ≥ A₀` with `log A > 2K_C` and `K_C/(2A) < τ/π`.
-3. `Λ = (Λ ∩ S_A) ∪ (Λ ∖ S_A)` (`Set.inter_union_diff`); Lemma 1.1.3, 1.5.3 and 1.1.4:
+3. `Λ = (Λ ∩ S_A) ∪ (Λ ∖ S_A)` (`Set.inter_union_sdiff`); Lemma 1.1.3, 1.5.3 and 1.1.4:
    `D⁺(Λ) ≤ ofReal(τ/π − L/(4A)) + ofReal(K_C/(2A))`.
 4. If `τ/π − L/(4A) ≥ 0`: the sum is `ofReal(τ/π − (L − 2K_C)/(4A))` (`ENNReal.ofReal_add`) `< ofReal(τ/π)`. Otherwise it is `ofReal(K_C/(2A)) < ofReal(τ/π)`. (`ENNReal.ofReal_lt_ofReal_iff`, `τ/π > 0`.) ∎
 
@@ -437,7 +437,11 @@ Checked against NOTEBOOK.md (N-01–N-27): N-12 (Lemmas 1, 2 quoted; real sequen
 
 ## 4. Implementation notes
 
-### 4.1 API notes
+### 4.1 Status of the proof skeleton
+
+The deductions of Theorem 1.5.4 (`theorem1_necessity_density` from M10, M03 `ofReal_mul_encard_le`, 1.1.3, 1.1.4, 1.5.3) and of the density part of Theorem 1.5.3 (from 1.5.2 and 1.1.2) were **typechecked** against the compiled scaffold in a scratch file (not committed), leaving only the elementary real inequalities (choice of `A`; `β_A ≤ τ/π − (log A)/(4A)`) as `sorry`. The statements fit together as written (hypothesis forms of M03, `ℕ∞ → ℝ≥0∞` casts in `nPlus`).
+
+### 4.2 API notes
 
 - **`nPlus` and `upperDensity`.** `nPlus Λ A r = ⨆ t, ((Λ ∩ rect t r A).encard : ℝ≥0∞)` — note the `ℕ∞ → ℝ≥0∞` cast (`ENat.toENNReal`); `(n : ℕ∞)` casts by `simp`/`ENat.toENNReal_coe`. A bound `encard ≤ ofReal b` for all `t` gives `nPlus ≤ ofReal b` by `iSup_le`.
 - **Finite sets.** `(Λ ∩ rect t r A).Finite` from `encard_inter_rect_le` (`≠ ⊤`) and `Set.encard_ne_top_iff`; then `Set.Finite.toFinset`, `Set.Finite.encard_eq_coe_toFinset_card`, `Finset.sum` over it.
@@ -448,7 +452,7 @@ Checked against NOTEBOOK.md (N-01–N-27): N-12 (Lemmas 1, 2 quoted; real sequen
 - **Induction in 1.4.2.** `induction N generalizing` nothing but `P`, `Λ`; the constant is built by `Nat.rec` or inside the `∃` of the IH (`obtain ⟨K', hK'0, hK'⟩ := ih`, then `obtain ⟨C, hC, hCφ⟩ := hB τ hτ h hh K'`).
 - **Real/`ℝ≥0∞`.** Keep the analysis in `ℝ` (finite sums, interval integrals); convert only at `encard` (`ENNReal.ofReal_le_ofReal`, `Nat.cast_le`) and at the densities.
 
-### 4.2 Estimated size
+### 4.3 Estimated size
 
 | Lemma | Lines |
 |---|---|
@@ -465,7 +469,7 @@ Checked against NOTEBOOK.md (N-01–N-27): N-12 (Lemmas 1, 2 quoted; real sequen
 | 1.5.2–1.5.4 (1) and the theorem | 110 |
 | **Total** | **≈ 745** |
 
-### 4.3 Risks
+### 4.4 Risks
 
 Moderate.
 - **Jensen (1.3.2):** the Mathlib formula is recent; the divisor/finsum API (`untop₀`, `locallyFinsuppWithin`) may need some exploration. Fallback: `AnalyticOnNhd.sum_divisor_le` does not give the weighted sum, so the formula itself must be used.
