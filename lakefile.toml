@@ -1,0 +1,23 @@
+name = "OrtegaCerdaSeip"
+version = "0.1.0"
+defaultTargets = ["OrtegaCerdaSeip"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "OrtegaCerdaSeip"
+
+# Self-contained statements file and its solution, checked by `comparator` (see comparator/).
+[[lean_lib]]
+name = "OCSChallenge"
+
+[[lean_lib]]
+name = "OCSSolution"
