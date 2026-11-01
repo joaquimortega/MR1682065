@@ -258,45 +258,99 @@ theorem hasProdLocallyUniformlyOn_canonicalProd {Z : Set ℂ} {c : ℂ → ℂ}
     (h : IsGenusOneData Z c) :
     HasProdLocallyUniformlyOn (fun (a : Z) (z : ℂ) ↦ genusOneFactor a (c a) z)
       (canonicalProd Z c) univ := by
-  sorry
+  apply hasProdLocallyUniformlyOn_of_forall_compact isOpen_univ
+  intro K _ hK
+  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
+  have := Summable.hasProdUniformlyOn_one_add hK (h.summable_genusOneBound R)
+    (f := fun (a : Z) z ↦ genusOneFactor a (c a) z - 1)
+    (by filter_upwards [h.eventually_norm_sub_one_le R] with a ha z hz using ha z (hR hz))
+    (fun a ↦ ((differentiable_genusOneFactor _ _).continuous.sub continuous_const).continuousOn)
+  simp only [add_sub_cancel] at this
+  exact this
 
 theorem multipliable_genusOneFactor {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) (z : ℂ) :
     Multipliable fun a : Z ↦ genusOneFactor a (c a) z := by
-  sorry
+  simpa using multipliable_one_add_of_summable (h.summable_norm_sub_one z)
 
 /-- `P_{Z,c}` is entire. -/
 theorem differentiable_canonicalProd {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) :
     Differentiable ℂ (canonicalProd Z c) := by
-  sorry
+  rw [← differentiableOn_univ]
+  refine (hasProdLocallyUniformlyOn_iff_tendstoLocallyUniformlyOn.mp
+    (hasProdLocallyUniformlyOn_canonicalProd h)).differentiableOn ?_ isOpen_univ
+  exact Eventually.of_forall fun t ↦ DifferentiableOn.fun_finsetProd
+    fun a _ ↦ (differentiable_genusOneFactor _ _).differentiableOn
 
 /-- The zero set of `P_{Z,c}` is exactly `Z`. -/
 theorem canonicalProd_eq_zero_iff {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) {z : ℂ} :
     canonicalProd Z c z = 0 ↔ z ∈ Z := by
-  sorry
+  constructor
+  · intro h0
+    by_contra hz
+    have hne : ∀ a : Z, 1 + (genusOneFactor a (c a) z - 1) ≠ 0 := fun a ↦ by
+      rw [add_sub_cancel, Ne, genusOneFactor_eq_zero_iff (h.ne_zero a.2)]
+      exact fun e ↦ hz (e ▸ a.2)
+    have := tprod_one_add_ne_zero_of_summable hne (h.summable_norm_sub_one z)
+    simp only [add_sub_cancel] at this
+    exact this h0
+  · intro hz
+    exact tprod_of_exists_eq_zero
+      ⟨⟨z, hz⟩, (genusOneFactor_eq_zero_iff (h.ne_zero hz)).mpr rfl⟩
 
 /-- Splitting off one factor. -/
 theorem canonicalProd_eq_mul {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) {a : ℂ}
     (ha : a ∈ Z) (z : ℂ) :
     canonicalProd Z c z = genusOneFactor a (c a) z * canonicalProd (Z \ {a}) c z := by
-  sorry
+  have hZ : Z = {a} ∪ (Z \ {a}) := (Set.union_sdiff_cancel (singleton_subset_iff.mpr ha)).symm
+  have hm1 : Multipliable ((fun b ↦ genusOneFactor b (c b) z) ∘ (↑) : ({a} : Set ℂ) → ℂ) :=
+    Multipliable.of_finite
+  have hm2 := multipliable_genusOneFactor (h.mono (sdiff_subset (t := {a}))) z
+  unfold canonicalProd
+  conv_lhs => rw [hZ]
+  rw [Multipliable.tprod_union_disjoint disjoint_sdiff_right hm1 hm2,
+    tprod_singleton a (fun b ↦ genusOneFactor b (c b) z)]
 
 /-- The zeros are simple: `P'(a) = −a⁻¹ e^{a c_a} P_{Z∖{a}}(a) ≠ 0`. -/
 theorem hasDerivAt_canonicalProd_of_mem {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) {a : ℂ}
     (ha : a ∈ Z) :
     HasDerivAt (canonicalProd Z c) (-a⁻¹ * Complex.exp (a * c a) * canonicalProd (Z \ {a}) c a)
       a := by
-  sorry
+  have hfun : canonicalProd Z c = fun z ↦ genusOneFactor a (c a) z * canonicalProd (Z \ {a}) c z :=
+    funext (canonicalProd_eq_mul h ha)
+  have ha0 := h.ne_zero ha
+  have h1 : HasDerivAt (genusOneFactor a (c a)) (-a⁻¹ * Complex.exp (a * c a)) a := by
+    have hA : HasDerivAt (fun z : ℂ ↦ 1 - z / a) (-(1 / a)) a :=
+      (hasDerivAt_id' (x := a)).div_const a |>.const_sub 1
+    have hB : HasDerivAt (fun z : ℂ ↦ Complex.exp (z * c a)) (Complex.exp (a * c a) * (1 * c a))
+      a := ((hasDerivAt_id' (x := a)).mul_const (c a)).cexp
+    convert hA.fun_mul hB using 1
+    · rfl
+    · rw [div_self ha0]
+      ring
+  have h2 := (differentiable_canonicalProd (h.mono (sdiff_subset (t := {a}))) a).hasDerivAt
+  rw [hfun]
+  convert h1.mul h2 using 1
+  rw [(genusOneFactor_eq_zero_iff ha0).mpr rfl]
+  ring
 
 theorem deriv_canonicalProd_ne_zero {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) {a : ℂ}
     (ha : a ∈ Z) : deriv (canonicalProd Z c) a ≠ 0 := by
-  sorry
+  rw [(hasDerivAt_canonicalProd_of_mem h ha).deriv]
+  have hP : canonicalProd (Z \ {a}) c a ≠ 0 := by
+    rw [Ne, canonicalProd_eq_zero_iff (h.mono (sdiff_subset (t := {a})))]
+    simp
+  exact mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr (inv_ne_zero (h.ne_zero ha)))
+    (Complex.exp_ne_zero _)) hP
 
 /-- `log|P(z)| = ∑_{a ∈ Z} (log|1 − z/a| + Re(z c_a))` for `z ∉ Z`. -/
 theorem hasSum_log_norm_canonicalProd {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) {z : ℂ}
     (hz : z ∉ Z) :
     HasSum (fun a : Z ↦ Real.log ‖1 - z / a‖ + (z * c a).re)
       (Real.log ‖canonicalProd Z c z‖) := by
-  sorry
+  rw [← exp_canonicalLog_of_notMem h hz, Complex.norm_exp, Real.log_exp]
+  unfold canonicalLog
+  have := Complex.hasSum_re (h.summable_log z).hasSum
+  simpa only [add_re, Complex.log_re] using this
 
 /-! ## Algebraic manipulations -/
 
