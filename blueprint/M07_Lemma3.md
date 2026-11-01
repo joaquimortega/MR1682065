@@ -17,6 +17,7 @@
   - `integral_univ_inv_one_add_mul_sq` (`∫ (1 + (b x)²)⁻¹ = π/|b|`), `integrable_inv_one_add_mul_sq`;
   - differentiation under the integral: `hasDerivAt_integral_of_dominated_loc_of_deriv_le`;
   - `integral_conj` (`∫ conj f = conj ∫ f`), `Complex.div_ofReal_re`;
+  - `MeromorphicOn.intervalIntegrable_log_norm`, `MeromorphicOn.intervalIntegrable_log` (local integrability of log singularities);
   - complex log: `Complex.exp_log`, `Complex.log_conj`, `Complex.norm_log_one_add_sub_self_le` (`‖log(1+z) − z‖ ≤ ‖z‖²/(2(1−‖z‖))`), `Real.one_sub_inv_le_log_of_pos`;
   - `Metric.infDist_le_dist_of_mem`, `Metric.le_infDist`;
   - `Real.add_pow_le_pow_mul_pow_of_sq_le_sq` is *not* needed; elementary `Real.log_le_log`, `Real.log_nonneg`.
@@ -233,172 +234,330 @@ In particular **harmonicity of `U` off `ℝ` is never proved separately**: it is
 
 ## 2. Lean statements
 
-Verbatim from the scaffold (proofs `sorry`; `IsMultWeight.le_b` is proved). Namespace `OCS`; `open MeasureTheory Metric Set Complex Filter Topology`, `open scoped ENNReal NNReal ComplexConjugate`.
+Generated verbatim from the scaffold (proofs `sorry` removed; `IsMultWeight.le_b` and `multU_eq` are proved). Namespace `OCS`; `open MeasureTheory Metric Set Complex Filter Topology`, `open scoped ENNReal NNReal ComplexConjugate`.
 
 ### 2.1 `Lemma3/Partition.lean` (imports `OrtegaCerdaSeip.Defs`)
 
 ```lean
+/-- The hypotheses of Lemma 3 on the weight: `m` measurable and `0 < a ≤ m ≤ b`. -/
 structure IsMultWeight (m : ℝ → ℝ) (a b : ℝ) : Prop where
   measurable : Measurable m
   pos : 0 < a
   le : ∀ t, a ≤ m t
   ge : ∀ t, m t ≤ b
 
-def multPrim (m : ℝ → ℝ) (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, m t
-def multPt (m : ℝ → ℝ) (j : ℤ) : ℝ := sInf {x : ℝ | (j : ℝ) ≤ multPrim m x}
-def multIdx (m : ℝ → ℝ) (x : ℝ) : ℤ := ⌊multPrim m x⌋
-def multBary (m : ℝ → ℝ) (j : ℤ) : ℝ := ∫ t in multPt m j..multPt m (j + 1), t * m t
-def multGamma (m : ℝ → ℝ) : Set ℝ := range (multBary m)
+/-- `M(x) = ∫_0^x m`. -/
+def multPrim (m : ℝ → ℝ) (x : ℝ) : ℝ :=
+  ∫ t in (0 : ℝ)..x, m t
+
+/-- The partition points `x_j = M⁻¹(j)`. -/
+def multPt (m : ℝ → ℝ) (j : ℤ) : ℝ :=
+  sInf {x : ℝ | (j : ℝ) ≤ multPrim m x}
+
+/-- The index of the interval containing `x`: `j(x) = ⌊M(x)⌋`, so `x ∈ I_{j(x)}`. -/
+def multIdx (m : ℝ → ℝ) (x : ℝ) : ℤ :=
+  ⌊multPrim m x⌋
+
+/-- The barycentre `γ_j = ∫_{I_j} t m(t) dt`. -/
+def multBary (m : ℝ → ℝ) (j : ℤ) : ℝ :=
+  ∫ t in multPt m j..multPt m (j + 1), t * m t
+
+/-- The zero set `Γ = {γ_j : j ∈ ℤ}`. -/
+def multGamma (m : ℝ → ℝ) : Set ℝ :=
+  range (multBary m)
+
+/-- The Peano kernel on `I_j`: `H_j(x) = (x − γ_j)⁺ − ∫_{x_j}^x (x − t) m(t) dt`. -/
 def multPeanoLoc (m : ℝ → ℝ) (j : ℤ) (x : ℝ) : ℝ :=
   max (x - multBary m j) 0 - ∫ t in multPt m j..x, (x - t) * m t
-def multPeanoH (m : ℝ → ℝ) (x : ℝ) : ℝ := multPeanoLoc m (multIdx m x) x
+
+/-- The global Peano kernel `H(x) = H_{j(x)}(x)`, the paper's `H = ∫_0^x h`. -/
+def multPeanoH (m : ℝ → ℝ) (x : ℝ) : ℝ :=
+  multPeanoLoc m (multIdx m x) x
+
+/-- The local error functional `E_j(g) = g(γ_j) − ∫_{I_j} g m`; the paper's
+`∫_{I_j} g dμ` with `μ = ∑ δ_{γ_j} − m dt`. -/
 def multErr (m : ℝ → ℝ) (g : ℝ → ℝ) (j : ℤ) : ℝ :=
   g (multBary m j) - ∫ t in multPt m j..multPt m (j + 1), g t * m t
 
-theorem IsMultWeight.le_b (hw : IsMultWeight m a b) : a ≤ b
-theorem IsMultWeight.intervalIntegrable (hw : IsMultWeight m a b) (x y : ℝ) :
-    IntervalIntegrable m volume x y
-theorem multPrim_sub_bounds (hw : IsMultWeight m a b) {x y : ℝ} (hxy : x ≤ y) :
+theorem IsMultWeight.le_b {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) : a ≤ b :=
+  (hw.le 0).trans (hw.ge 0)
+
+theorem IsMultWeight.intervalIntegrable {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    (x y : ℝ) : IntervalIntegrable m volume x y
+
+theorem multPrim_sub_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {x y : ℝ}
+    (hxy : x ≤ y) :
     a * (y - x) ≤ multPrim m y - multPrim m x ∧ multPrim m y - multPrim m x ≤ b * (y - x)
-theorem continuous_multPrim (hw : IsMultWeight m a b) : Continuous (multPrim m)
-theorem strictMono_multPrim (hw : IsMultWeight m a b) : StrictMono (multPrim m)
-theorem multPrim_multPt (hw : IsMultWeight m a b) (j : ℤ) : multPrim m (multPt m j) = j
-theorem multPt_zero (hw : IsMultWeight m a b) : multPt m 0 = 0
-theorem strictMono_multPt (hw : IsMultWeight m a b) : StrictMono (multPt m)
-theorem integral_multPt (hw : IsMultWeight m a b) (j : ℤ) :
+
+theorem continuous_multPrim {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    Continuous (multPrim m)
+
+theorem strictMono_multPrim {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    StrictMono (multPrim m)
+
+theorem multPrim_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+    multPrim m (multPt m j) = j
+
+theorem multPt_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) : multPt m 0 = 0
+
+theorem strictMono_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    StrictMono (multPt m)
+
+/-- `∫_{I_j} m = 1`. -/
+theorem integral_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     ∫ t in multPt m j..multPt m (j + 1), m t = 1
-theorem multPt_succ_sub_bounds (hw : IsMultWeight m a b) (j : ℤ) :
+
+/-- `1/b ≤ |I_j| ≤ 1/a`. -/
+theorem multPt_succ_sub_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     1 / b ≤ multPt m (j + 1) - multPt m j ∧ multPt m (j + 1) - multPt m j ≤ 1 / a
-theorem abs_multPt_ge (hw : IsMultWeight m a b) (j : ℤ) : |(j : ℝ)| / b ≤ |multPt m j|
-theorem multIdx_mem (hw : IsMultWeight m a b) (x : ℝ) :
+
+/-- `|x_j| ≥ |j|/b`. -/
+theorem abs_multPt_ge {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+    |(j : ℝ)| / b ≤ |multPt m j|
+
+/-- `x ∈ I_{j(x)} = [x_{j(x)}, x_{j(x)+1})`. -/
+theorem multIdx_mem {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (x : ℝ) :
     multPt m (multIdx m x) ≤ x ∧ x < multPt m (multIdx m x + 1)
-theorem multIdx_eq_iff (hw : IsMultWeight m a b) {x : ℝ} {j : ℤ} :
+
+theorem multIdx_eq_iff {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {x : ℝ} {j : ℤ} :
     multIdx m x = j ↔ x ∈ Ico (multPt m j) (multPt m (j + 1))
-theorem multBary_mem (hw : IsMultWeight m a b) (j : ℤ) :
+
+/-- `γ_j` is at distance `≥ a/(2b²)` from both endpoints of `I_j`. -/
+theorem multBary_mem {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     multPt m j + a / (2 * b ^ 2) ≤ multBary m j ∧
       multBary m j + a / (2 * b ^ 2) ≤ multPt m (j + 1)
-theorem multBary_sub_ge (hw : IsMultWeight m a b) {j k : ℤ} (hjk : j < k) :
+
+/-- `γ_k − γ_j ≥ a/b²` for `j < k`. -/
+theorem multBary_sub_ge {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j k : ℤ} (hjk : j < k) :
     a / b ^ 2 ≤ multBary m k - multBary m j
-theorem strictMono_multBary (hw : IsMultWeight m a b) : StrictMono (multBary m)
-theorem zero_notMem_multGamma (hw : IsMultWeight m a b) : (0 : ℝ) ∉ multGamma m
-theorem isSeparated_multGamma (hw : IsMultWeight m a b) :
+
+theorem strictMono_multBary {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    StrictMono (multBary m)
+
+/-- `0 ∉ Γ` (`0 = x_0` is an endpoint, `γ_j` is interior). -/
+theorem zero_notMem_multGamma {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    (0 : ℝ) ∉ multGamma m
+
+/-- `Γ` is separated (for the paper's `σ`). -/
+theorem isSeparated_multGamma {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     IsSeparated ((fun t : ℝ ↦ (t : ℂ)) '' multGamma m)
-theorem summable_multBary_inv_sq (hw : IsMultWeight m a b) :
+
+/-- `∑_j γ_j⁻² < ∞`. -/
+theorem summable_multBary_inv_sq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     Summable fun j : ℤ ↦ (multBary m j)⁻¹ ^ 2
-theorem norm_sub_multBary_far (hw : IsMultWeight m a b) (z : ℂ) {j : ℤ}
+
+/-- The nearest points of `Γ` to `z` with `Re z ∈ I_k` are among `γ_{k−1}, γ_k, γ_{k+1}`:
+every `γ_j` with `|j − k| ≥ 2` is farther than one of them. -/
+theorem norm_sub_multBary_far {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) {j : ℤ}
     (hj : 2 ≤ |j - multIdx m z.re|) :
     (‖z - multBary m (multIdx m z.re + 1)‖ ≤ ‖z - multBary m j‖ ∧ multIdx m z.re < j) ∨
       (‖z - multBary m (multIdx m z.re - 1)‖ ≤ ‖z - multBary m j‖ ∧ j < multIdx m z.re)
-theorem multPeanoLoc_endpoints (hw : IsMultWeight m a b) (j : ℤ) :
+
+/-- `H(x_j) = 0` on `I_j` (trivial) and `H(x_{j+1}) = 0` (the choice of `γ_j`). -/
+theorem multPeanoLoc_endpoints {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     multPeanoLoc m j (multPt m j) = 0 ∧ multPeanoLoc m j (multPt m (j + 1)) = 0
-theorem abs_multPeanoLoc_le (hw : IsMultWeight m a b) (j : ℤ) {x : ℝ}
+
+/-- `|H| ≤ min(x − x_j, x_{j+1} − x) ≤ |I_j|/2 ≤ 1/(2a)` on `I_j`. -/
+theorem abs_multPeanoLoc_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) {x : ℝ}
     (hx : x ∈ Icc (multPt m j) (multPt m (j + 1))) : |multPeanoLoc m j x| ≤ 1 / (2 * a)
-theorem abs_multPeanoH_le (hw : IsMultWeight m a b) (x : ℝ) : |multPeanoH m x| ≤ 1 / (2 * a)
-theorem measurable_multPeanoH (hw : IsMultWeight m a b) : Measurable (multPeanoH m)
-theorem multPeanoH_eq (hw : IsMultWeight m a b) {j : ℤ} {x : ℝ}
+
+theorem abs_multPeanoH_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (x : ℝ) :
+    |multPeanoH m x| ≤ 1 / (2 * a)
+
+theorem measurable_multPeanoH {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    Measurable (multPeanoH m)
+
+/-- On `I_j` the global and the local kernels agree. -/
+theorem multPeanoH_eq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j : ℤ} {x : ℝ}
     (hx : x ∈ Icc (multPt m j) (multPt m (j + 1))) : multPeanoH m x = multPeanoLoc m j x
-theorem multErr_eq_integral_peano (hw : IsMultWeight m a b) (j : ℤ) {g g' g'' : ℝ → ℝ}
+
+/-- **The Peano-kernel identity** (the paper's (4) on one interval, "integrating by parts
+twice"): `E_j(g) = g(γ_j) − ∫_{I_j} g m = ∫_{I_j} H g''` for `g ∈ C²` near `I_j`. -/
+theorem multErr_eq_integral_peano {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ)
+    {g g' g'' : ℝ → ℝ}
     (hg : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), HasDerivAt g (g' t) t)
     (hg' : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), HasDerivAt g' (g'' t) t)
     (hg'' : IntervalIntegrable g'' volume (multPt m j) (multPt m (j + 1))) :
     multErr m g j = ∫ t in multPt m j..multPt m (j + 1), multPeanoLoc m j t * g'' t
-theorem abs_multErr_le (hw : IsMultWeight m a b) (j : ℤ) {g g' g'' : ℝ → ℝ}
-    (hg : …) (hg' : …) (hg'' : …) :   -- as above
+
+/-- The Peano bound: `|E_j(g)| ≤ (1/(2a)) ∫_{I_j} |g''|`. -/
+theorem abs_multErr_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ)
+    {g g' g'' : ℝ → ℝ}
+    (hg : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), HasDerivAt g (g' t) t)
+    (hg' : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), HasDerivAt g' (g'' t) t)
+    (hg'' : IntervalIntegrable g'' volume (multPt m j) (multPt m (j + 1))) :
     |multErr m g j| ≤ 1 / (2 * a) * ∫ t in multPt m j..multPt m (j + 1), |g'' t|
 ```
-(Every theorem has implicit `{m : ℝ → ℝ} {a b : ℝ}`.)
 
-### 2.2 `Lemma3/Potential.lean` (imports `Lemma3.Partition`)
+### 2.2 `Lemma3/Potential.lean` (imports `OrtegaCerdaSeip.Lemma3.Partition`)
 
 ```lean
+/-- The integrand of `multU`: `[log|1 − z/t| + (1 − χ_{[−1,1]}(t)) Re(z/t)] m(t)`. -/
 def multUIntegrand (m : ℝ → ℝ) (z : ℂ) (t : ℝ) : ℝ :=
   (Real.log ‖1 - z / t‖ + (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (z / t).re) * m t
+
 theorem multU_eq (m : ℝ → ℝ) (C : ℝ) (z : ℂ) :
     multU m C z = (∫ t : ℝ, multUIntegrand m z t) + C := rfl
+
+/-- The linear coefficient `c_j = γ_j⁻¹ − ∫_{I_j} (1 − χ_{[−1,1]}(t)) t⁻¹ m(t) dt`. -/
 def multLinCoeff (m : ℝ → ℝ) (j : ℤ) : ℝ :=
   (multBary m j)⁻¹ -
     ∫ t in multPt m j..multPt m (j + 1), (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹ * m t
-def multKappa (m : ℝ → ℝ) : ℝ := ∑' j : ℤ, multLinCoeff m j
-def multLogConst (m : ℝ → ℝ) : ℝ := ∑' j : ℤ, multErr m (fun t ↦ Real.log |t|) j
-def multG (m : ℝ → ℝ) (z : ℂ) : ℂ := ∫ t : ℝ, (multPeanoH m t : ℂ) / (z - t) ^ 2
 
-theorem integrable_multUIntegrand (hw : IsMultWeight m a b) (z : ℂ) :
+/-- `κ = ∑_j c_j`. -/
+def multKappa (m : ℝ → ℝ) : ℝ :=
+  ∑' j : ℤ, multLinCoeff m j
+
+/-- `∑_j E_j(log|·|) = ∑_j (log|γ_j| − ∫_{I_j} log|t| m(t) dt)`; it equals `−c₀ = −∫ H/t²`. -/
+def multLogConst (m : ℝ → ℝ) : ℝ :=
+  ∑' j : ℤ, multErr m (fun t ↦ Real.log |t|) j
+
+/-- `G(z) = ∫_ℝ H(t)/(z − t)² dt`. -/
+def multG (m : ℝ → ℝ) (z : ℂ) : ℂ :=
+  ∫ t : ℝ, (multPeanoH m t : ℂ) / (z - t) ^ 2
+
+theorem integrable_multUIntegrand {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) :
     Integrable (multUIntegrand m z)
+
+/-- `U(z̄) = U(z)` (no hypothesis: the integrands agree pointwise). -/
 theorem multU_conj (m : ℝ → ℝ) (C : ℝ) (z : ℂ) : multU m C (conj z) = multU m C z
-theorem hasSum_multU (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
+
+/-- `U(z) − C = ∑_j ∫_{I_j} (…)`. -/
+theorem hasSum_multU {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
     HasSum (fun j : ℤ ↦ ∫ t in multPt m j..multPt m (j + 1), multUIntegrand m z t)
       (multU m C z - C)
-theorem summable_multLinCoeff (hw : IsMultWeight m a b) :
+
+/-- `∑ |c_j| < ∞` (`c_j = −∫_{I_j} (t − γ_j)² m/(γ_j² t) = O(|j|⁻³)` once `I_j ∩ [−1,1] = ∅`). -/
+theorem summable_multLinCoeff {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     Summable fun j : ℤ ↦ |multLinCoeff m j|
-theorem summable_multErr_log (hw : IsMultWeight m a b) :
+
+/-- `∑ |E_j(log|·|)| < ∞` (Peano bound for `|j| ≥ 2`). -/
+theorem summable_multErr_log {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     Summable fun j : ℤ ↦ |multErr m (fun t ↦ Real.log |t|) j|
-theorem summable_multErr_logDist (hw : IsMultWeight m a b) (z : ℂ) :
+
+/-- For every `z`, `∑_j |E_j(log|· − z|)| < ∞`. -/
+theorem summable_multErr_logDist {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) :
     Summable fun j : ℤ ↦ |multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j|
-theorem multErr_decomp (hw : IsMultWeight m a b) (j : ℤ) (z : ℂ) (hz : z ≠ multBary m j) :
+
+/-- The decomposition of the summand of `hasSum_multU`: for every `j` and `z ∉ Γ`,
+`log|1 − z/γ_j| + Re z/γ_j − ∫_{I_j}(…) = E_j(log|· − z|) − E_j(log|·|) + c_j Re z`. -/
+theorem multErr_decomp {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) (z : ℂ)
+    (hz : z ≠ multBary m j) :
     Real.log ‖1 - z / multBary m j‖ + z.re / multBary m j -
         ∫ t in multPt m j..multPt m (j + 1), multUIntegrand m z t =
       multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j - multErr m (fun t ↦ Real.log |t|) j +
         multLinCoeff m j * z.re
-theorem differentiableOn_multG (hw : IsMultWeight m a b) :
+
+theorem differentiableOn_multG {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     DifferentiableOn ℂ (multG m) {z | z.im ≠ 0}
-theorem norm_multG_le (hw : IsMultWeight m a b) {z : ℂ} (hz : z.im ≠ 0) :
+
+/-- `|G(z)| ≤ ‖H‖_∞ ∫ dt/|z − t|² ≤ π/(2a|Im z|)`. -/
+theorem norm_multG_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {z : ℂ} (hz : z.im ≠ 0) :
     ‖multG m z‖ ≤ Real.pi / (2 * a) / |z.im|
+
+/-- `G(z̄) = conj G(z)` (no hypothesis: `H` is real and `integral_conj`). -/
 theorem multG_conj (m : ℝ → ℝ) (z : ℂ) : multG m (conj z) = conj (multG m z)
-theorem hasSum_multErr_logDist (hw : IsMultWeight m a b) {z : ℂ} (hz : z.im ≠ 0) :
+
+/-- **The paper's (4), summed** (sign corrected): for `z ∉ ℝ`,
+`∑_j E_j(log|· − z|) = −Re ∫ H(t)/(z − t)² dt`. -/
+theorem hasSum_multErr_logDist {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {z : ℂ}
+    (hz : z.im ≠ 0) :
     HasSum (fun j : ℤ ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j) (-(multG m z).re)
-theorem multLogConst_eq (hw : IsMultWeight m a b) :
+
+/-- The constant: `∑_j E_j(log|·|) = −∫ H(t)/t² dt` (documentation of README §4; not needed for
+`lemma3`). -/
+theorem multLogConst_eq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     multLogConst m = -∫ t : ℝ, multPeanoH m t / t ^ 2
 ```
 
-### 2.3 `Lemma3/Main.lean` (imports `Products.Canonical`, `Lemma3.Potential`)
+### 2.3 `Lemma3/Main.lean` (imports `OrtegaCerdaSeip.Products.Canonical`, `OrtegaCerdaSeip.Lemma3.Potential`)
 
 ```lean
-def multGammaC (m : ℝ → ℝ) : Set ℂ := (fun t : ℝ ↦ (t : ℂ)) '' multGamma m
-def multBeta (m : ℝ → ℝ) (C : ℝ) : ℝ := C + multLogConst m
+/-- The zero set `Γ` as a subset of `ℂ`. -/
+def multGammaC (m : ℝ → ℝ) : Set ℂ :=
+  (fun t : ℝ ↦ (t : ℂ)) '' multGamma m
+
+/-- The additive constant `β = C + ∑_j E_j(log|·|)` (`= C − ∫ H/t²`). -/
+def multBeta (m : ℝ → ℝ) (C : ℝ) : ℝ :=
+  C + multLogConst m
+
+/-- The multiplier `F(z) = e^{−κz + β} ∏_{γ ∈ Γ} (1 − z/γ) e^{z/γ}`. -/
 def multF (m : ℝ → ℝ) (C : ℝ) (z : ℂ) : ℂ :=
   Complex.exp (-(multKappa m : ℂ) * z + multBeta m C) *
     canonicalProd (multGammaC m) (fun w ↦ w⁻¹) z
+
+/-- The logarithm `L(z) = −κz + β + ∑_{γ ∈ Γ} (Log(1 − z/γ) + z/γ)` of `F` on `ℂ ∖ ℝ`. -/
 def multL (m : ℝ → ℝ) (C : ℝ) (z : ℂ) : ℂ :=
   -(multKappa m : ℂ) * z + multBeta m C + canonicalLog (multGammaC m) (fun w ↦ w⁻¹) z
+
+/-- The harmonic conjugate `V = Im(L + G)` off `ℝ`, `V = 0` on `ℝ`. -/
 def multV (m : ℝ → ℝ) (C : ℝ) (z : ℂ) : ℝ :=
   if z.im = 0 then 0 else (multL m C z + multG m z).im
 
-theorem isGenusOneData_multGammaC (hw : IsMultWeight m a b) :
+theorem isGenusOneData_multGammaC {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     IsGenusOneData (multGammaC m) (fun w ↦ w⁻¹)
-theorem differentiable_multF (hw : IsMultWeight m a b) (C : ℝ) : Differentiable ℂ (multF m C)
-theorem multF_eq_zero_iff (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
+
+theorem differentiable_multF {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) :
+    Differentiable ℂ (multF m C)
+
+theorem multF_eq_zero_iff {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
     multF m C z = 0 ↔ ∃ γ ∈ multGamma m, z = γ
-theorem multF_conj (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
+
+theorem multF_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
     multF m C (conj z) = conj (multF m C z)
-theorem log_norm_multF_sub_multU (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
-    (hz : z ∉ multGammaC m) :
+
+/-- **Main identity.**  For `z ∉ Γ`: `log|F(z)| − U(z) = ∑_j E_j(log|· − z|)`. -/
+theorem log_norm_multF_sub_multU {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ)
+    {z : ℂ} (hz : z ∉ multGammaC m) :
     Real.log ‖multF m C z‖ - multU m C z =
       ∑' j : ℤ, multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j
-theorem log_norm_multF_sub_multU_eq_multG (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
-    (hz : z.im ≠ 0) : Real.log ‖multF m C z‖ - multU m C z = -(multG m z).re
-theorem exists_abs_sum_multErr_sub_log_infDist_le (hw : IsMultWeight m a b) :
+
+/-- Off `ℝ`: `log|F(z)| − U(z) = −Re G(z)`. -/
+theorem log_norm_multF_sub_multU_eq_multG {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    (C : ℝ) {z : ℂ} (hz : z.im ≠ 0) :
+    Real.log ‖multF m C z‖ - multU m C z = -(multG m z).re
+
+/-- Near the real axis: `|∑_j E_j(log|· − z|) − log dist(z, Γ)| ≤ K` (`K = K(a, b)`). -/
+theorem exists_abs_sum_multErr_sub_log_infDist_le {m : ℝ → ℝ} {a b : ℝ}
+    (hw : IsMultWeight m a b) :
     ∃ K : ℝ, ∀ z : ℂ, |z.im| ≤ 1 → z ∉ multGammaC m →
       |(∑' j : ℤ, multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j) -
           Real.log (infDist z (multGammaC m))| ≤ K
-theorem multF_estimate_two (hw : IsMultWeight m a b) (C : ℝ) :
+
+/-- **Estimate (2)**: `|F(z)| e^{−U(z)} ≃ dist(z, Γ)` for `|Im z| ≤ 1`. -/
+theorem multF_estimate_two {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) :
     ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ z : ℂ, |z.im| ≤ 1 →
       c₁ * infDist z (multGammaC m) ≤ ‖multF m C z‖ * Real.exp (-multU m C z) ∧
       ‖multF m C z‖ * Real.exp (-multU m C z) ≤ c₂ * infDist z (multGammaC m)
-theorem differentiableOn_multL (hw : IsMultWeight m a b) (C : ℝ) :
+
+theorem differentiableOn_multL {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) :
     DifferentiableOn ℂ (multL m C) {z | z.im ≠ 0}
-theorem exp_multL (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ} (hz : z.im ≠ 0) :
-    Complex.exp (multL m C z) = multF m C z
-theorem multL_conj (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ} (hz : z.im ≠ 0) :
-    multL m C (conj z) = conj (multL m C z)
-theorem multU_add_I_mul_multV (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ} (hz : z.im ≠ 0) :
+
+theorem exp_multL {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
+    (hz : z.im ≠ 0) : Complex.exp (multL m C z) = multF m C z
+
+theorem multL_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
+    (hz : z.im ≠ 0) : multL m C (conj z) = conj (multL m C z)
+
+/-- `U + iV = L + G` off `ℝ`. -/
+theorem multU_add_I_mul_multV {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
+    (hz : z.im ≠ 0) :
     (multU m C z : ℂ) + Complex.I * multV m C z = multL m C z + multG m z
-theorem multV_conj (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
+
+theorem multV_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
     multV m C (conj z) = -multV m C z
-theorem differentiableOn_multU_add_I_mul_multV (hw : IsMultWeight m a b) (C : ℝ) :
+
+theorem differentiableOn_multU_add_I_mul_multV {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    (C : ℝ) :
     DifferentiableOn ℂ (fun z ↦ (multU m C z : ℂ) + Complex.I * multV m C z) {z | z.im ≠ 0}
-theorem multF_estimate_three (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ} (hz : z.im ≠ 0) :
+
+/-- **Estimate (3)**, with the sharper constant `π/(2a)`: `L − U − iV = −G`. -/
+theorem multF_estimate_three {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
+    (hz : z.im ≠ 0) :
     ‖multL m C z - multU m C z - Complex.I * multV m C z‖ ≤ Real.pi / (2 * a) / |z.im|
 
+/-- **Lemma 3** (the multiplier lemma, p. 405).  `m ≃ 1` is written `a ≤ m ≤ b` with `a > 0`;
+`π ‖1/m‖_∞` is replaced by the (larger or equal) `π / a`. -/
 theorem lemma3 {m : ℝ → ℝ} (hm : Measurable m) {a b : ℝ} (ha : 0 < a) (hlow : ∀ t, a ≤ m t)
     (hup : ∀ t, m t ≤ b) (C : ℝ) :
     ∃ (F : ℂ → ℂ) (Γ : Set ℝ), Differentiable ℂ F ∧ (∀ z, F z = 0 ↔ ∃ γ ∈ Γ, z = γ) ∧
@@ -412,6 +571,7 @@ theorem lemma3 {m : ℝ → ℝ} (hm : Measurable m) {a b : ℝ} (ha : 0 < a) (h
         DifferentiableOn ℂ L {z | z.im ≠ 0} ∧ (∀ z, z.im ≠ 0 → Complex.exp (L z) = F z) ∧
         ∀ z, z.im ≠ 0 → ‖L z - multU m C z - Complex.I * V z‖ ≤ Real.pi / a / |z.im|
 ```
+
 `lemma3` is textually identical (docstring included) to `comparator/statements.lean`; checked by script.
 
 **Fidelity of `lemma3`.** (i) `m ≃ 1` ↦ `a ≤ m ≤ b`, `a > 0`, `m` measurable; `π‖1/m‖_∞` ↦ `π/a` (≥, so weaker; with `a = ess inf m` equal). (ii) Pointwise bounds `a ≤ m t` for *all* `t` instead of a.e.: harmless for the applications (M13 builds `m` explicitly), but a user with an a.e. bound must modify `m` on a null set (which does not change `multU`). (iii) The branch `L` and the conjugate `V` are existential; `V(z̄) = −V(z)` is required for all `z` (forcing `V = 0` on `ℝ`), which our `multV` satisfies. (iv) `exp L = F` only off `ℝ`; nothing is claimed for `L` on `ℝ`. (v) (2) is required for `|Im z| ≤ 1`, including real `z` and `z ∈ Γ` (where both sides are `0`). (vi) (3) is required for all `z ∉ ℝ`, not only `|Im z| > 1` ("otherwise"); it holds there.
@@ -443,7 +603,7 @@ theorem lemma3 {m : ℝ → ℝ} (hm : Measurable m) {a b : ℝ} (ha : 0 < a) (h
 - Peano identity: route (b) (Taylor at the right endpoint + Fubini on a triangle with `MeasureTheory.integral_integral_swap` or `intervalIntegral_integral_swap`-type lemmas on `uIcc × uIcc` with an indicator). Route (a) needs `H_j` differentiable a.e. with derivative `h`; since `m` is merely measurable this requires Lebesgue differentiation (`intervalIntegral.integral_hasDerivAt_right` needs continuity at the point) — avoid.
 - `hasSum_integral_iUnion` needs `Pairwise (Disjoint on I)`, `MeasurableSet`, and `IntegrableOn f (⋃ I_j)`; the union is `univ` by `multIdx_mem`.
 - `log|1 − z/t| = log|t − z| − log|t|`: `Real.log_div`, `norm_div`, valid off `t ∈ {0, z}` (a null set): use `ae_of_all` on `{0, z.re}ᶜ` or `integral_congr_ae` with `Set.Finite.measure_zero`.
-- Integrability of `log|t − c|` on bounded intervals: `intervalIntegral.intervalIntegrable_log'` / `integrableOn_log`-type lemmas (`Real.log` of `|t − c|`, shift by `c`); check exact names when implementing (`intervalIntegrable_log'` exists in `Analysis/SpecialFunctions/Integrals/LogTrigonometric` or `…/Integrals/Basic`).
+- Integrability of `t ↦ log‖(t : ℂ) − z‖` on bounded intervals: `MeromorphicOn.intervalIntegrable_log_norm` (`Analysis/SpecialFunctions/Integrability/Log.lean`; `t ↦ (t : ℂ) − z` is analytic on `ℝ`), and `MeromorphicOn.intervalIntegrable_log` for `log|t|`.
 - `exp_multL`: `exp_canonicalLog` (M06) and `Complex.exp_add`.
 - Reindexing `↥(multGammaC m) ≃ ℤ`: `Equiv.ofInjective` composed with `ofReal` (injective), then `Equiv.hasSum_iff` / `Equiv.tsum_eq`.
 
