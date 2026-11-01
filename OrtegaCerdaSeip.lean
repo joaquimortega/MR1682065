@@ -24,3 +24,9 @@ import OrtegaCerdaSeip.Lemma4.Kernel
 import OrtegaCerdaSeip.Lemma4.Upper
 import OrtegaCerdaSeip.Lemma4.Weak
 import OrtegaCerdaSeip.Lemma4.Main
+import OrtegaCerdaSeip.Products.Canonical
+import OrtegaCerdaSeip.Products.Blaschke
+import OrtegaCerdaSeip.Products.BlaschkeCarleson
+import OrtegaCerdaSeip.Lemma3.Partition
+import OrtegaCerdaSeip.Lemma3.Potential
+import OrtegaCerdaSeip.Lemma3.Main
