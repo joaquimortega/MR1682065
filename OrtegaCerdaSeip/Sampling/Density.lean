@@ -10,8 +10,8 @@ Paper, pp. 413–414.  For a rectangle `rect t R r` (width `R`, height `2r`) let
 `G(z) = ∏_{λ ∈ Λ ∩ rect t R r} sin(π(z - λ)/(R - 2r))`, `x₀` a maximum of `|G|` on
 `[t + r, t + R - r]` (a global maximum on `ℝ`, by periodicity), and
 `f(z) = G(z)/G(x₀) · sinc(δ(z - x₀))`.  If the type `π N/(R - 2r) + δ` of `f` is `≤ τ` then
-`f ∈ 𝓑_τ`, `f(x₀) = 1`, `f = 0` on `Λ ∩ rect t R r`, and `|f(λ)| e^{-τ|Im λ|} ≤ 1/(δ r)` elsewhere on
-`Λ`; so a sampling constant `C` satisfies `δ r ≤ C`.  Hence every rectangle of height `2A` with
+`f ∈ 𝓑_τ`, `f(x₀) = 1`, `f = 0` on `Λ ∩ rect t R r`, and `|f(λ)| e^{-τ|Im λ|} ≤ 1/(δ r)`
+elsewhere on `Λ`; so a sampling constant `C` satisfies `δ r ≤ C`.  Hence every rectangle of height `2A` with
 `δA > C` and width `R > 2A` contains at least `(τ - δ)(R - 2A)/π` points of `Λ`, and
 `D⁻(Λ) ≥ τ/π`.
 

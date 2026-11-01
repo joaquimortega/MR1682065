@@ -357,6 +357,8 @@ The three main statements (`lemma5`, `theorem2_necessity_le`, `theorem2_necessit
 
 ### 4.1 Status of the proof skeleton
 
+*(Superseded: all M08 leaves are proved; see §4.5.)*
+
 The deductions
 - `lemma5` ⇐ Lemmas 1.2–1.4;
 - `le_norm_sub_of_notMem_rect` (complete);
