@@ -354,60 +354,136 @@ theorem hasSum_log_norm_canonicalProd {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGen
 
 /-! ## Algebraic manipulations -/
 
+/-- The involution `a ↦ ā` of a conjugation-symmetric set. -/
+def conjEquivOfSymm {Z : Set ℂ} (hZ : ∀ a ∈ Z, conj a ∈ Z) : Z ≃ Z where
+  toFun a := ⟨conj (a : ℂ), hZ a a.2⟩
+  invFun a := ⟨conj (a : ℂ), hZ a a.2⟩
+  left_inv _ := Subtype.ext (Complex.conj_conj _)
+  right_inv _ := Subtype.ext (Complex.conj_conj _)
+
+@[simp]
+theorem conjEquivOfSymm_apply {Z : Set ℂ} (hZ : ∀ a ∈ Z, conj a ∈ Z) (a : Z) :
+    ((conjEquivOfSymm hZ a : Z) : ℂ) = conj (a : ℂ) :=
+  rfl
+
 /-- Changing the convergence factors multiplies `P` by `e^{z ∑ (c'_a − c_a)}`. -/
 theorem canonicalProd_congr_factor {Z : Set ℂ} {c c' : ℂ → ℂ} (h : IsGenusOneData Z c)
     (h' : IsGenusOneData Z c') (z : ℂ) :
     canonicalProd Z c' z = Complex.exp (z * ∑' a : Z, (c' a - c a)) * canonicalProd Z c z := by
-  sorry
+  have hs : Summable fun a : Z ↦ c' a - c a := by
+    refine Summable.of_norm_bounded (h'.summable_sub_inv.add h.summable_sub_inv) fun a ↦ ?_
+    calc ‖c' a - c a‖ = ‖(c' a - (a : ℂ)⁻¹) - (c a - (a : ℂ)⁻¹)‖ := by ring_nf
+      _ ≤ _ := norm_sub_le _ _
+  have hE : HasProd (fun a : Z ↦ Complex.exp (z * (c' a - c a)))
+      (Complex.exp (z * ∑' a : Z, (c' a - c a))) :=
+    (hs.hasSum.mul_left z).cexp
+  have hfac : ∀ a : Z, genusOneFactor a (c' a) z
+      = Complex.exp (z * (c' a - c a)) * genusOneFactor a (c a) z := by
+    intro a
+    simp only [genusOneFactor]
+    rw [mul_left_comm, ← Complex.exp_add]
+    ring_nf
+  unfold canonicalProd
+  rw [tprod_congr hfac, Multipliable.tprod_mul hE.multipliable (multipliable_genusOneFactor h z),
+    hE.tprod_eq]
 
 /-- The product over a disjoint union is the product of the products. -/
 theorem canonicalProd_union {Z W : Set ℂ} {c : ℂ → ℂ} (hZ : IsGenusOneData Z c)
     (hW : IsGenusOneData W c) (hd : Disjoint Z W) (z : ℂ) :
     canonicalProd (Z ∪ W) c z = canonicalProd Z c z * canonicalProd W c z := by
-  sorry
+  unfold canonicalProd
+  exact Multipliable.tprod_union_disjoint (f := fun b ↦ genusOneFactor b (c b) z) hd
+    (multipliable_genusOneFactor hZ z) (multipliable_genusOneFactor hW z)
 
 /-- Conjugation symmetry: `P(z̄) = conj P(z)` if `Z` and `c` are symmetric.  For `Z ⊆ ℝ` and real
 `c` (Lemma 3) the hypotheses are trivial. -/
 theorem canonicalProd_conj {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
     (hZ : ∀ a ∈ Z, conj a ∈ Z) (hc : ∀ a ∈ Z, c (conj a) = conj (c a)) (z : ℂ) :
     canonicalProd Z c (conj z) = conj (canonicalProd Z c z) := by
-  sorry
+  let e : Z ≃ Z := conjEquivOfSymm hZ
+  unfold canonicalProd
+  rw [(multipliable_genusOneFactor h z).map_tprod (starRingEnd ℂ) Complex.continuous_conj]
+  conv_rhs => rw [← e.tprod_eq]
+  refine tprod_congr fun a ↦ ?_
+  simp only [e, conjEquivOfSymm_apply, genusOneFactor, hc a a.2, map_mul, map_sub, map_one,
+    map_div₀, Complex.conj_conj, ← Complex.exp_conj]
 
 /-- Multiplication by `e^{αz+β}` adds `Re(αz+β)` to `log|·|`. -/
 theorem log_norm_exp_mul (α β z w : ℂ) (hw : w ≠ 0) :
     Real.log ‖Complex.exp (α * z + β) * w‖ = (α * z + β).re + Real.log ‖w‖ := by
-  sorry
+  rw [norm_mul, Complex.norm_exp, Real.log_mul (Real.exp_pos _).ne' (norm_ne_zero_iff.mpr hw),
+    Real.log_exp]
 
 /-! ## An explicit logarithm off the rays -/
+
+/-- The partial sums of `canonicalLog` converge locally uniformly on `ℂ` (with the principal
+`Log`, whatever the position of `z`). -/
+theorem tendstoLocallyUniformlyOn_canonicalLog {Z : Set ℂ} {c : ℂ → ℂ}
+    (h : IsGenusOneData Z c) :
+    TendstoLocallyUniformlyOn
+      (fun (t : Finset Z) z ↦ ∑ a ∈ t, (Complex.log (1 - z / a) + z * c a))
+      (canonicalLog Z c) atTop univ := by
+  rw [tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_univ]
+  intro K _ hK
+  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
+  exact (tendstoUniformlyOn_tsum_of_cofinite_eventually (h.summable_genusOneBound R)
+    (h.eventually_norm_log_le R)).mono hR
 
 /-- If `a ∈ ℝ` and `z ∉ ℝ`, then `1 − z/a` lies in the slit plane (also for `a = 0`, where
 `z/0 = 0`). -/
 theorem one_sub_div_mem_slitPlane {a z : ℂ} (ha : a.im = 0) (hz : z.im ≠ 0) :
     1 - z / a ∈ slitPlane := by
-  sorry
+  by_cases ha0 : a = 0
+  · simp [ha0, one_mem_slitPlane]
+  · have hre : a = (a.re : ℂ) := Complex.ext rfl (by simp [ha])
+    have hre0 : a.re ≠ 0 := fun h0 ↦ ha0 (by rw [hre, h0]; simp)
+    rw [mem_slitPlane_iff]
+    right
+    rw [hre, sub_im, one_im, div_ofReal_im]
+    simp [hz, hre0]
 
 /-- The series defining `canonicalLog` converges locally uniformly on any open set where all
 `1 − z/a` lie in the slit plane, and its sum is holomorphic there. -/
 theorem differentiableOn_canonicalLog {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
     {Ω : Set ℂ} (hΩ : IsOpen Ω) (hslit : ∀ z ∈ Ω, ∀ a ∈ Z, 1 - z / a ∈ slitPlane) :
     DifferentiableOn ℂ (canonicalLog Z c) Ω := by
-  sorry
+  refine ((tendstoLocallyUniformlyOn_canonicalLog h).mono (subset_univ Ω)).differentiableOn
+    (Eventually.of_forall fun t ↦ ?_) hΩ
+  refine DifferentiableOn.fun_sum fun a _ z hz ↦ ?_
+  refine DifferentiableAt.differentiableWithinAt ?_
+  refine DifferentiableAt.add ?_ (by fun_prop)
+  exact (DifferentiableAt.clog (by fun_prop) (hslit z hz a a.2))
 
 theorem hasSum_canonicalLog {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) (z : ℂ) :
-    HasSum (fun a : Z ↦ Complex.log (1 - z / a) + z * c a) (canonicalLog Z c z) := by
-  sorry
+    HasSum (fun a : Z ↦ Complex.log (1 - z / a) + z * c a) (canonicalLog Z c z) :=
+  (h.summable_log z).hasSum
 
 /-- `exp (canonicalLog Z c z) = P_{Z,c}(z)` whenever every `1 − z/a` lies in the slit plane. -/
 theorem exp_canonicalLog {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) {z : ℂ}
     (hslit : ∀ a ∈ Z, 1 - z / a ∈ slitPlane) :
     Complex.exp (canonicalLog Z c z) = canonicalProd Z c z := by
-  sorry
+  refine exp_canonicalLog_of_notMem h fun hz ↦ ?_
+  have := hslit z hz
+  rw [div_self (h.ne_zero hz), sub_self] at this
+  exact zero_notMem_slitPlane this
 
 /-- Conjugation symmetry of the explicit logarithm. -/
 theorem canonicalLog_conj {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
     (hZ : ∀ a ∈ Z, conj a ∈ Z) (hc : ∀ a ∈ Z, c (conj a) = conj (c a)) {z : ℂ}
     (hslit : ∀ a ∈ Z, 1 - z / a ∈ slitPlane) :
     canonicalLog Z c (conj z) = conj (canonicalLog Z c z) := by
-  sorry
+  -- `h` is not needed: `conj` commutes with `tsum` unconditionally (`Complex.conj_tsum`).
+  have _ := h
+  let e : Z ≃ Z := conjEquivOfSymm hZ
+  unfold canonicalLog
+  rw [Complex.conj_tsum]
+  conv_rhs => rw [← e.tsum_eq]
+  refine tsum_congr fun a ↦ ?_
+  have hca := hc a a.2
+  have harg : (1 - z / conj (a : ℂ)).arg ≠ Real.pi :=
+    (mem_slitPlane_iff_arg.mp (hslit (conj (a : ℂ)) (hZ a a.2))).1
+  simp only [e, conjEquivOfSymm_apply, map_add, map_mul, hca, Complex.conj_conj]
+  rw [← Complex.log_conj _ harg]
+  simp only [map_sub, map_one, map_div₀, Complex.conj_conj]
 
 end OCS
