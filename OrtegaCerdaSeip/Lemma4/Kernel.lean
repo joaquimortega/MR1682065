@@ -279,6 +279,15 @@ theorem kerSol_isWeakDbarSolMeasure {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ}
   simp_rw [h2]
   rw [integral_neg]
 
+theorem ofReal_inv_norm_le (v : ℂ) : ENNReal.ofReal ‖v‖⁻¹ ≤ (‖v‖₊ : ℝ≥0∞)⁻¹ := by
+  rcases eq_or_ne v 0 with rfl | hv
+  · simp
+  · rw [ENNReal.ofReal_inv_of_pos (norm_pos_iff.2 hv), ofReal_norm_eq_enorm, enorm_eq_nnnorm]
+
+theorem enorm_le_coe_of_norm_le {v : ℂ} {M : ℝ≥0} (h : ‖v‖ ≤ M) : ‖v‖ₑ ≤ M := by
+  rw [enorm_eq_nnnorm, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, coe_nnnorm]
+  exact h
+
 /-- **The estimate on the real line** (p. 409, "it is plain that `u₁` has the properties"):
 for `θ ν` carried by `|Im ζ| ≤ b`, `|θ| ≤ M` and `ν` large-scale Carleson with constant `K`,
 `|u(x)| ≤ M (e^{εb}/π ∫_{|ζ-x|<1} dν(ζ)/|x - ζ| + 6 e^{εb} K/(π ε))`. -/
@@ -289,21 +298,155 @@ theorem enorm_kerSol_real_le {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} {θ : 
       M * (ENNReal.ofReal (Real.exp (ε * b) / Real.pi) *
           ∫⁻ ζ in ball (x : ℂ) 1, (‖(x : ℂ) - ζ‖₊ : ℝ≥0∞)⁻¹ ∂ν +
         ENNReal.ofReal (6 * Real.exp (ε * b) / (Real.pi * ε)) * K) := by
-  sorry
+  -- the two pieces of the pointwise bound: near `x` and away from `x`
+  have hpt : ∀ᵐ ζ ∂ν, ‖sinKernel ε ((x : ℂ) - ζ) * θ ζ‖ₑ ≤
+      (M : ℝ≥0∞) * ((ball (x : ℂ) 1).indicator (fun ζ ↦
+          ENNReal.ofReal (Real.exp (ε * b) / Real.pi) * (‖(x : ℂ) - ζ‖₊ : ℝ≥0∞)⁻¹) ζ +
+        (ball (x : ℂ) 1)ᶜ.indicator (fun ζ ↦ ENNReal.ofReal (Real.exp (ε * b) / (Real.pi * ε)) *
+          ENNReal.ofReal (1 / ‖(x : ℂ) - ζ‖ ^ 2)) ζ) := by
+    filter_upwards [hb] with ζ hζ
+    rw [enorm_mul, mul_comm]
+    by_cases h0 : θ ζ = 0
+    · simp [h0]
+    have hθζ : ‖θ ζ‖ₑ ≤ M := enorm_le_coe_of_norm_le (hθ ζ)
+    have him : |((x : ℂ) - ζ).im| ≤ b := by simpa using hζ h0
+    gcongr
+    by_cases hball : ζ ∈ ball (x : ℂ) 1
+    · rw [indicator_of_mem hball, indicator_of_notMem (notMem_compl_iff.2 hball), add_zero]
+      exact (enorm_sinKernel_le_inv hε him).trans (by gcongr; exact ofReal_inv_norm_le _)
+    · rw [indicator_of_notMem hball, indicator_of_mem (mem_compl hball), zero_add]
+      rw [← ENNReal.ofReal_mul (by positivity), ← ofReal_norm]
+      refine ENNReal.ofReal_le_ofReal ((norm_sinKernel_le_sq hε _).trans ?_)
+      rw [div_mul_div_comm, mul_one]
+      gcongr
+  have hf₁m : Measurable ((ball (x : ℂ) 1).indicator (fun ζ ↦
+      ENNReal.ofReal (Real.exp (ε * b) / Real.pi) * (‖(x : ℂ) - ζ‖₊ : ℝ≥0∞)⁻¹)) :=
+    Measurable.indicator (by fun_prop) measurableSet_ball
+  have htail : ∫⁻ ζ in (ball (x : ℂ) 1)ᶜ, ENNReal.ofReal (Real.exp (ε * b) / (Real.pi * ε)) *
+      ENNReal.ofReal (1 / ‖(x : ℂ) - ζ‖ ^ 2) ∂ν ≤
+      ENNReal.ofReal (6 * Real.exp (ε * b) / (Real.pi * ε)) * K := by
+    rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    calc ENNReal.ofReal (Real.exp (ε * b) / (Real.pi * ε)) *
+          ∫⁻ ζ in (ball (x : ℂ) 1)ᶜ, ENNReal.ofReal (1 / ‖(x : ℂ) - ζ‖ ^ 2) ∂ν
+        ≤ ENNReal.ofReal (Real.exp (ε * b) / (Real.pi * ε)) * (ENNReal.ofReal (6 / 1) * K) := by
+          gcongr; exact hC.lintegral_tail_le x le_rfl
+      _ = ENNReal.ofReal (6 * Real.exp (ε * b) / (Real.pi * ε)) * K := by
+          rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+          congr 2
+          ring
+  calc ‖kerSol ε ν θ x‖ₑ ≤ ∫⁻ ζ, ‖sinKernel ε ((x : ℂ) - ζ) * θ ζ‖ₑ ∂ν :=
+        enorm_integral_le_lintegral_enorm _
+    _ ≤ _ := lintegral_mono_ae hpt
+    _ = M * (∫⁻ ζ in ball (x : ℂ) 1, ENNReal.ofReal (Real.exp (ε * b) / Real.pi) *
+            (‖(x : ℂ) - ζ‖₊ : ℝ≥0∞)⁻¹ ∂ν +
+          ∫⁻ ζ in (ball (x : ℂ) 1)ᶜ, ENNReal.ofReal (Real.exp (ε * b) / (Real.pi * ε)) *
+            ENNReal.ofReal (1 / ‖(x : ℂ) - ζ‖ ^ 2) ∂ν) := by
+        rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, lintegral_add_left hf₁m,
+          lintegral_indicator measurableSet_ball, lintegral_indicator measurableSet_ball.compl]
+    _ ≤ _ := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        gcongr
+
+theorem continuousAt_sinKernel {ε : ℝ} (hε : ε ≠ 0) {w : ℂ} (hw : w ≠ 0) :
+    ContinuousAt (sinKernel ε) w := by
+  have hε' : (ε : ℂ) ≠ 0 := by exact_mod_cast hε
+  have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  unfold sinKernel
+  exact ContinuousAt.div (by fun_prop) (by fun_prop) (by simp [hw, hε', hpi])
 
 /-- Continuity off the (compact) support. -/
 theorem continuousOn_kerSol {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [IsFiniteMeasure ν]
     {L : Set ℂ} (hL : IsCompact L) (hνL : ν Lᶜ = 0) {θ : ℂ → ℂ}
     (hθ : AEStronglyMeasurable θ ν) {M : ℝ} (hθM : ∀ ζ, ‖θ ζ‖ ≤ M) :
     ContinuousOn (kerSol ε ν θ) Lᶜ := by
-  sorry
+  intro z₀ hz₀
+  apply ContinuousAt.continuousWithinAt
+  obtain ⟨δ, hδ, hδL⟩ := Metric.isOpen_iff.1 hL.isClosed.isOpen_compl z₀ hz₀
+  obtain ⟨R₀, hR₀⟩ := hL.isBounded.subset_closedBall 0
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hθM 0)
+  have hLae : ∀ᵐ ζ ∂ν, ζ ∈ L := mem_ae_iff.2 hνL
+  set C := Real.exp (ε * (‖z₀‖ + δ + R₀)) / (Real.pi * (δ / 2)) * M
+  show ContinuousAt (fun z ↦ ∫ ζ, sinKernel ε (z - ζ) * θ ζ ∂ν) z₀
+  refine continuousAt_of_dominated (F := fun z ζ ↦ sinKernel ε (z - ζ) * θ ζ)
+    (bound := fun _ ↦ C) ?_ ?_ (integrable_const C) ?_
+  · exact Filter.Eventually.of_forall fun z ↦
+      ((measurable_sinKernel ε).comp (measurable_const.sub measurable_id)).aestronglyMeasurable.mul
+        hθ
+  · filter_upwards [ball_mem_nhds z₀ (half_pos hδ)] with z hz
+    filter_upwards [hLae] with ζ hζ
+    have h1 : δ ≤ dist ζ z₀ := by
+      by_contra h
+      exact hδL (mem_ball.2 (lt_of_not_ge h)) hζ
+    rw [mem_ball] at hz
+    have h2 : δ / 2 ≤ ‖z - ζ‖ := by
+      have := dist_triangle ζ z z₀
+      rw [dist_comm ζ z, dist_eq_norm z ζ] at this
+      linarith
+    have hz' : ‖z‖ ≤ ‖z₀‖ + δ := by
+      have := norm_sub_norm_le z z₀
+      rw [← dist_eq_norm] at this
+      linarith
+    have hζ' : ‖ζ‖ ≤ R₀ := by simpa using hR₀ hζ
+    have him : |(z - ζ).im| ≤ ‖z₀‖ + δ + R₀ :=
+      calc |(z - ζ).im| ≤ ‖z - ζ‖ := Complex.abs_im_le_norm _
+        _ ≤ ‖z‖ + ‖ζ‖ := norm_sub_le _ _
+        _ ≤ ‖z₀‖ + δ + R₀ := by linarith
+    rw [norm_mul]
+    refine mul_le_mul ((norm_sinKernel_le hε _).trans ?_) (hθM ζ) (norm_nonneg _)
+      (by positivity)
+    gcongr
+  · filter_upwards [hLae] with ζ hζ
+    have hne : z₀ - ζ ≠ 0 := sub_ne_zero.2 (fun h ↦ hz₀ (h ▸ hζ))
+    have hc : ContinuousAt (fun z ↦ z - ζ) z₀ := continuousAt_id.sub continuousAt_const
+    exact (ContinuousAt.comp (g := sinKernel ε) (f := fun z ↦ z - ζ) (x := z₀)
+      (continuousAt_sinKernel hε.ne' hne) hc).mul continuousAt_const
 
 /-- Growth: `|u(z)| e^{-ε|Im z|} → 0` as `z → ∞`, for compactly supported `ν`. -/
 theorem tendsto_kerSol {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [IsFiniteMeasure ν]
     {L : Set ℂ} (hL : IsCompact L) (hνL : ν Lᶜ = 0) {θ : ℂ → ℂ}
     (hθ : AEStronglyMeasurable θ ν) {M : ℝ} (hθM : ∀ ζ, ‖θ ζ‖ ≤ M) :
     Tendsto (fun z ↦ ‖kerSol ε ν θ z‖ * Real.exp (-ε * |z.im|)) (cocompact ℂ) (𝓝 0) := by
-  sorry
+  obtain ⟨R₀, hR₀⟩ := hL.isBounded.subset_closedBall 0
+  set R := max R₀ 0
+  have hR : 0 ≤ R := le_max_right _ _
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hθM 0)
+  have hLae : ∀ᵐ ζ ∂ν, ζ ∈ L := mem_ae_iff.2 hνL
+  set A := Real.exp (ε * R) * 4 / (Real.pi * ε) * M * ν.real univ
+  have hbound : ∀ z : ℂ, 2 * R + 1 ≤ ‖z‖ →
+      ‖kerSol ε ν θ z‖ * Real.exp (-ε * |z.im|) ≤ A / ‖z‖ ^ 2 := by
+    intro z hz
+    have hzpos : 0 < ‖z‖ := by linarith
+    have hpt : ∀ᵐ ζ ∂ν, ‖sinKernel ε (z - ζ) * θ ζ‖ ≤
+        Real.exp (ε * (|z.im| + R)) / (Real.pi * ε * (‖z‖ / 2) ^ 2) * M := by
+      filter_upwards [hLae] with ζ hζ
+      have hζR : ‖ζ‖ ≤ R := (by simpa using hR₀ hζ : ‖ζ‖ ≤ R₀).trans (le_max_left _ _)
+      have h1 : ‖z‖ / 2 ≤ ‖z - ζ‖ := by have := norm_sub_norm_le z ζ; linarith
+      have h2 : |(z - ζ).im| ≤ |z.im| + R := by
+        rw [Complex.sub_im]
+        exact (abs_sub _ _).trans (by gcongr; exact (Complex.abs_im_le_norm ζ).trans hζR)
+      rw [norm_mul]
+      refine mul_le_mul ((norm_sinKernel_le_sq hε _).trans ?_) (hθM ζ) (norm_nonneg _)
+        (by positivity)
+      gcongr
+    have hI : ‖kerSol ε ν θ z‖ ≤
+        Real.exp (ε * (|z.im| + R)) / (Real.pi * ε * (‖z‖ / 2) ^ 2) * M * ν.real univ :=
+      norm_integral_le_of_norm_le_const hpt
+    calc ‖kerSol ε ν θ z‖ * Real.exp (-ε * |z.im|)
+        ≤ Real.exp (ε * (|z.im| + R)) / (Real.pi * ε * (‖z‖ / 2) ^ 2) * M * ν.real univ *
+            Real.exp (-ε * |z.im|) := by gcongr
+      _ = A / ‖z‖ ^ 2 := by
+        have he : Real.exp (ε * (|z.im| + R)) * Real.exp (-ε * |z.im|) = Real.exp (ε * R) := by
+          rw [← Real.exp_add]; congr 1; ring
+        simp only [A]
+        rw [← he]
+        field_simp
+        ring
+  have hlim : Tendsto (fun z : ℂ ↦ A / ‖z‖ ^ 2) (cocompact ℂ) (𝓝 0) :=
+    tendsto_const_nhds.div_atTop
+      ((tendsto_pow_atTop two_ne_zero).comp tendsto_norm_cocompact_atTop)
+  refine squeeze_zero' (Eventually.of_forall fun z ↦ by positivity) ?_ hlim
+  filter_upwards [tendsto_norm_cocompact_atTop.eventually_ge_atTop (2 * R + 1)] with z hz
+  exact hbound z hz
 
 /-! ## Densities with respect to Lebesgue measure (the correction `u₃`) -/
 
