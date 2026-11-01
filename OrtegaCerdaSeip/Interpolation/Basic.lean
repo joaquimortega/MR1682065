@@ -123,6 +123,13 @@ theorem IsInterpolatingWithConst.one_le (hτ : 0 ≤ τ) (h : IsInterpolatingWit
 theorem isInterpolatingWithConst_empty (τ : ℝ) : IsInterpolatingWithConst τ ∅ 0 :=
   fun _ _ _ ↦ ⟨fun _ ↦ 0, memBernstein_zero τ, fun _ h ↦ h.elim, fun _ ↦ by simp⟩
 
+/-- `0` is the only interpolation constant of `∅` (take `M = -1`; referee rv3, `T1.lean`). -/
+theorem isInterpolatingWithConst_empty_iff : IsInterpolatingWithConst τ ∅ K ↔ K = 0 := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ isInterpolatingWithConst_empty τ⟩
+  obtain ⟨f, -, -, hf⟩ := h 0 (-1) (fun _ h ↦ h.elim)
+  have := (norm_nonneg _).trans (hf 0)
+  linarith [h.nonneg]
+
 /-- Monotonicity in the constant (for non-empty `Λ`, where every admissible `M` is `≥ 0`). -/
 theorem IsInterpolatingWithConst.mono (h : IsInterpolatingWithConst τ Λ K) (hne : Λ.Nonempty)
     {K' : ℝ} (hKK' : K ≤ K') : IsInterpolatingWithConst τ Λ K' := by

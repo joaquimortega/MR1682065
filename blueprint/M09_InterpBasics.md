@@ -369,11 +369,13 @@ Low to moderate.
 
 ### 4.4 Implementation record (branch `impl/impl-m09`, 2026-11-02)
 
-All 15 `sorry`s of `Interpolation/{Basic,OpenMapping}.lean` are proved (11 + 4). No frozen statement was changed: `scripts/check_statements.py reviewed-m09-m11 .` prints `OK`. Axioms of `beurling_lemma1` and `exists_isInterpolatingWithConst`: `propext`, `Classical.choice`, `Quot.sound` only. Size: 443 lines in the two files (258 inserted), against the estimate of ≈ 435.
+All 15 `sorry`s of `Interpolation/{Basic,OpenMapping}.lean` are proved (11 + 4). No frozen statement was changed: `scripts/check_statements.py reviewed-m09-m11 .` prints `OK`. Axioms of `beurling_lemma1` and `exists_isInterpolatingWithConst`: `propext`, `Classical.choice`, `Quot.sound` only. Size: 450 lines in the two files (265 inserted), against the estimate of ≈ 435.
 
 **Reused.** Referee rv3's scratch proofs: `T1.lean` for `beurling_lemma1` (verbatim) and `T2.lean` for `exists_isInterpolatingWithConst` (verbatim, except `dif_pos` → `↓reduceDIte`).
 
-**Helper added** (in `OCS`, `Basic.lean`): `norm_mul_exp_le_of_add_ofReal_mul_I`. It is the weight bound under a vertical shift, `|c| e^{−τ|Im(w + ia)|} ≤ M ⇒ |c| e^{−τ|Im w|} ≤ M e^{τ|a|}` (`abs_add_le`, `nlinarith`), and is shared by Lemmas 1.4.1 and 1.4.2.
+**Helpers added** (in `OCS`, `Basic.lean`):
+- `norm_mul_exp_le_of_add_ofReal_mul_I`. It is the weight bound under a vertical shift, `|c| e^{−τ|Im(w + ia)|} ≤ M ⇒ |c| e^{−τ|Im w|} ≤ M e^{τ|a|}` (`abs_add_le`, `nlinarith`), and is shared by Lemmas 1.4.1 and 1.4.2.
+- `isInterpolatingWithConst_empty_iff : IsInterpolatingWithConst τ ∅ K ↔ K = 0`. This is the "only with `0`" of §1.1, from referee rv3's `T1.lean` (`M = −1`).
 
 **Deviations from §1 / §4.1.**
 - §1.5.1–1.5.2 (half-planes): both are proved directly with the data `c(w) e^{∓iτw}` (`if a < Im w`), not through reflection. The weight bound is `e^{τ Im w} e^{−τ|Im w|} ≤ 1` (`Real.exp_le_one_iff`, `le_abs_self` / `neg_abs_le`). The final bounds are M02 `norm_mul_cexp_le_of_le_im` / `norm_mul_cexp_le_of_im_le`.
