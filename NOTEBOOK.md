@@ -228,3 +228,12 @@ Inside the proof of `MemBernstein.iSup_le`, the bare name `iSup_le` refers to th
 ### I-07 — The Bernstein-type inequality with the paper's `σ` (M02; N-10, N-14)
 The formal proof follows referee rv2's route: the Cauchy estimate on discs of radius `1 + Im ζ` plus the mean value inequality, constant `3e^{2τ}` (opposite half-planes: `2e^{2τ}`). It is stated with `8e^{2τ}`. Only Mathlib tools are needed; Mathlib has no half-plane Schwarz–Pick lemma.
 
+### I-08 — Mathlib v4.35 API notes (M06, canonical products)
+- **Renames.** `Set.union_diff_cancel` → `Set.union_sdiff_cancel`; `Set.diff_subset` → `Set.sdiff_subset`; `DifferentiableOn.fun_finset_prod` → `DifferentiableOn.fun_finsetProd`.
+- **Products of functions.** `HasDerivAt.mul` is stated for the function product `c * d`; the version for `fun y ↦ c y * d y` is `HasDerivAt.fun_mul`.
+- **`tprod_singleton`** only rewrites with the function given explicitly.
+- **`HasProdLocallyUniformlyOn`** is a `def`: convert it with `hasProdLocallyUniformlyOn_iff_tendstoLocallyUniformlyOn` before `.differentiableOn`.
+- **Heartbeats.** An anonymous constructor containing `summable_inv_sq.comp_injective …` hit the heartbeat limit at `whnf`; `have := …; exact this` fixed it.
+- **Small syntax points.** `filter_upwards … with a ⟨h1, -⟩` is rejected (use `_`); `π` needs `open Real`.
+- **The convergence estimate** for genus-one factors is a pointwise bound `|f − 1| ≤ 9|z/a|² + 2|z(c_a − 1/a)|` (for small arguments). It gives a summable majorant on discs without exponential factors.
+
