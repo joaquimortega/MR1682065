@@ -163,30 +163,31 @@ The contradiction argument becomes a quantitative counting bound: for every samp
 
 ## §2: necessity in Theorem 1
 
-### N-12 (G, open) — p. 403: Beurling's Lemmas 1 and 2 are stated without proof
+### N-12 (G, confirmed by referee rv3) — p. 403: Beurling's Lemmas 1 and 2 are stated without proof
 Lemma 1 is elementary: add `(a_x − f(x)) φ/φ(x)` to an interpolant on `Λ`. It is proved here (`beurling_lemma1`).
 
-Lemma 2 is used as the hypothesis `BeurlingLemma2`. In [B] the lemmas concern real sequences; the paper uses them for complex `Λ` without comment.
+Lemma 2 is used as the hypothesis `BeurlingLemma2`. In [B] the lemmas concern real sequences; the paper uses them for complex `Λ` without comment. **Caveat (referee rv3):** nothing in this project shows that `BeurlingLemma2`, the complex version, is true; the obvious derivations are circular. If it were false, `theorem1` and `theorem1_necessity_density` would hold vacuously, and comparator would still accept them. By contrast `BeurlingStability` is implied by Theorem 2 of the paper, so it is not vacuous if the paper is right.
 
-### N-29 (T, open) — p. 403: two misprints in the restriction to `H^∞`
+### N-29 (T, confirmed by referee rv3) — p. 403: two misprints in the restriction to `H^∞`
 - `f = g e^{irz}` should be `f = g e^{iτz}`.
 - `sup_k |a_k| e^{−τ Im λ'_k}` lacks the absolute value on `Im λ'_k`. This is harmless: the printed quantity dominates the required one.
+- In the definition of `ρ(x, Λ)`, the condition `|φ(x)| ≤ 1, x ∈ ℝ` reuses the letter `x`, which already denotes the fixed point.
 
-### N-30 (G, open) — p. 403: the interpolation constant and "This statement is equivalent …"
+### N-30 (G, confirmed by referee rv3) — p. 403: the interpolation constant and "This statement is equivalent …"
 - **The interpolation constant.** "An argument based on the open mapping theorem" is not given. The formalization models `𝓑_τ` isometrically as the closed subspace `{f e^{−τ|Im z|}}` of bounded continuous functions; the norms agree by Phragmén–Lindelöf. The target is `ℓ^∞(Λ)`.
-- **The equivalence.** It is correct with the paper's `σ`, but it needs the shifted half-planes `ℂ^±_a` with `a ≠ 0`. For example, `{iε, −iε}` is separated in `ℂ⁺_0` and in `ℂ⁻_0` separately, while `σ(iε, −iε) → 0`. The values `a ∈ {−1, 0, 1}` suffice.
+- **The equivalence.** It is correct with the paper's `σ`, using the half-planes `ℂ^±_a` the paper mentions ("any half-plane"). Shifted half-planes are really needed: `{iε, −iε}` is separated in `ℂ⁺_0` and in `ℂ⁻_0` separately, while `σ(iε, −iε) → 0`. The values `a ∈ {−1, 0, 1}` suffice (M10).
 - **Carleson's theorem.** Only its easy half is used: interpolating ⇒ uniformly separated ⇒ Carleson. It is proved here with finite Blaschke products and a stopping-time argument on boxes (M10).
 
-### N-31 (E/G, open) — p. 404: "we remove the point from `Λ` closest to `x`"
-This does not work as stated. Several points of `Λ` can lie within distance 1 of `x`, and after removing the closest one the next can still be closer than any fixed `δ`. Then Lemma 2 gives no uniform bound. **Fix:** remove the (at most one, by separation) point in `D(x, η/2)` and always add `Q + 2` points (M11).
+### N-31 (withdrawn, refuted by referee rv3) — p. 404: "we remove the point from `Λ` closest to `x`"
+An earlier version of this entry claimed that the step fails. It does not: `Λ` is `η`-separated (M10). If `λ₀` is the point closest to `x`, at distance `d₀`, every other point is at distance at least `max(d₀, η − d₀) ≥ η/2` from `x`, uniformly in `x`. So Lemma 2 applies with `δ = min(η/2, ·)`. The formalization's variant (remove the at most one point in `D(x, η/2)`, always add `Q+2` points) is a simplification, not a repair.
 
-### N-32 (G, open) — p. 404: placing the new real points
+### N-32 (G, confirmed by referee rv3) — p. 404: placing the new real points
 "We may add `Q+1` real points … at most at distance 1 from `x` … keeping a lower bound on the separating distance" needs a pigeonhole argument for the positions. The uniform interpolation constant comes from iterating Lemma 1 with Lemma 2 at each step: `K_{j+1} = (1 + 2K_j)/C(δ, K_j, τ)`. Not spelled out.
 
-### N-33 (S, open) — p. 405: the kernel bound in the averaging step
+### N-33 (S, confirmed by referee rv3) — p. 405: the kernel bound in the averaging step
 The pointwise bound `2(1 − |Im z|/s)⁺` integrated in `s` gives `2A − 2(log A + 1)|Im z|` only for `|Im z| ≥ 1`. The paper repairs this with the extra term over `S_1(x, R)`. The bound `∫ k_A ≥ 2(A − 1) − 2y log A`, valid for all `y ≥ 0`, removes that term and that use of separation (M11).
 
-### N-34 (T, open) — p. 404: subscripts
+### N-34 (T, confirmed by referee rv3) — p. 404: subscripts
 In `n_Λ(x, s)`, `m_Λ(x, s)` and `μ_Λ`, the subscript is `Λ` (the sequence), not the strip width `A`. The two letters look alike in print; checked at 300 dpi.
 
 ---
