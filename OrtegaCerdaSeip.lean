@@ -5,3 +5,9 @@ import OrtegaCerdaSeip.Foundations.Polar
 import OrtegaCerdaSeip.Foundations.Pompeiu
 import OrtegaCerdaSeip.Foundations.LocalEstimates
 import OrtegaCerdaSeip.Foundations.Weyl
+import OrtegaCerdaSeip.Products.Canonical
+import OrtegaCerdaSeip.Products.Blaschke
+import OrtegaCerdaSeip.Products.BlaschkeCarleson
+import OrtegaCerdaSeip.Lemma3.Partition
+import OrtegaCerdaSeip.Lemma3.Potential
+import OrtegaCerdaSeip.Lemma3.Main
