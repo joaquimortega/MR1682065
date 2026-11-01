@@ -69,7 +69,7 @@ This follows the workflow of the companion projects:
 | M06 | `M06_Products.md` | `Products/*.lean` | genus-1 canonical products (convergence, zeros, `log|·|`); half-plane Blaschke products for separated Carleson sequences (convergence, `|B| ≳ ρ`, `|B'(λ)| ≍ 1/Im λ`) | pp. 406–408 | P2 |
 | M07 | `M07_Lemma3.md` | `Lemma3/*.lean` | Lemma 3 (multiplier lemma): partition, barycentres, (4), (2), (3) | pp. 405–407 | P2 |
 | M08 | `M08_Sampling.md` | `Sampling/*.lean` | Lemma 5, `D⁻ ≥ τ/π` for separated sampling sequences, Theorem 2 necessity | pp. 412–414 | P2 |
-| M09 | `M09_InterpBasics.md` | `Interpolation/Basic.lean` | interpolation constant (open mapping), Beurling's Lemma 1, vertical shifts, restriction to `H^∞(ℂ_a^±)` | pp. 401, 403 | P3 |
+| M09 | `M09_InterpBasics.md` | `Interpolation/Basic.lean`, `Interpolation/OpenMapping.lean` | interpolation constant (open mapping), Beurling's Lemma 1, vertical shifts, restriction to `H^∞(ℂ_a^±)` | pp. 401, 403 | P3 |
 | M10 | `M10_NecessityCarleson.md` | `Necessity/SepCarleson.lean` | interpolating for `H^∞` of a half-plane ⇒ separated + Carleson (finite Blaschke products, Schwarz–Pick, uniform separation ⇒ Carleson) | p. 403 | P3 |
 | M11 | `M11_NecessityDensity.md` | `Necessity/Density.lean` | estimate (1) via Jensen; `D⁺(Λ) < τ/π` (assuming `BeurlingLemma2`) | pp. 403–405 | P3 |
 | M12 | `M12_Potentials.md` | `Sufficiency/Potentials.lean` | `U_1(z) = π|Im z|`; Poisson identities; `Φ = log|F_A/B^±|` against `U_m` | pp. 407–408 | P4 |
