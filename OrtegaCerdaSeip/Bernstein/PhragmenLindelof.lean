@@ -7,10 +7,12 @@ See `blueprint/M02_Bernstein.md`, §1.3–§1.5.
 
 The paper (p. 401) uses: if `f ∈ 𝓑_τ` then `|f(z)| ≤ ‖f‖_{L^∞(ℝ)} e^{τ|Im z|}` for all `z`
 ("the Phragmén–Lindelöf principle implies").  We derive it from Mathlib's
-`PhragmenLindelof.quadrant_I`, `PhragmenLindelof.quadrant_II` and
-`PhragmenLindelof.right_half_plane_of_bounded_on_real`, applied to `f(z) e^{i(τ+ε)z}` (upper
-half-plane, after the rotation `z = I w`), then `ε → 0`; the lower half-plane follows by
-applying the upper case to `z ↦ f(-z)`.
+`PhragmenLindelof.right_half_plane_of_bounded_on_real`, applied to
+`g(w) = f(I w) e^{-(τ+ε) w}` (the upper half-plane after the rotation `z = I w`; boundedness of
+`g` on the positive real axis uses the type bound with `ε/2`), then `ε → 0` (`ge_of_tendsto`);
+the lower half-plane follows by applying the upper case to `z ↦ f(-z)`.  The rotation
+bookkeeping follows `OC.norm_mul_exp_neg_le_of_entire` (`OrtegaCerdaMultipliers/Theorem3.lean`
+of the companion project `../MR1949832`, same author), which uses the `tendsto_zero` variant.
 
 Consequences: the identity `sup_ℂ |f| e^{-τ|Im z|} = sup_ℝ |f|` (in `ℝ≥0∞`, in the exact shape of
 `IsSampling`), the converse `|f(z)| ≤ M e^{τ|Im z|} ⇒ f ∈ 𝓑_τ`, boundedness of `f e^{±iτz}` in the
