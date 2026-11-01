@@ -371,7 +371,7 @@ Low to moderate.
 
 All 15 `sorry`s of `Interpolation/{Basic,OpenMapping}.lean` are proved (11 + 4). No frozen statement was changed: `scripts/check_statements.py reviewed-m09-m11 .` prints `OK`. Axioms of `beurling_lemma1` and `exists_isInterpolatingWithConst`: `propext`, `Classical.choice`, `Quot.sound` only. Size: 450 lines in the two files (265 inserted), against the estimate of ≈ 435.
 
-**Reused.** Referee rv3's scratch proofs: `T1.lean` for `beurling_lemma1` (verbatim) and `T2.lean` for `exists_isInterpolatingWithConst` (verbatim, except `dif_pos` → `↓reduceDIte`).
+**Reused.** Referee rv3's scratch proofs, essentially verbatim: `T1.lean` for `beurling_lemma1` (`hc1 : c ≤ 1` moved into the `hKM` step) and `T2.lean` for `exists_isInterpolatingWithConst` (`dif_pos` → `↓reduceDIte`, `haveI` → `have`).
 
 **Helpers added** (in `OCS`, `Basic.lean`):
 - `norm_mul_exp_le_of_add_ofReal_mul_I`. It is the weight bound under a vertical shift, `|c| e^{−τ|Im(w + ia)|} ≤ M ⇒ |c| e^{−τ|Im w|} ≤ M e^{τ|a|}` (`abs_add_le`, `nlinarith`), and is shared by Lemmas 1.4.1 and 1.4.2.
