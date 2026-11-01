@@ -204,3 +204,14 @@ In `n_Λ(x, s)`, `m_Λ(x, s)` and `μ_Λ`, the subscript is `Λ` (the sequence),
 
 ### I-03 — Stale `.olean`s (M03)
 `lake env lean File.lean` reads the old `.olean`s of edited imports; run `lake build` on the edited import first.
+
+### I-04 — Lean pitfalls met in M04 (Jones' formula)
+- **Measure binding.** In `∫⁻ ζ, ∫⁻ z in Q, f ∂ρ` the `∂ρ` binds to the *inner* integral; write `∫⁻ ζ, (∫⁻ z in Q, f) ∂ρ`. Without the parentheses the measure silently moves to the inner integral, and the only symptom is a confusing type mismatch.
+- **Unused instance arguments in frozen statements.** Three frozen statements carry an `[IsFiniteMeasure ρ]` that their proofs do not use (`jonesPot_nonneg`, `jonesPot_self_le`, `jonesPot_eq_toReal`). Using `omit` would change the statements, so the section sets `set_option linter.unusedSectionVars false` instead.
+- **Mathlib v4.35 renames:** `ofReal_norm_eq_enorm` → `ofReal_norm`; `push_neg` → `push Not`; `hasDerivAt_integral_of_dominated_loc_of_deriv_le` now takes a neighbourhood `s ∈ 𝓝 x₀` instead of an `ε`.
+- **`ring`.** It cannot prove identities with products inside inverses; it works after `simp only [div_eq_mul_inv, mul_inv]`.
+- **Heartbeats.** A one-step `unfold` + `exact` continuity proof hit the heartbeat limit; splitting it into small `have`s fixed it.
+- **Measurability and Tonelli** (the layer-cake lemma, 1.1.1 and 1.1.4):
+  - `Measure.le_map_apply` together with inner regularity avoids measurability side conditions;
+  - Tonelli is applied to the indicator of `{(a, s) | f a < s}`, which is measurable by `Monotone.measurable`.
+
