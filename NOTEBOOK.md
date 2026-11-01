@@ -22,7 +22,7 @@ This notebook records what we noticed in the source while formalizing it: mistak
 
 ## §3: the multiplier lemma and the function `H_A`
 
-### N-01 (E, open) — p. 406, Lemma 3 (3): an additive constant
+### N-01 (E, confirmed by referee rv2) — p. 406, Lemma 3 (3): an additive constant
 From (4), summing over `j`, `log|F| − U = Re ∫ H(t)/(z−t)² dt − ∫ H(t)/t² dt`. The holomorphic function with this real part is `∫ H/(z−t)² dt − c₀`, with `c₀ = ∫ H(t)/t² dt` real. So the identity on p. 407 gives `log F − U − iV = ∫ H/(z−t)² − c₀`. This is bounded by `π‖H‖_∞/|Im z| + |c₀|`, not by `π‖1/m‖_∞/|Im z|`.
 
 **Fix.** Normalise `F` by the factor `e^{c₀}`. Lemma 3 only asserts the existence of `F`, so the statement is unaffected. (2) is unaffected (`≃`).
@@ -47,13 +47,13 @@ So `h(z) = κ Re z + const` with `κ = Σ κ_λ`, and `κ ≠ 0` in general. For
 
 **Fix.** Use the convergence factors `e^{z c_λ}`, `c_λ = ∫(1 − χ_{[−1,1]}(t)) P_{|η|}(t−ξ) dt/t`, in `F_A`. Equivalently, multiply `F_A` by `e^{−κz}`. Then `h` is constant, and (5) holds. To be verified by a referee and in M12.
 
-### N-05 (G, open) — p. 408: the zero set in "`|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`"
+### N-05 (G, confirmed by referee rv2) — p. 408: the zero set in "`|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`"
 The estimate should refer to the zero set of `H_A`, i.e. `Λ` together with the perturbed `Γ` (see M13).
 
 (An earlier version claimed that `F̃ = F ∏ (1 − z/(γ_k + iδ_k))/(1 − z/γ_k)` need not converge. That is wrong: each factor is `1 + z iδ_k/(γ_k(γ_k + iδ_k)(1 − z/γ_k)) = 1 + O(|z|/γ_k²)`, so the product converges absolutely. Refuted by the M06/M07 blueprint.)
 
-### N-06 (T, open) — p. 405: "`Γ = {γ_k} ∌ 0`"
-The symbol is the negated membership: `0 ∉ Γ` (`γ_0 > 0` is the barycentre of `I_0 = [0, x_1)`).
+### N-06 (remark, checked by referee rv2) — p. 405: "`Γ = {γ_k} ∌ 0`"
+The printed `∌ 0` is correct notation for `0 ∉ Γ` (`γ_0 > 0` is the barycentre of `I_0 = [0, x_1)`); it is not a typo. Kept only because the low-resolution text layer garbles the symbol.
 
 ## §4: Lemma 4
 
@@ -75,22 +75,22 @@ Since `∂̄v₁ = e^{iεz} dμ₂` in `ℂ⁺`, the upper half-plane term must 
 - **Fix.** Every estimate in the proof of Lemma 4 only uses discs of radius `r ≥ 1`. The formalization proves `lemma4_strong` under this large-scale Carleson condition (`IsCarlesonLarge`) and applies it.
 - **Normalisation.** With `∂̄(1/(πz)) = δ₀` (the normalisation of the paper's kernels), `f = H_Λ u` gives `f(λ_k) = a_k/π`. One must solve `∂̄u = π Σ (a_k/H'_Λ(λ_k)) δ_{λ_k}`.
 
-### N-21 (G, open) — p. 407: "`‖δ_A‖_∞ → 0` when `A → ∞`" "by the separation of `Λ`"
-Separation alone does not give this. It follows from the Carleson condition: `∫_{|Im w| ≥ A} …` is controlled by `Σ_{|Im λ| ≥ A} |Im λ|/((x−ξ)² + η²)` (M03, `lintegral_abs_im_ge_le`).
+### N-21 (withdrawn, refuted by referee rv2) — p. 407: "`‖δ_A‖_∞ → 0` … by the separation of `Λ`"
+An earlier version of this entry claimed that separation alone does not give this. With the paper's `σ(z,ζ) = |z−ζ|/(1+|z−ζ̄|)`, separation includes pseudo-hyperbolic separation, and it does give `‖δ_A‖_∞ ≲ 1/A`. So the paper's justification is correct. (M03's `lintegral_abs_im_ge_le` proves the bound from the Carleson condition, which is also fine.)
 
 ### N-22 (G, open) — p. 407: vertical shifts
 The reduction "we may assume `η_k ≠ 0`" uses that separation, the Carleson condition and the density are stable under vertical shifts. For the Carleson condition this needs separation, since the shift changes `|Im λ|` by `|a|` for every point near ℝ. Not stated.
 
-### N-23 (T, open) — p. 406, identity (4): a sign
+### N-23 (T, confirmed by referee rv2) — p. 406, identity (4): a sign
 The correct identity is `∫_{x_j}^{x_{j+1}} log|1 − z/t| dμ(t) = ∫_{x_j}^{x_{j+1}} H(t)/t² dt − Re ∫_{x_j}^{x_{j+1}} H(t)/(z − t)² dt`, the opposite sign to the printed one; it was checked numerically. Correspondingly, the normalisation of N-01 multiplies `F` by `e^{−c₀}` relative to the corrected identity.
 
-### N-24 (S, open) — p. 406: the constant in (3)
+### N-24 (S, confirmed by referee rv2) — p. 406: the constant in (3)
 `‖H‖_∞ ≤ max_j |I_j|/2 ≤ ‖1/m‖_∞/2`, so (3) holds with `π‖1/m‖_∞/(2|Im z|)`.
 
-### N-25 (G, open) — p. 407: "The Carleson condition implies `Σ |Im λ_k/λ_k²| < ∞`"
+### N-25 (G, confirmed by referee rv2) — p. 407: "The Carleson condition implies `Σ |Im λ_k/λ_k²| < ∞`"
 Also needs separation, to control the finitely many points near 0; and `F_A` also needs `Σ 1/|λ_k|² < ∞`, which comes from separation.
 
-### N-26 (G, open) — p. 406: "(4) immediately implies (2)"
+### N-26 (G, confirmed by referee rv2) — p. 406: "(4) immediately implies (2)"
 This needs a split into the interval containing `Re z`, its neighbours, and the far intervals. The far ones are summed through `|∫ H/(z−t)²| ≤ ‖H‖_∞ ∫_{|t − Re z| ≥ 1} dt/|z−t|² ≤ 2‖H‖_∞`. The formalization makes the constants explicit (M07).
 
 ### N-27 (G/T, open) — pp. 409–410: Lemma 4's proof
@@ -100,37 +100,37 @@ This needs a split into the interval containing `Re z`, its neighbours, and the 
 
 ## §6: sampling
 
-### N-09 (T, open) — pp. 413–414: normalisation of `D⁻`
+### N-09 (T, confirmed by referee rv2) — pp. 413–414: normalisation of `D⁻`
 "It is enough to show that `D⁻(Λ) ≥ τ`" and "assume … `D⁻(Λ) = τ − ε`" should read `τ/π` and `(τ − ε)/π`. Theorem 2 is stated with `D⁻ > τ/π`, and `G = ∏ sin(π(z−λ_k)/(R−2r))` has type `π n/(R−2r)`.
 
-### N-10 (S, open) — p. 413, Lemma 5: "for `σ(z,w) < 1`"
+### N-10 (S, confirmed by referee rv2) — p. 413, Lemma 5: "for `σ(z,w) < 1`"
 With `σ(z, w) = |z−w|/(1+|z−w̄|)` the restriction is unnecessary. The inequality holds for all `z, w`, with constant `4√2 e^{2τ}`.
 - *Same closed half-plane:* Schwarz–Pick for `f e^{iτz}` on `{Im > −1}`.
 - *Opposite half-planes:* split at ℝ.
 
-(An earlier version of this entry called the condition vacuous. That rested on a misreading of `σ` from a low-resolution render: the denominator is `1 + |z − ζ̄|`, not `1 + |z − ζ|`.)
+Confirmed by referee rv2, who also gives a proof with constant `3e^{2τ}` using only the Cauchy estimate on discs of radius `1 + Im ζ` and the mean value inequality. (An earlier version of this entry called the condition vacuous. That rested on a misreading of `σ` from a low-resolution render: the denominator is `1 + |z − ζ̄|`, not `1 + |z − ζ|`.)
 
 ### N-11 (G, open) — p. 413: sufficiency in Theorem 2 is omitted
 "We omit this part of the proof because it is in essence identical to Beurling's proof for real sequences." Not formalized.
 
-### N-13 (T, open) — p. 412: the sampling inequality
+### N-13 (T, confirmed by referee rv2) — p. 412: the sampling inequality
 The display has `e^{−τ|Im|}` on the left; it should be `e^{−τ|Im z|}`.
 
-### N-14 (G, open) — p. 413, Lemma 5: the Bernstein-type inequality and the subsequence
+### N-14 (G, confirmed by referee rv2) — p. 413, Lemma 5: the Bernstein-type inequality and the subsequence
 - The gradient bound `|∇(|f|e^{−τ|Im z|})| ≲ ‖f‖/(1+|Im z|)` is stated only where `f ≠ 0` and `Im z ≠ 0`. Integrating it along segments, including segments that cross ℝ, is not addressed. The formal proof uses `||g(z)| − |g(w)|| ≤ |g(z) − g(w)|` with `g = f e^{iτz}`, the mean value inequality on a closed half-plane, and a split at the real crossing point; the constant is `4√2 e^{2τ}‖f‖ σ(z,w)` (Schwarz–Pick on `{Im > −1}`; see N-10).
 - "The bounded analytic function `f(z)e^{iτz}` in `ℂ⁺_{−1}`": its bound is `e^{2τ}‖f‖`, not `‖f‖`.
-- How the separated subsequence is chosen is not said. We take a maximal `η`-separated subset (Zorn) with `η = 1/(2(C+1)e^{2τ})`, `C` the sampling constant. It is sampling with constant `2C`.
+- How the separated subsequence is chosen is not said. We take a `σ`-maximal `η`-separated subset (Zorn) with `η = 1/(16(C+1)e^{2τ})`, `C` the sampling constant. It is sampling with constant `2C` (using the Bernstein inequality with the paper's `σ`, constant `8e^{2τ}`).
 
-### N-15 (T/G, open) — p. 414: the point `x*` and the order of choices
+### N-15 (T/G, confirmed by referee rv2) — p. 414: the point `x*` and the order of choices
 - `x*` is "the maximum of `|G(x)|` in the interval `[t+r, t+R−r)`", a half-open interval where a maximum need not be attained. Periodicity saves it: use the closed interval, which has length `R − 2r`, one period.
 - `G(x*) ≠ 0` is needed and not stated. It holds because `G` has finitely many real zeros per period.
 - `r` (the half-height) must be fixed first, with `r > C/δ`; then `R` and `t`. Also, for the fixed half-height, `liminf_R n⁻_r(R)/R ≤ D⁻(Λ)` because `D⁻` is a supremum over the half-height. "Since `r` can be chosen arbitrarily big" covers this.
 - In `S_r(t,R)` the roles of the letters are swapped with respect to `n⁻_A(r)` (here `r` is the half-height), and `S_r` is half-open in `x`, while `n⁻` uses open rectangles. Harmless.
 
-### N-16 (S, open) — p. 414: separation is not needed for `D⁻ ≥ τ/π`
+### N-16 (S, confirmed by referee rv2) — p. 414: separation is not needed for `D⁻ ≥ τ/π`
 The contradiction argument becomes a quantitative counting bound: for every sampling `Λ` with constant `C`, every rectangle of half-height `A > C/δ` and width `R > 2A` contains at least `(τ−δ)(R−2A)/π` points. Hence `D⁻(Λ) ≥ τ/π` for every sampling sequence. Separation is used only to apply Beurling's stability theorem (for the strict inequality).
 
-### N-17 (G, open) — pp. 401, 403: standard steps used without comment
+### N-17 (G, confirmed by referee rv2) — pp. 401, 403: standard steps used without comment
 - Phragmén–Lindelöf for `𝓑_τ` needs the `ε`-trick: apply it to `f(z)e^{i(τ+ε)z}` and let `ε → 0`.
 - Completeness of `𝓑_τ` (used for the interpolation constant on p. 403) needs that locally uniform limits of entire functions are entire, plus Phragmén–Lindelöf.
 - p. 403, the restriction to `H^∞(ℂ^+_a)`: for `a < 0` the bound for `g e^{iτz}` on `ℂ^+_a` is `‖g‖e^{2τ|a|}`, not `‖g‖`.

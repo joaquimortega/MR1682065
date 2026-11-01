@@ -95,11 +95,11 @@ M00 ── M01 ─┬─ M02 ─┬─ M08 (Lemma 5, Thm 2 ⇒)
 ## 4. Known issues in the source (initial seeds; the verified list is `../NOTEBOOK.md`)
 
 - **pp. 413–414, normalisation.** "It is enough to show `D⁻(Λ) ≥ τ`" and "assume `D⁻(Λ) = τ − ε`" should read `τ/π` and `(τ − ε)/π` (the theorem says `D⁻ > τ/π`, and the Phragmén–Lindelöf bound for `G` uses type `π·count/(R−2r)`).
-- **p. 406, Lemma 3 (3).** The proof gives `log F − U − iV = ∫ H(t)/(z−t)² dt − ∫ H(t)/t² dt`. The real constant `c₀ = ∫ H/t²` must be absorbed by normalising `F` (multiply by `e^{c₀}`); otherwise (3) fails for large `|Im z|`.
+- **p. 406, Lemma 3 (3).** The proof gives `log F − U − iV = ∫ H(t)/(z−t)² dt − ∫ H(t)/t² dt`. The real constant `c₀ = ∫ H/t²` must be absorbed by normalising `F` (by `e^{−c₀}` relative to the corrected sign of (4), NOTEBOOK N-23); otherwise (3) fails for large `|Im z|`, since `c₀ < 0`.
 - **p. 408, `m = τ − ε − πw_A − πδ_A`.** With the paper's `U_m` one has `U_1(z) = π|Im z|`, and the Riesz measure of `U_m` is `2π m dx`, so harmonicity of `h = Φ + U_m − (τ−ε)|Im z|` forces `m = (τ−ε)/π − w_A − δ_A`. This is consistent with §5 (`m = ε/π − m_{Λ'}`) and with the bounds `w_{A,R} ≤ (τ−3ε)/π`, `δ_{A,R} ≤ ε/π`.
 - **p. 407, `w_{A,R} = (1/R)∫_{−R}^{R}`.** This is twice an average; it should be `1/(2R)`, otherwise `w_{A,R} ≈ 2D⁺` and the bound `w_{A,R} ≤ (τ−3ε)/π` fails.
 - **p. 408, "h is bounded on the real axis".** Not justified, and false for `F_A` as printed. A direct computation gives `h(z) = κ Re z + const`, with `κ = Σ_λ PV∫_{−1}^{1} P_{|η|}(t−ξ) dt/t` (`P` the Poisson kernel), and `κ ≠ 0` in general (e.g. `Λ = {1 + i}`). Fix: replace the convergence factors `e^{z Re(1/λ)}` of `F_A` by `e^{z c_λ}` with `c_λ = ∫(1 − χ_{[−1,1]}(t)) P_{|η|}(t − ξ) dt/t`, equivalently multiply `F_A` by `e^{−κz}`. To be verified by a referee.
-- **p. 408, `F̃ = F ∏ (1 − z/(γ_k + iδ_k))/(1 − z/γ_k)`.** The product need not converge (`Σ δ_k/γ_k` may diverge); the factors need convergence terms, and the resulting exponential must be compensated. Also "`|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`" must refer to the zero set of `H_A`, i.e. `Λ` together with the perturbed `Γ`.
+- **p. 408, `|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`.** It must refer to the zero set of `H_A`, i.e. `Λ` together with the perturbed `Γ`. (The product `F̃` itself converges absolutely: each factor is `1 + O(|z|/γ_k²)`.)
 - **p. 401/406.** "`Γ = {γ_k} ∌ 0`" (printed with a slashed symbol): `0 ∉ Γ`.
 - **p. 409, Lemma 4.** MR1949832 quotes it with `limsup = 0`; the proof gives this (M05).
 - **p. 410.** The properties of Jones' formula are quoted from [J] without proof. M04 proves them; the key estimate on `ℝ` reduces to `∫ e^{−P} dP ≤ 1`.
