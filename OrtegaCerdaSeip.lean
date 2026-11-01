@@ -26,6 +26,7 @@ import OrtegaCerdaSeip.Lemma4.Weak
 import OrtegaCerdaSeip.Lemma4.Main
 import OrtegaCerdaSeip.Products.Canonical
 import OrtegaCerdaSeip.Products.Blaschke
+import OrtegaCerdaSeip.Products.BlaschkeAux
 import OrtegaCerdaSeip.Products.BlaschkeCarleson
 import OrtegaCerdaSeip.Lemma3.Partition
 import OrtegaCerdaSeip.Lemma3.Potential
