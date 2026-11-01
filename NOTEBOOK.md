@@ -170,4 +170,14 @@ In `n_Λ(x, s)`, `m_Λ(x, s)` and `μ_Λ`, the subscript is `Λ` (the sequence),
 
 ## Implementation notes
 
-(I-xx entries are added during the implementation.)
+### I-01 — Mathlib v4.35 naming (M03)
+- `mul_le_mul_right h a : a*b ≤ a*c` and `mul_le_mul_left h a : b*a ≤ c*a`: no primes, with left/right swapped compared with older Mathlib (the same for `add_le_add_left/right`).
+- `le_or_lt` is now `le_or_gt`; `Set.mem_setOf_eq` is deprecated in favour of `Set.mem_ofPred_eq`.
+- `dirac_apply'` must be written `Measure.dirac_apply'`.
+- `Infinite.exists_subset_card_eq` must be written `Set.Infinite.…`, to avoid a clash with the root `Infinite` class.
+
+### I-02 — Unused hypotheses in frozen statements (M03)
+`setOf_lt_poisson_eq_ball` does not need its hypothesis `lam < 1/t`: for `lam ≥ 1/t` both sides are empty. Renaming it to `_h` would change the frozen statement text, so the linter is silenced with `have _ := h` instead.
+
+### I-03 — Stale `.olean`s (M03)
+`lake env lean File.lean` reads the old `.olean`s of edited imports; run `lake build` on the edited import first.
