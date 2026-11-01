@@ -65,7 +65,9 @@ def finMeasure (s : Finset ℂ) (c : ℂ → ℂ) : Measure ℂ :=
 def finPolar (s : Finset ℂ) (c : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∑ w ∈ s, ({w} : Set ℂ).indicator (fun _ ↦ c w / (‖c w‖ : ℂ)) z
 
-instance isFiniteMeasure_finMeasure (s : Finset ℂ) (c : ℂ → ℂ) :
+/-- (A theorem, not an instance, so that the `sorry` does not propagate through instance
+resolution; use `haveI`.) -/
+theorem isFiniteMeasure_finMeasure (s : Finset ℂ) (c : ℂ → ℂ) :
     IsFiniteMeasure (finMeasure s c) := by
   sorry
 
