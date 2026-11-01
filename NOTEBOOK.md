@@ -72,6 +72,28 @@ Since `σ(z, w) = |z−w|/(1+|z−w|) < 1` always, the condition is vacuous. The
 ### N-11 (G, open) — p. 413: sufficiency in Theorem 2 is omitted
 "We omit this part of the proof because it is in essence identical to Beurling's proof for real sequences." Not formalized.
 
+### N-13 (T, open) — p. 412: the sampling inequality
+The display has `e^{−τ|Im|}` on the left; it should be `e^{−τ|Im z|}`.
+
+### N-14 (G, open) — p. 413, Lemma 5: the Bernstein-type inequality and the subsequence
+- The gradient bound `|∇(|f|e^{−τ|Im z|})| ≲ ‖f‖/(1+|Im z|)` is stated only where `f ≠ 0` and `Im z ≠ 0`. Integrating it along segments, including segments that cross ℝ, is not addressed. The formal proof uses `||g(z)| − |g(w)|| ≤ |g(z) − g(w)|` with `g = f e^{iτz}`, the mean value inequality on a closed half-plane, and a split at the real crossing point; the constant is `2e^{2τ}‖f‖ σ(z,w)`.
+- "The bounded analytic function `f(z)e^{iτz}` in `ℂ⁺_{−1}`": its bound is `e^{2τ}‖f‖`, not `‖f‖`.
+- How the separated subsequence is chosen is not said. We take a maximal `η`-separated subset (Zorn) with `η = 1/(2(C+1)e^{2τ})`, `C` the sampling constant. It is sampling with constant `2C`.
+
+### N-15 (T/G, open) — p. 414: the point `x*` and the order of choices
+- `x*` is "the maximum of `|G(x)|` in the interval `[t+r, t+R−r)`", a half-open interval where a maximum need not be attained. Periodicity saves it: use the closed interval, which has length `R − 2r`, one period.
+- `G(x*) ≠ 0` is needed and not stated. It holds because `G` has finitely many real zeros per period.
+- `r` (the half-height) must be fixed first, with `r > C/δ`; then `R` and `t`. Also, for the fixed half-height, `liminf_R n⁻_r(R)/R ≤ D⁻(Λ)` because `D⁻` is a supremum over the half-height. "Since `r` can be chosen arbitrarily big" covers this.
+- In `S_r(t,R)` the roles of the letters are swapped with respect to `n⁻_A(r)` (here `r` is the half-height), and `S_r` is half-open in `x`, while `n⁻` uses open rectangles. Harmless.
+
+### N-16 (S, open) — p. 414: separation is not needed for `D⁻ ≥ τ/π`
+The contradiction argument becomes a quantitative counting bound: for every sampling `Λ` with constant `C`, every rectangle of half-height `A > C/δ` and width `R > 2A` contains at least `(τ−δ)(R−2A)/π` points. Hence `D⁻(Λ) ≥ τ/π` for every sampling sequence. Separation is used only to apply Beurling's stability theorem (for the strict inequality).
+
+### N-17 (G, open) — pp. 401, 403: standard steps used without comment
+- Phragmén–Lindelöf for `𝓑_τ` needs the `ε`-trick: apply it to `f(z)e^{i(τ+ε)z}` and let `ε → 0`.
+- Completeness of `𝓑_τ` (used for the interpolation constant on p. 403) needs that locally uniform limits of entire functions are entire, plus Phragmén–Lindelöf.
+- p. 403, the restriction to `H^∞(ℂ^+_a)`: for `a < 0` the bound for `g e^{iτz}` on `ℂ^+_a` is `‖g‖e^{2τ|a|}`, not `‖g‖`.
+
 ## §2: necessity in Theorem 1
 
 ### N-12 (G, open) — p. 403: Beurling's Lemmas 1 and 2 are stated without proof
