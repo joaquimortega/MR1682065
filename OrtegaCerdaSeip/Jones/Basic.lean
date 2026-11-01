@@ -123,12 +123,12 @@ theorem measurable_jonesKernel (ρ : Measure ℂ) [SFinite ρ] :
   sorry
 
 theorem differentiableOn_jonesExponent {ρ : Measure ℂ} [IsFiniteMeasure ρ]
-    (h0 : ∀ᵐ w ∂ρ, 0 ≤ w.im) (ζ : ℂ) :
+    (h0 : ∀ᵐ w ∂ρ, 0 ≤ w.im) {ζ : ℂ} (hζ : 0 < ζ.im) :
     DifferentiableOn ℂ (fun z ↦ jonesExponent ρ z ζ) {z | 0 < z.im} := by
   sorry
 
 theorem differentiableOn_jonesH {ρ : Measure ℂ} [IsFiniteMeasure ρ] (h0 : ∀ᵐ w ∂ρ, 0 ≤ w.im)
-    {ζ : ℂ} (hζ : 0 ≤ ζ.im) : DifferentiableOn ℂ (fun z ↦ jonesH ρ z ζ) {z | 0 < z.im} := by
+    {ζ : ℂ} (hζ : 0 < ζ.im) : DifferentiableOn ℂ (fun z ↦ jonesH ρ z ζ) {z | 0 < z.im} := by
   sorry
 
 end OCS
