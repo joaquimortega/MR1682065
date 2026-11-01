@@ -147,7 +147,7 @@ theorem lemma4Sol_isWeakDbarSolMeasure (hε : 0 < ε) (hL : IsCompact L) (hνL :
   -- the reflection of `u₂ - u₃` for `Im ≤ -10`
   have h₃ := (upperSol_isWeakDbarSolMeasure hε (isCompact_lowerSet hL)
     (map_lower_compl_eq_zero hL hνL) (fun w hw ↦ ten_le_im_of_mem_lowerSet hw)
-    (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one hσ1)).reflect_aux
+    (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one_aux hσ1)).reflect_aux
   rw [reflectFun_reflectFun] at h₃
   have h := (h₁.add_aux hσ hσ1 h₂).add_aux hσ hσ1 h₃
   rw [restrict_add_restrict_add_restrict] at h
@@ -167,7 +167,7 @@ theorem continuousOn_lemma4Sol (hε : 0 < ε) (hL : IsCompact L) (hνL : ν Lᶜ
         (reflectFun σ))) Lᶜ := by
     refine (continuousOn_reflectFun_aux (continuousOn_upperSol hε (isCompact_lowerSet hL)
       (map_lower_compl_eq_zero hL hνL) (fun w hw ↦ ten_le_im_of_mem_lowerSet hw)
-      (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one hσ1))).mono fun z hz hz' ↦ ?_
+      (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one_aux hσ1))).mono fun z hz hz' ↦ ?_
     simp only [mem_preimage, Complex.conj_conj] at hz'
     exact hz hz'.1
   exact (c₁.add c₂).add c₃
@@ -182,7 +182,7 @@ theorem tendsto_lemma4Sol (hε : 0 < ε) (hL : IsCompact L) (hνL : ν Lᶜ = 0)
     hσ hσ1
   have t₃ := tendsto_reflectFun_aux (tendsto_upperSol hε (isCompact_lowerSet hL)
     (map_lower_compl_eq_zero hL hνL) (fun w hw ↦ ten_le_im_of_mem_lowerSet hw)
-    (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one hσ1))
+    (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one_aux hσ1))
   have hsum := (t₁.add t₂).add t₃
   rw [add_zero, add_zero] at hsum
   refine squeeze_zero (fun z ↦ by positivity) (fun z ↦ ?_) hsum
@@ -225,7 +225,7 @@ theorem lemma4Sol_real_le {ε : ℝ} (hε : 0 < ε) (K : ℝ≥0) :
       (reflectFun σ)) x‖ ≤ Cp := by
     rw [norm_reflectFun, Complex.conj_ofReal]
     exact hCp _ _ _ inferInstance (map_lower_compl_eq_zero hL hνL)
-      (fun w hw ↦ ten_le_im_of_mem_lowerSet hw) (norm_reflectFun_le_one hσ1)
+      (fun w hw ↦ ten_le_im_of_mem_lowerSet hw) (norm_reflectFun_le_one_aux hσ1)
       (isCarlesonLarge_lower hC) x
   -- assembly
   have hmax_a : (a : ℝ≥0∞) ≤ max a b := by exact_mod_cast le_max_left a b

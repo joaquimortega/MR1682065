@@ -27,17 +27,17 @@ namespace OCS
 
 /-! ## `conj` as a map of `(ℂ, volume)` -/
 
-theorem measurePreserving_conj : MeasurePreserving (starRingEnd ℂ) volume volume :=
+theorem measurePreserving_conj_aux : MeasurePreserving (starRingEnd ℂ) volume volume :=
   Complex.conjLIE.measurePreserving
 
-theorem measurableEmbedding_conj : MeasurableEmbedding (starRingEnd ℂ) :=
+theorem measurableEmbedding_conj_aux : MeasurableEmbedding (starRingEnd ℂ) :=
   Complex.conjLIE.toHomeomorph.measurableEmbedding
 
-theorem tendsto_conj_cocompact : Tendsto (starRingEnd ℂ) (cocompact ℂ) (cocompact ℂ) := by
+theorem tendsto_conj_cocompact_aux : Tendsto (starRingEnd ℂ) (cocompact ℂ) (cocompact ℂ) := by
   rw [← Metric.cobounded_eq_cocompact, ← tendsto_norm_atTop_iff_cobounded]
   simpa using tendsto_norm_cobounded_atTop
 
-theorem preimage_conj_preimage_conj (s : Set ℂ) :
+theorem preimage_conj_preimage_conj_aux (s : Set ℂ) :
     starRingEnd ℂ ⁻¹' (starRingEnd ℂ ⁻¹' s) = s := by
   ext z
   simp
@@ -47,7 +47,7 @@ theorem preimage_conj_preimage_conj (s : Set ℂ) :
 theorem measurable_reflectFun_aux {f : ℂ → ℂ} (hf : Measurable f) : Measurable (reflectFun f) :=
   continuous_conj.measurable.comp (hf.comp continuous_conj.measurable)
 
-theorem norm_reflectFun_le_one {σ : ℂ → ℂ} (hσ1 : ∀ z, ‖σ z‖ ≤ 1) (z : ℂ) :
+theorem norm_reflectFun_le_one_aux {σ : ℂ → ℂ} (hσ1 : ∀ z, ‖σ z‖ ≤ 1) (z : ℂ) :
     ‖reflectFun σ z‖ ≤ 1 := by
   rw [norm_reflectFun]
   exact hσ1 _
@@ -59,18 +59,18 @@ theorem continuousOn_reflectFun_aux {f : ℂ → ℂ} {s : Set ℂ} (hf : Contin
 theorem tendsto_reflectFun_aux {f : ℂ → ℂ} {ε : ℝ}
     (h : Tendsto (fun z ↦ ‖f z‖ * Real.exp (-ε * |z.im|)) (cocompact ℂ) (𝓝 0)) :
     Tendsto (fun z ↦ ‖reflectFun f z‖ * Real.exp (-ε * |z.im|)) (cocompact ℂ) (𝓝 0) := by
-  refine (h.comp tendsto_conj_cocompact).congr fun z ↦ ?_
+  refine (h.comp tendsto_conj_cocompact_aux).congr fun z ↦ ?_
   simp [reflectFun]
 
-theorem contDiff_reflectFun {f : ℂ → ℂ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) :
+theorem contDiff_reflectFun_aux {f : ℂ → ℂ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) :
     ContDiff ℝ (⊤ : ℕ∞) (reflectFun f) :=
   Complex.conjCLE.contDiff.comp (hf.comp Complex.conjCLE.contDiff)
 
-theorem hasCompactSupport_reflectFun {f : ℂ → ℂ} (hf : HasCompactSupport f) :
+theorem hasCompactSupport_reflectFun_aux {f : ℂ → ℂ} (hf : HasCompactSupport f) :
     HasCompactSupport (reflectFun f) :=
   (hf.comp_homeomorph Complex.conjLIE.toHomeomorph).comp_left (map_zero (starRingEnd ℂ))
 
-theorem locallyIntegrable_reflectFun {u : ℂ → ℂ} (hu : LocallyIntegrable u) :
+theorem locallyIntegrable_reflectFun_aux {u : ℂ → ℂ} (hu : LocallyIntegrable u) :
     LocallyIntegrable (reflectFun u) := by
   rw [locallyIntegrable_iff] at hu ⊢
   intro k hk
@@ -79,9 +79,9 @@ theorem locallyIntegrable_reflectFun {u : ℂ → ℂ} (hu : LocallyIntegrable u
       (fun z ↦ by simp)]
     exact hk.image continuous_conj
   have h1 : IntegrableOn (u ∘ starRingEnd ℂ) k := by
-    have := (measurePreserving_conj.integrableOn_comp_preimage measurableEmbedding_conj
+    have := (measurePreserving_conj_aux.integrableOn_comp_preimage measurableEmbedding_conj_aux
       (f := u) (s := starRingEnd ℂ ⁻¹' k)).2 (hu _ hk')
-    rwa [preimage_conj_preimage_conj] at this
+    rwa [preimage_conj_preimage_conj_aux] at this
   exact (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp h1
 
 /-! ## `∂̄` of a reflected function -/
@@ -105,17 +105,17 @@ theorem dbar_reflectFun_aux {f : ℂ → ℂ} {z : ℂ} (hf : DifferentiableAt �
 theorem IsWeakDbarSolMeasure.reflect_aux {u : ℂ → ℂ} {ν : Measure ℂ} {σ : ℂ → ℂ}
     (h : IsWeakDbarSolMeasure u ν σ) :
     IsWeakDbarSolMeasure (reflectFun u) (ν.map (starRingEnd ℂ)) (reflectFun σ) := by
-  refine ⟨locallyIntegrable_reflectFun h.1, fun β hβ hβc ↦ ?_⟩
+  refine ⟨locallyIntegrable_reflectFun_aux h.1, fun β hβ hβc ↦ ?_⟩
   -- the reflected test function `α = conj ∘ β ∘ conj`
-  have hα := contDiff_reflectFun hβ
-  have hαc := hasCompactSupport_reflectFun hβc
+  have hα := contDiff_reflectFun_aux hβ
+  have hαc := hasCompactSupport_reflectFun_aux hβc
   have hdβ : ∀ z, dbar β z = conj (dbar (reflectFun β) (conj z)) := by
     intro z
     have := dbar_reflectFun_aux (f := reflectFun β) (z := z) (hα.differentiable (by simp) _)
     rwa [reflectFun_reflectFun] at this
-  have hcomp := measurePreserving_conj.integral_comp measurableEmbedding_conj
+  have hcomp := measurePreserving_conj_aux.integral_comp measurableEmbedding_conj_aux
     (fun z ↦ u z * dbar (reflectFun β) z)
-  have hmap := measurableEmbedding_conj.integral_map (μ := ν)
+  have hmap := measurableEmbedding_conj_aux.integral_map (μ := ν)
     (fun z ↦ β z * reflectFun σ z)
   calc ∫ z, reflectFun u z * dbar β z
       = ∫ z, conj (u (conj z) * dbar (reflectFun β) (conj z)) := by
@@ -132,7 +132,7 @@ theorem IsWeakDbarSolMeasure.reflect_aux {u : ℂ → ℂ} {ν : Measure ℂ} {�
         simp [reflectFun]
 
 /-- A test function times a bounded measurable function is integrable for a finite measure. -/
-theorem integrable_testFun_mul {ν : Measure ℂ} [IsFiniteMeasure ν] {α σ : ℂ → ℂ}
+theorem integrable_testFun_mul_aux {ν : Measure ℂ} [IsFiniteMeasure ν] {α σ : ℂ → ℂ}
     (hα : Continuous α) (hαc : HasCompactSupport α) (hσ : Measurable σ) {M : ℝ}
     (hσM : ∀ z, ‖σ z‖ ≤ M) : Integrable (fun z ↦ α z * σ z) ν := by
   obtain ⟨C, hC⟩ := hα.bounded_above_of_compact_support hαc
@@ -155,8 +155,8 @@ theorem IsWeakDbarSolMeasure.add_aux {u₁ u₂ : ℂ → ℂ} {ν₁ ν₂ : Me
     hα1 hαc (subset_univ _)
   simp only [Pi.add_apply, add_mul]
   rw [integral_add i1 i2, h₁.2 α hα hαc, h₂.2 α hα hαc,
-    integral_add_measure (integrable_testFun_mul hα.continuous hαc hσ hσM)
-      (integrable_testFun_mul hα.continuous hαc hσ hσM)]
+    integral_add_measure (integrable_testFun_mul_aux hα.continuous hαc hσ hσM)
+      (integrable_testFun_mul_aux hα.continuous hαc hσ hσM)]
   ring
 
 /-- **Holomorphy off the support.** -/
