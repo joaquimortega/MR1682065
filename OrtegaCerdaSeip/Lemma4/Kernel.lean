@@ -34,33 +34,121 @@ def sinKernelFactor (ε : ℝ) (ζ z : ℂ) : ℂ :=
 
 theorem differentiable_sinKernelFactor (ε : ℝ) (ζ : ℂ) :
     Differentiable ℂ (sinKernelFactor ε ζ) := by
-  sorry
+  have hf : Differentiable ℂ (fun z ↦ Complex.sin (ε * (z - ζ))) := by fun_prop
+  have h := (Complex.differentiableOn_dslope (s := univ) (c := ζ) (f := fun z ↦
+    Complex.sin (ε * (z - ζ))) univ_mem).2 hf.differentiableOn
+  exact (differentiableOn_univ.1 h).div_const _
 
 theorem sinKernelFactor_self {ε : ℝ} (hε : ε ≠ 0) (ζ : ℂ) : sinKernelFactor ε ζ ζ = 1 := by
-  sorry
+  have hd : HasDerivAt (fun z ↦ Complex.sin (ε * (z - ζ))) (Complex.cos (ε * (ζ - ζ)) * ε) ζ :=
+    (Complex.hasDerivAt_sin _).comp ζ (((hasDerivAt_id ζ).sub_const ζ).const_mul (ε : ℂ) |>.congr_deriv
+      (by simp))
+  have hε' : (ε : ℂ) ≠ 0 := by exact_mod_cast hε
+  rw [sinKernelFactor, dslope_same, hd.deriv]
+  simp [hε']
 
 theorem sinKernel_sub_eq (ε : ℝ) (ζ z : ℂ) :
     sinKernel ε (z - ζ) = sinKernelFactor ε ζ z / ((Real.pi : ℂ) * (z - ζ)) := by
-  sorry
+  by_cases hε : ε = 0
+  · simp [sinKernel, sinKernelFactor, hε]
+  by_cases hz : z = ζ
+  · subst hz
+    simp [sinKernel]
+  have hε' : (ε : ℂ) ≠ 0 := by exact_mod_cast hε
+  have hzζ : z - ζ ≠ 0 := sub_ne_zero.2 hz
+  have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  rw [sinKernel, sinKernelFactor, dslope_of_ne _ hz, slope_def_field]
+  simp only [sub_self, mul_zero, Complex.sin_zero, sub_zero]
+  field_simp
 
 theorem measurable_sinKernel (ε : ℝ) : Measurable (sinKernel ε) := by
-  sorry
+  unfold sinKernel
+  fun_prop
+
+/-! ### Elementary bounds for `sin` and `cos` -/
+
+/-- `|sin a| ≤ e^{|Im a|}`. -/
+theorem norm_csin_le_exp (a : ℂ) : ‖Complex.sin a‖ ≤ Real.exp |a.im| := by
+  have h1 : ‖Complex.exp (-a * I)‖ ≤ Real.exp |a.im| := by
+    rw [Complex.norm_exp]; exact Real.exp_le_exp.2 (by simp [le_abs_self])
+  have h2 : ‖Complex.exp (a * I)‖ ≤ Real.exp |a.im| := by
+    rw [Complex.norm_exp]; exact Real.exp_le_exp.2 (by simp [neg_le_abs])
+  calc ‖Complex.sin a‖ = ‖Complex.exp (-a * I) - Complex.exp (a * I)‖ / 2 := by
+        simp [Complex.sin]
+    _ ≤ (‖Complex.exp (-a * I)‖ + ‖Complex.exp (a * I)‖) / 2 := by
+        gcongr; exact norm_sub_le _ _
+    _ ≤ (Real.exp |a.im| + Real.exp |a.im|) / 2 := by gcongr
+    _ = Real.exp |a.im| := by ring
+
+/-- `|cos a| ≤ e^{|Im a|}`. -/
+theorem norm_ccos_le_exp (a : ℂ) : ‖Complex.cos a‖ ≤ Real.exp |a.im| := by
+  have h1 : ‖Complex.exp (-a * I)‖ ≤ Real.exp |a.im| := by
+    rw [Complex.norm_exp]; exact Real.exp_le_exp.2 (by simp [le_abs_self])
+  have h2 : ‖Complex.exp (a * I)‖ ≤ Real.exp |a.im| := by
+    rw [Complex.norm_exp]; exact Real.exp_le_exp.2 (by simp [neg_le_abs])
+  calc ‖Complex.cos a‖ = ‖Complex.exp (a * I) + Complex.exp (-a * I)‖ / 2 := by
+        simp [Complex.cos]
+    _ ≤ (‖Complex.exp (a * I)‖ + ‖Complex.exp (-a * I)‖) / 2 := by
+        gcongr; exact norm_add_le _ _
+    _ ≤ (Real.exp |a.im| + Real.exp |a.im|) / 2 := by gcongr
+    _ = Real.exp |a.im| := by ring
+
+/-- `|sin a| ≤ |a| e^{|Im a|}` (mean value inequality on the strip `|Im ξ| ≤ |Im a|`). -/
+theorem norm_csin_le_mul_exp (a : ℂ) : ‖Complex.sin a‖ ≤ ‖a‖ * Real.exp |a.im| := by
+  set s : Set ℂ := {ξ | -|a.im| ≤ ξ.im} ∩ {ξ | ξ.im ≤ |a.im|} with hs_def
+  have hs : Convex ℝ s := (convex_halfSpace_im_ge _).inter (convex_halfSpace_im_le _)
+  have hmem : ∀ ξ ∈ s, |ξ.im| ≤ |a.im| := fun ξ hξ ↦ abs_le.2 hξ
+  have h := hs.norm_image_sub_le_of_norm_deriv_le (f := Complex.sin) (C := Real.exp |a.im|)
+    (fun _ _ ↦ Complex.differentiableAt_sin)
+    (fun ξ hξ ↦ by
+      rw [Complex.deriv_sin]
+      exact (norm_ccos_le_exp ξ).trans (Real.exp_le_exp.2 (hmem ξ hξ)))
+    (x := 0) (y := a) (by simp [hs_def]) (by simp [hs_def, neg_abs_le, le_abs_self])
+  simpa [mul_comm] using h
+
+/-! ### Bounds for the kernel -/
+
+theorem norm_sinKernel_eq {ε : ℝ} (hε : 0 < ε) (w : ℂ) :
+    ‖sinKernel ε w‖ = ‖Complex.sin (ε * w)‖ / (Real.pi * ε * ‖w‖ ^ 2) := by
+  rw [sinKernel, norm_div, norm_mul, norm_mul, norm_pow, Complex.norm_real, Complex.norm_real,
+    Real.norm_of_nonneg Real.pi_pos.le, Real.norm_of_nonneg hε.le]
+
+theorem abs_im_ofReal_mul {ε : ℝ} (hε : 0 ≤ ε) (w : ℂ) : |((ε : ℂ) * w).im| = ε * |w.im| := by
+  simp [abs_mul, abs_of_nonneg hε]
 
 /-- `|k(w)| ≤ e^{ε|Im w|}/(π|w|)` (from `|sin a| ≤ |a| e^{|Im a|}`). -/
 theorem norm_sinKernel_le {ε : ℝ} (hε : 0 < ε) (w : ℂ) :
     ‖sinKernel ε w‖ ≤ Real.exp (ε * |w.im|) / (Real.pi * ‖w‖) := by
-  sorry
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [sinKernel]
+  have hw' : 0 < ‖w‖ := norm_pos_iff.2 hw
+  rw [norm_sinKernel_eq hε, div_le_div_iff₀ (by positivity) (by positivity)]
+  have h := norm_csin_le_mul_exp (ε * w)
+  rw [abs_im_ofReal_mul hε.le, norm_mul, Complex.norm_real, Real.norm_of_nonneg hε.le] at h
+  calc ‖Complex.sin (ε * w)‖ * (Real.pi * ‖w‖)
+      ≤ ε * ‖w‖ * Real.exp (ε * |w.im|) * (Real.pi * ‖w‖) := by gcongr
+    _ = Real.exp (ε * |w.im|) * (Real.pi * ε * ‖w‖ ^ 2) := by ring
 
 /-- `|k(w)| ≤ e^{ε|Im w|}/(π ε |w|²)` (from `|sin a| ≤ e^{|Im a|}`). -/
 theorem norm_sinKernel_le_sq {ε : ℝ} (hε : 0 < ε) (w : ℂ) :
     ‖sinKernel ε w‖ ≤ Real.exp (ε * |w.im|) / (Real.pi * ε * ‖w‖ ^ 2) := by
-  sorry
+  rw [norm_sinKernel_eq hε]
+  gcongr
+  have h := norm_csin_le_exp (ε * w)
+  rwa [abs_im_ofReal_mul hε.le] at h
 
 /-- **`∂̄k = δ₀`**: `∫ k(z - ζ) ∂̄α(z) dm(z) = -α(ζ)` for every test function `α`. -/
 theorem integral_sinKernel_mul_dbar {ε : ℝ} (hε : 0 < ε) {α : ℂ → ℂ}
     (hα : ContDiff ℝ (⊤ : ℕ∞) α) (hαc : HasCompactSupport α) (ζ : ℂ) :
     ∫ z, sinKernel ε (z - ζ) * dbar α z = -α ζ := by
-  sorry
+  have h := integral_holo_mul_dbar_div isOpen_univ (mem_univ ζ)
+    (differentiable_sinKernelFactor ε ζ).differentiableOn hα hαc (subset_univ _)
+  rw [sinKernelFactor_self hε.ne', one_mul] at h
+  rw [← h]
+  congr 1
+  ext z
+  rw [sinKernel_sub_eq]
+  ring
 
 /-! ## The operator `kerSol` -/
 
@@ -68,12 +156,128 @@ theorem integral_sinKernel_mul_dbar {ε : ℝ} (hε : 0 < ε) {α : ℂ → ℂ}
 def kerSol (ε : ℝ) (ν : Measure ℂ) (θ : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∫ ζ, sinKernel ε (z - ζ) * θ ζ ∂ν
 
+/-- Pointwise form of `norm_sinKernel_le` used for local integrals:
+`|k(z - ζ)| ≤ (e^{εB}/π) |z - ζ|⁻¹` when `|Im (z - ζ)| ≤ B`. -/
+theorem enorm_sinKernel_le_inv {ε : ℝ} (hε : 0 < ε) {w : ℂ} {B : ℝ} (hw : |w.im| ≤ B) :
+    ‖sinKernel ε w‖ₑ ≤ ENNReal.ofReal (Real.exp (ε * B) / Real.pi) * ENNReal.ofReal ‖w‖⁻¹ := by
+  rw [← ENNReal.ofReal_mul (by positivity), ← ofReal_norm]
+  refine ENNReal.ofReal_le_ofReal ((norm_sinKernel_le hε w).trans ?_)
+  rw [← div_div, div_eq_mul_inv]
+  gcongr
+
+/-- **Uniform local bound.**  For `|Im ζ| ≤ b` and `Q ⊆ D̄(0, R)`:
+`∫_Q |k(z - ζ)| dm(z) ≤ (e^{ε(R+b)}/π)(2π + |Q|)`. -/
+theorem lintegral_sinKernel_sub_le {ε : ℝ} (hε : 0 < ε) {Q : Set ℂ} {R : ℝ}
+    (hQ : Q ⊆ closedBall 0 R) {b : ℝ} {ζ : ℂ} (hζ : |ζ.im| ≤ b) :
+    ∫⁻ z in Q, ‖sinKernel ε (z - ζ)‖ₑ ≤
+      ENNReal.ofReal (Real.exp (ε * (R + b)) / Real.pi) *
+        (ENNReal.ofReal (2 * Real.pi) + volume Q) := by
+  calc ∫⁻ z in Q, ‖sinKernel ε (z - ζ)‖ₑ
+      ≤ ∫⁻ z in Q, ENNReal.ofReal (Real.exp (ε * (R + b)) / Real.pi) *
+          ENNReal.ofReal ‖z - ζ‖⁻¹ := by
+        refine setLIntegral_mono (by fun_prop) fun z hz ↦ enorm_sinKernel_le_inv hε ?_
+        have hz' : ‖z‖ ≤ R := by simpa using hQ hz
+        rw [Complex.sub_im]
+        exact (abs_sub _ _).trans (add_le_add ((Complex.abs_im_le_norm z).trans hz') hζ)
+    _ = ENNReal.ofReal (Real.exp (ε * (R + b)) / Real.pi) *
+          ∫⁻ z in Q, ENNReal.ofReal ‖z - ζ‖⁻¹ :=
+        lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+    _ ≤ _ := by gcongr; exact lintegral_inv_norm_sub_le_of_set Q ζ
+
+theorem aestronglyMeasurable_sinKernel_prod (ε : ℝ) {μ ν : Measure ℂ} {θ : ℂ → ℂ}
+    (hθ : AEStronglyMeasurable θ ν) :
+    AEStronglyMeasurable (fun p : ℂ × ℂ ↦ sinKernel ε (p.1 - p.2) * θ p.2) (μ.prod ν) :=
+  ((measurable_sinKernel ε).comp (measurable_fst.sub measurable_snd)).aestronglyMeasurable.mul
+    hθ.comp_snd
+
+/-- Tonelli bound: `∫_Q ∫ |k(z - ζ) θ(ζ)| dν dm ≤ C_Q ‖θ‖_{L¹(ν)}`, for `θ ν` carried by a strip. -/
+theorem lintegral_lintegral_sinKernel_le {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [SFinite ν]
+    {θ : ℂ → ℂ} (hθ : AEStronglyMeasurable θ ν) {b : ℝ} (hb : ∀ᵐ ζ ∂ν, θ ζ ≠ 0 → |ζ.im| ≤ b)
+    {Q : Set ℂ} {R : ℝ} (hQ : Q ⊆ closedBall 0 R) :
+    ∫⁻ z in Q, ∫⁻ ζ, ‖sinKernel ε (z - ζ) * θ ζ‖ₑ ∂ν ≤
+      ENNReal.ofReal (Real.exp (ε * (R + b)) / Real.pi) *
+        (ENNReal.ofReal (2 * Real.pi) + volume Q) * ∫⁻ ζ, ‖θ ζ‖ₑ ∂ν := by
+  rw [lintegral_lintegral_swap (aestronglyMeasurable_sinKernel_prod ε hθ).enorm]
+  rw [← lintegral_const_mul' _ _ (by
+    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (by
+      -- `volume Q` may be infinite only if `Q` is unbounded
+      exact ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top,
+        (measure_mono hQ |>.trans_lt (isCompact_closedBall 0 R).measure_lt_top).ne⟩))]
+  refine lintegral_mono_ae (hb.mono fun ζ hζ ↦ ?_)
+  simp_rw [enorm_mul]
+  rw [lintegral_mul_const' _ _ enorm_ne_top]
+  by_cases h0 : θ ζ = 0
+  · simp [h0]
+  · gcongr ?_ * _
+    exact lintegral_sinKernel_sub_le hε hQ (hζ h0)
+
 /-- **Weak equation.**  If `θ ∈ L¹(ν)` and `θ ν` is carried by a horizontal strip `|Im ζ| ≤ b`,
 then `∂̄(kerSol ε ν θ) = θ ν` in the sense of distributions. -/
 theorem kerSol_isWeakDbarSolMeasure {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [SFinite ν]
     {θ : ℂ → ℂ} (hθ : Integrable θ ν) {b : ℝ} (hb : ∀ᵐ ζ ∂ν, θ ζ ≠ 0 → |ζ.im| ≤ b) :
     IsWeakDbarSolMeasure (kerSol ε ν θ) ν θ := by
-  sorry
+  have hmeas := aestronglyMeasurable_sinKernel_prod ε (μ := volume) hθ.1
+  have hum : AEStronglyMeasurable (kerSol ε ν θ) volume := hmeas.integral_prod_right'
+  have hloc : ∀ Q : Set ℂ, IsCompact Q →
+      ∫⁻ z in Q, ∫⁻ ζ, ‖sinKernel ε (z - ζ) * θ ζ‖ₑ ∂ν < ∞ := by
+    intro Q hQ
+    obtain ⟨R, hR⟩ := hQ.isBounded.subset_closedBall 0
+    refine (lintegral_lintegral_sinKernel_le hε hθ.1 hb hR).trans_lt ?_
+    exact ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      (ENNReal.add_lt_top.2 ⟨ENNReal.ofReal_lt_top, hQ.measure_lt_top⟩)) hθ.2
+  have hupt : ∀ z, ‖kerSol ε ν θ z‖ₑ ≤ ∫⁻ ζ, ‖sinKernel ε (z - ζ) * θ ζ‖ₑ ∂ν :=
+    fun z ↦ enorm_integral_le_lintegral_enorm _
+  refine ⟨?_, fun α hα hαc ↦ ?_⟩
+  · rw [locallyIntegrable_iff]
+    intro Q hQ
+    refine ⟨hum.restrict, ?_⟩
+    rw [hasFiniteIntegral_iff_enorm]
+    exact (lintegral_mono hupt).trans_lt (hloc Q hQ)
+  -- the identity (Fubini and `∂̄k = δ₀`)
+  have hα1 : ContDiff ℝ 1 α := contDiff_one_of_top hα
+  obtain ⟨C, hC⟩ := (continuous_dbar hα1).bounded_above_of_compact_support
+    (hasCompactSupport_dbar hαc)
+  set K := tsupport α
+  have hKc : IsCompact K := hαc.isCompact
+  set F : ℂ → ℂ → ℂ := fun z ζ ↦ dbar α z * (sinKernel ε (z - ζ) * θ ζ) with hF
+  have hint : Integrable (Function.uncurry F) (volume.prod ν) := by
+    refine ⟨(continuous_dbar hα1).aestronglyMeasurable.comp_fst.mul hmeas, ?_⟩
+    rw [hasFiniteIntegral_iff_enorm]
+    calc ∫⁻ p, ‖Function.uncurry F p‖ₑ ∂(volume.prod ν)
+        ≤ ∫⁻ z, ∫⁻ ζ, ‖F z ζ‖ₑ ∂ν := lintegral_prod_le _
+      _ ≤ ∫⁻ z, K.indicator (fun z ↦ ENNReal.ofReal C *
+            ∫⁻ ζ, ‖sinKernel ε (z - ζ) * θ ζ‖ₑ ∂ν) z := by
+          refine lintegral_mono fun z ↦ ?_
+          by_cases hz : z ∈ K
+          · rw [indicator_of_mem hz, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+            refine lintegral_mono fun ζ ↦ ?_
+            simp only [hF]
+            rw [enorm_mul]
+            gcongr
+            rw [← ofReal_norm]
+            exact ENNReal.ofReal_le_ofReal (hC z)
+          · rw [indicator_of_notMem hz]
+            have : dbar α z = 0 :=
+              image_eq_zero_of_notMem_tsupport (fun h ↦ hz (tsupport_dbar_subset α h))
+            simp [hF, this]
+      _ = ENNReal.ofReal C * ∫⁻ z in K, ∫⁻ ζ, ‖sinKernel ε (z - ζ) * θ ζ‖ₑ ∂ν := by
+          rw [lintegral_indicator hKc.measurableSet,
+            lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      _ < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hloc K hKc)
+  have h1 : ∫ z, kerSol ε ν θ z * dbar α z = ∫ z, ∫ ζ, F z ζ ∂ν := by
+    refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+    simp only [kerSol, hF]
+    rw [mul_comm, ← integral_const_mul]
+  rw [h1, integral_integral_swap hint]
+  have h2 : ∀ ζ, ∫ z, F z ζ = -(α ζ * θ ζ) := by
+    intro ζ
+    have : ∀ z, F z ζ = θ ζ * (sinKernel ε (z - ζ) * dbar α z) := by
+      intro z; simp only [hF]; ring
+    simp_rw [this]
+    rw [integral_const_mul, integral_sinKernel_mul_dbar hε hα hαc]
+    ring
+  simp_rw [h2]
+  rw [integral_neg]
 
 /-- **The estimate on the real line** (p. 409, "it is plain that `u₁` has the properties"):
 for `θ ν` carried by `|Im ζ| ≤ b`, `|θ| ≤ M` and `ν` large-scale Carleson with constant `K`,
