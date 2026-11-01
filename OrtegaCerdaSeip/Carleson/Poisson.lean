@@ -3,7 +3,7 @@ import OrtegaCerdaSeip.Carleson.Basic
 /-!
 # M03 (Carleson) — Poisson integrals and tails of Carleson measures
 
-See `blueprint/M03_Carleson.md` (§1.4).
+See `blueprint/M03_Carleson.md` (§1.5).
 
 For a large-scale Carleson measure `ν` (`ν(D(x,r)) ≤ K r` for `r ≥ 1`, `x ∈ ℝ`):
 * `IsCarlesonLarge.lintegral_poisson_le`: `∫ t/(|w - s|² + t²) dν(w) ≤ 3K` for `s ∈ ℝ`, `t ≥ 1`
@@ -146,8 +146,8 @@ theorem IsCarlesonLarge.lintegral_tail_le {ν : Measure ℂ} {K : ℝ≥0} (h : 
 
 /-- **Vertical tail.**  `∫_{|Im w| ≥ A} dν(w)/|x - w|² ≤ 6K/A` for `x ∈ ℝ`, `A ≥ 1` (since
 `|x - w| ≥ |Im w|`).  For `ν = Σ_λ |Im λ| δ_λ` the left side is `π δ_A(x)` of p. 407, so
-`‖δ_A‖_∞ → 0` as `A → ∞` (the paper attributes this to the separation; it is the Carleson
-condition). -/
+`‖δ_A‖_∞ → 0` as `A → ∞`.  (The paper derives this from the separation of `Λ`, which also works
+with its `σ` by an area argument, blueprint M03 §1.5.5; the Carleson route is used here.) -/
 theorem IsCarlesonLarge.lintegral_abs_im_ge_le {ν : Measure ℂ} {K : ℝ≥0}
     (h : IsCarlesonLarge ν K) (x : ℝ) {A : ℝ} (hA : 1 ≤ A) :
     ∫⁻ w in {w : ℂ | A ≤ |w.im|}, ENNReal.ofReal (1 / ‖(x : ℂ) - w‖ ^ 2) ∂ν ≤

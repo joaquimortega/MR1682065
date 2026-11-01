@@ -4,7 +4,7 @@ import OrtegaCerdaSeip.Foundations.Polar
 /-!
 # M03 (Carleson) — Separated sequences and Carleson sequences
 
-See `blueprint/M03_Carleson.md` (§1.5–§1.7).
+See `blueprint/M03_Carleson.md` (§1.6).
 
 * `diracSum Λ c = Σ_{λ ∈ Λ} c(λ) δ_λ`, and the dictionary
   `IsTwoSidedCarlesonSeq Λ ↔ ∃ K, IsCarlesonWith (diracSum Λ |Im|) K`;
@@ -12,7 +12,9 @@ See `blueprint/M03_Carleson.md` (§1.5–§1.7).
 * for separated two-sided Carleson sequences: `Σ_{λ ∈ Λ ∩ D(x,r)} (1 + |Im λ|) ≤ K r` for `r ≥ 1`,
   hence every measure `Σ_{λ ∈ Λ'} c(λ) δ_λ` with `Λ' ⊆ Λ`, `c(λ) ≤ 1 + |Im λ|` is large-scale
   Carleson with a constant independent of `Λ'` (what M14 needs to apply Lemma 4, p. 410);
-* stability under vertical shifts (p. 407).
+* stability under translations: separation (with constant `δ/(1 + 2|Im c|)`, since `σ` is not
+  invariant under vertical translations) and, for separated sequences, the Carleson condition
+  (p. 407).
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -261,6 +263,8 @@ theorem isCarlesonLarge_diracSum {Λ : Set ℂ} (hsep : IsSeparated Λ)
 
 /-! ## Vertical shifts (p. 407) -/
 
+/-- Translates of a separated set are separated, with constant `δ/(1 + 2|Im c|)`: `σ` is invariant
+under real translations, but not under vertical ones (blueprint M03 §1.6.10). -/
 theorem IsSeparated.image_add {Λ : Set ℂ} (h : IsSeparated Λ) (c : ℂ) :
     IsSeparated ((fun w ↦ w + c) '' Λ) := by
   obtain ⟨δ, hδ, hsep⟩ := h

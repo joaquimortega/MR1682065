@@ -25,7 +25,7 @@
 
 **Definitions.**
 - p. 401: "`Λ` is said to satisfy the *two-sided Carleson condition* if for any disk `D` centered on the real axis and of radius `r(D)`, we have `Σ_{λ_k ∈ D ∩ Λ} |Im λ_k| ≤ C r(D)`, with `C` independent of `D`. The smallest such constant `C` will be referred to as the Carleson constant of `Λ`."
-- p. 401: "`Λ` is separated if there exists a number `δ > 0` such that `σ(λ_j, λ_k) ≥ δ` whenever `j ≠ k`", with `σ(z, ζ) = |z − ζ|/(1 + |z − ζ|)`.
+- p. 401: "`Λ` is separated if there exists a number `δ > 0` such that `σ(λ_j, λ_k) ≥ δ` whenever `j ≠ k`", with `σ(z, ζ) = |z − ζ|/(1 + |z − ζ̄|)` (`Defs.sigmaDist`; note the conjugate in the denominator).
 - p. 409: "We say that a measure `μ ∈ M(ℂ)` is a *two-sided Carleson measure* whenever there is a constant `K` such that `|μ|(D) ≤ K r(D)`, where `D` is any disk of radius `r(D)` with its center on the real axis. The smallest such constant `K` is called the Carleson constant of `μ`."
 
 **Uses in the paper.**
@@ -108,7 +108,9 @@ So `∫ f dν ≤ K ∫_0^{1/t}(√(t/λ) + 1) dλ ≤ 3K` (1.5.1).
 
 *Proof.* `|x − w| ≥ |Im w| ≥ A`, so `{|Im w| ≥ A} ⊆ D(x, A)ᶜ`; apply 1.5.4 (`setLIntegral_mono_set`).
 
-For `ν = Σ_λ |Im λ| δ_λ` (Carleson by `isTwoSidedCarlesonSeq_iff`), the left side is `π δ_A(x)` (p. 407). Hence `‖δ_A‖_∞ ≤ 6K/(πA) → 0`; this is what the paper means by "by the separation of `Λ`" (§3, T2).
+For `ν = Σ_λ |Im λ| δ_λ` (Carleson by `isTwoSidedCarlesonSeq_iff`), the left side is `π δ_A(x)` (p. 407). Hence `‖δ_A‖_∞ ≤ 6K/(πA) → 0`.
+
+*Remark (the paper's justification).* The paper derives `‖δ_A‖_∞ → 0` from the separation of `Λ`. With the paper's `σ` this is correct (referee rv1, finding 1): `σ`-separation makes the pseudo-hyperbolic discs `Δ(λ, δ/2)`, `λ ∈ Λ ∩ ℂ^±`, pairwise disjoint; each has area `≳ δ²(Im λ)²`, and on it `Im w ≍ Im λ`, `|x − w| ≲ |x − λ|`. So `π δ_A(x) ≲ δ⁻² ∫_{|Im w| ≥ A/3} dA(w)/(|Im w| |x − w|²) ≲ δ⁻²/A`, uniformly in `x`. The formalization uses the Carleson route above instead, since Theorem 1 assumes the Carleson condition anyway.
 
 ### 1.6 Point masses, separated sets, Carleson sequences (`Carleson/Sequences.lean`)
 
@@ -116,7 +118,7 @@ For `ν = Σ_λ |Im λ| δ_λ` (Carleson by `isTwoSidedCarlesonSeq_iff`), the le
 
 1. **`diracSum_apply`.** For measurable `s`: `diracSum Λ c s = Σ'_{w : Λ} c(w) 1_s(w) = Σ'_{w : Λ ∩ s} c(w)` (`Measure.sum_apply`, `Measure.smul_apply`, `dirac_apply'`, `tsum_subtype` twice, `Set.indicator`).
 2. **`isTwoSidedCarlesonSeq_iff`.** With `c = ofReal |Im|` and `s = ball x r`, 1 turns the measure inequality into the defining inequality of `IsTwoSidedCarlesonSeq`, verbatim.
-3. **`IsSeparated.exists_pos_le_norm_sub`.** `σ(a, b) = |a−b|/(1+|a−b|) ≤ |a − b|`, so the same `δ` works. (M08's `isSeparated_iff_exists_le_norm_sub`, in the Sampling worktree, is the corresponding `iff`; the two can be merged at integration.)
+3. **`IsSeparated.exists_pos_le_norm_sub`.** `σ(a, b) = |a−b|/(1+|a−b̄|) ≤ |a − b|`, so the same `δ` works. (M08's `isSeparated_iff_exists_le_norm_sub`, in the Sampling worktree, is the corresponding `iff`; the two can be merged at integration.)
 4. **`encard_inter_ball_le`.** Let `Λ` be `δ`-separated (Euclidean). If `r ≤ 0` the ball is empty. Otherwise, for any finite `F ⊆ Λ ∩ D(z, r)`, the discs `D(λ, δ/2)`, `λ ∈ F`, are pairwise disjoint and contained in `D(z, r + δ/2)`. Hence `#F · π δ²/4 ≤ π (r + δ/2)²` (`measure_biUnion_finset`, `volume_ball_complex`, `measure_mono`), i.e. `#F ≤ (2r/δ + 1)²`. Bounded finite subsets give the bound on `encard` (if `Λ ∩ D` were infinite it would contain finite subsets of every size: `Set.exists_subset_encard_eq`).
 5. **`encard_inter_rect_le`.** The same argument in the rectangle `{t < Re z < t + r, |Im z| < A}`. The discs `D(λ, δ/2)` lie in `(t − δ/2, t + r + δ/2) × (−A − δ/2, A + δ/2)`, of area `(r + δ)(2A + δ)` (1.4). So `#F ≤ 4(r + δ)(2A + δ)/(πδ²)`. If `r ≤ 0` or `A ≤ 0`, the rectangle is empty (and `ofReal` of a negative number is `0`). Used by M08/M11 (`nPlus`, `nMinus` are finite for separated `Λ`).
 6. **`IsSeparated.countable`.** The discs `D(λ, δ/2)` are disjoint open sets, and ℂ is separable (`Set.PairwiseDisjoint.countable_of_isOpen`).
@@ -132,7 +134,11 @@ For `ν = Σ_λ |Im λ| δ_λ` (Carleson by `isTwoSidedCarlesonSeq_iff`), the le
 9. **`isCarlesonLarge_diracSum`.** For `Λ' ⊆ Λ` and `c(w) ≤ 1 + |Im w|` on `Λ'`: by 1, `diracSum Λ' c (D) = Σ_{Λ' ∩ D} c ≤ Σ_{Λ ∩ D} (1 + |Im|) ≤ K r` (`ENNReal.tsum_mono_subtype`, `ENNReal.tsum_le_tsum`).
 
    *How M14 uses it.* With `|a_k/H'(λ_k)| ≤ M e^{ε|Im λ_k|}(1 + |Im λ_k|)`, take `ν = Σ_{Λ'} |a_k/H'(λ_k)|/M · δ_{λ_k}`, `σ = (a_k/H'(λ_k))/|a_k/H'(λ_k)|`. Then `expImMeasure ε ν = diracSum Λ' (|a_k/H'|e^{−ε|Im|}/M)` (`withDensity_sum`, `dirac_withDensity`), whose weights are `≤ 1 + |Im λ_k|`. So it is `IsCarlesonLarge` with a constant independent of `Λ'`. `ν` is finite with compact support when `Λ'` is finite.
-10. **`IsSeparated.image_add`.** Translation preserves `σ`.
+10. **`IsSeparated.image_add`.** `σ` is invariant under real translations and under `conj`, but not under vertical ones (`σ(i, 2i) = 1/4`, while `σ(−i/2, i/2) = 1`). For `c ∈ ℂ`:
+
+    `a + c − conj(b + c) = (a − b̄) + (c − c̄) = (a − b̄) + 2i Im c`, so `1 + |a + c − conj(b + c)| ≤ 1 + |a − b̄| + 2|Im c| ≤ (1 + 2|Im c|)(1 + |a − b̄|)`.
+
+    Hence `σ(a + c, b + c) ≥ σ(a, b)/(1 + 2|Im c|)`, and `Λ + c` is separated with constant `δ/(1 + 2|Im c|)`.
 11. **`IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I`** (vertical shift by `a ∈ ℝ`). Let `δ ≤ 1` be a separation constant (3), `K₀` the Carleson constant, `K` from 8. Let `x ∈ ℝ`, `r > 0`, and `Λ_a = Λ + ia`. The map `w ↦ w + ia` is injective, so `Σ_{μ ∈ Λ_a ∩ D(x,r)} |Im μ| = Σ_{λ ∈ Λ ∩ D(x − ia, r)} |Im λ + a|` (`tsum` over an image of an injective map: `Equiv.tsum_eq` with `Equiv.Set.image`).
     - *Small radii, `r ≤ 1`.* Each `μ ∈ D(x, r)` has `|Im μ| < r`, and `#(Λ_a ∩ D(x,r)) ≤ (2/δ + 1)²` (4, using `r ≤ 1`). So the sum is `≤ (2/δ+1)² r`.
     - *Large radii, `r ≥ 1`.* `D(x − ia, r) ⊆ D(x, r + |a|)` and `|Im λ + a| ≤ |Im λ| + |a| ≤ |a|(1 + |Im λ|) + (1 + |Im λ|)`. So the sum is `≤ (1 + |a|) Σ_{Λ ∩ D(x, r+|a|)} (1 + |Im λ|) ≤ (1+|a|) K (r + |a|) ≤ (1 + |a|)² K r` (by 8, `r + |a| ≥ 1`).
@@ -143,7 +149,7 @@ For `ν = Σ_λ |Im λ| δ_λ` (Carleson by `isTwoSidedCarlesonSeq_iff`), the le
 
 ## 2. Lean statements
 
-All statements compile (`lake build OrtegaCerdaSeip`), proofs `sorry` except the one-liners `isTwoSidedCarleson_iff`, `IsCarlesonWith.isCarlesonLarge`, `expImMeasure_absolutelyContinuous`.
+All statements are proved (no `sorry`; axioms `propext`, `Classical.choice`, `Quot.sound` only). The helper lemmas added during the implementation are listed in §4.1.
 
 ```lean
 -- OrtegaCerdaSeip/Carleson/Basic.lean
@@ -286,12 +292,9 @@ theorem IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I {Λ : Set ℂ} (hsep : IsSe
 | # | Page | Type | Issue | Resolution |
 |---|---|---|---|---|
 | G1 | 410 (with 409) | **G** | Lemma 4 is applied to `μ = Σ_{λ_k ∈ Λ'} (a_k/H'_Λ(λ_k)) δ_{λ_k}`. Its atoms have size `|a_k/H'(λ_k)| ≍ e^{ε|Im λ_k|}(1+|Im λ_k|)` (from `|H'_Λ(λ_k)| ≃ e^{(τ−ε)|Im λ_k|}/(1+|Im λ_k|)`, p. 408), so `e^{−ε|Im z|}|μ|` has atoms of size `≍ 1`. An atom of size `≍ 1` at `λ` violates `|μ|(D(x, r)) ≤ K r` for small `r`, e.g. at real `λ_k`. So "`μ` satisfies the hypothesis of that lemma" is false for the hypothesis as printed (Carleson at all scales). | Every estimate in the proof of Lemma 4 uses only discs of radius `r ≥ 1` (§1.5; M04 §1.3; M05 §1.2). Lemma 4 is proved under `IsCarlesonLarge` (`lemma4_strong`, X), and `isCarlesonLarge_diracSum` shows that the measures of p. 410 satisfy it. |
-| T2 | 407 | **T** (wrong justification) | "By the separation of `Λ`, it is clear that `‖δ_A‖_∞ → 0`." Separation alone does not suffice: some separated, non-Carleson `Λ` have `δ_A(0) = ∞` for every `A` (example below the table). | It follows from the Carleson condition: `π δ_A(x) = ∫_{|Im w| ≥ A} dν/|x−w|² ≤ 6K/A` with `ν = Σ|Im λ|δ_λ` (`lintegral_abs_im_ge_le`). |
 | G2 | 407 | **G** | "`Λ` may be shifted vertically … the density and separation conditions of Theorem 1 are also stable under vertical shifts." The sufficiency proof also needs the Carleson condition for `Λ + ia`, which is not mentioned. It holds for *separated* `Λ` only. | `IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I` (§1.6.11). |
 | S3 | 401, 409 | **S** | Dyadic decompositions (the usual proofs of Carleson-measure estimates) are replaced by the layer-cake formula: the super-level sets of `t/(|w−s|²+t²)` are discs centred on `ℝ`. | §1.5. |
 | X4 | 409 | **X** | Carleson estimates are proved for the large-scale condition `IsCarlesonLarge` (radii `r ≥ 1`), which is implied by the two-sided Carleson condition. | Needed for G1. |
-
-(T2: a concrete counterexample to "separation suffices": `Λ = ⋃_{j ≥ 1} {n + i 2^j : |n| ≤ 4^j}`. It is separated, and `δ_A(0) ≥ (1/π) Σ_{2^j ≥ A} Σ_{|n| ≤ 2^j} 2^j/(n² + 4^j) ≥ (1/π) Σ_{2^j ≥ A} 1 = ∞`.)
 
 ---
 
@@ -315,3 +318,22 @@ theorem IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I {Λ : Set ℂ} (hsep : IsSe
 | `image_add`, `image_add_ofReal_mul_I` | 15 + 70 | `Equiv.Set.image`, `Equiv.tsum_eq`. |
 
 **Risks.** Low. The only nontrivial measure theory is the layer-cake formula (in Mathlib) and areas of rectangles. `tsum` manipulations over subtypes are tedious but routine.
+
+### 4.1 As implemented (2026-11-02)
+
+All 25 frozen declarations are proved; no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound` only. The three files have 200 + 164 + 362 = 726 lines. The proofs follow §1. Deviations and additions:
+
+- **Helpers.**
+  - `Basic`: `preimage_conj_ball_ofReal` (`conj⁻¹' D(x,r) = D(x,r)`), `expIm_density_le_one`, `measurable_expIm_density`, and `volume_reIoo_imIcc` (area of `(a,b) × [c,d]`, via `Complex.measurableEquivRealProd` and `MeasurePreserving.measure_preimage_equiv`). The rectangle lemma serves both the strip (§1.4) and the counting in rectangles (§1.6.5).
+  - `Poisson`: `lintegral_sqrt_div_eq` (`∫_0^{1/t} √(t/s) ds = 2`, through the Bochner integral and `integral_rpow`).
+  - `Sequences`: `encard_le_ofReal_of_forall_finset` (bounded finite subsets bound `encard`, via `Set.Infinite.exists_subset_card_eq`); `card_mul_le_of_packing` (`#F · πρ² ≤ V` for `2ρ`-separated `F` whose discs `D(a, ρ)` lie in a set of area `≤ V`); `abs_im_lt_of_mem_ball`, `abs_re_sub_lt_of_mem_ball`.
+- `isFiniteMeasure_expImMeasure`: `withDensity_apply_le` goes the wrong way (`∫_s f dν ≤ (f ν)(s)`), so the proof uses `withDensity_apply _ MeasurableSet.univ`.
+- `setOf_lt_poisson_eq_ball`: the hypothesis `λ < 1/t` is not needed, since for `λ ≥ 1/t` both sides are empty. The statement is frozen, so the hypothesis is kept.
+- `encard_inter_rect_le`: if `Λ ∩ rect t r A = ∅` there is nothing to prove; otherwise a point of it gives `r > 0` and `A > 0`. The small discs lie in `(t − δ/2, t + r + δ/2) × [−A − δ/2, A + δ/2]`.
+- `tsum_one_add_abs_im_le`: the constant is `K₁ + 4(2+δ)²/(πδ²) + K₀`, where `K₁` comes from `ofReal_mul_encard_le` (in fact `K₁ = K₀`).
+- `IsSeparated.image_add`: constant `δ/(1 + 2|Im c|)` (§1.6.10), not `δ`.
+- `IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I`:
+  - Reindexing uses `Set.image_inter_preimage` and `tsum_image` for the injective translation, not `Equiv.Set.image`.
+  - For small radii, the Euclidean `δ`-separation of `Λ + ia` is checked directly (`|·|` is translation invariant), not through `σ`.
+  - The constant is `(2/δ + 1)² + (1 + |a|)² K`.
+- Mathlib naming at this version: `mul_le_mul_right h a : a * b ≤ a * c` and `mul_le_mul_left h a : b * a ≤ c * a` (no primes; the roles are swapped relative to older Mathlib). Also `le_or_lt` is now `le_or_gt`, and `Set.mem_setOf_eq` is deprecated in favour of `Set.mem_ofPred_eq`.

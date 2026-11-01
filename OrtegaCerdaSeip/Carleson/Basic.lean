@@ -3,7 +3,7 @@ import OrtegaCerdaSeip.Defs
 /-!
 # M03 (Carleson) — Carleson measures: definitions and transfer lemmas
 
-See `blueprint/M03_Carleson.md` (§1.1–§1.3).
+See `blueprint/M03_Carleson.md` (§1.1–§1.4).
 
 * `IsCarlesonWith ν K`: `ν(D(x,r)) ≤ K r` for every disc centred on `ℝ` (the paper's two-sided
   Carleson measure, p. 409; `IsTwoSidedCarleson ν ↔ ∃ K, IsCarlesonWith ν K`).
@@ -11,6 +11,7 @@ See `blueprint/M03_Carleson.md` (§1.1–§1.3).
   only this weaker property, and it is what the application of Lemma 4 on p. 410 (M14) provides:
   a measure with atoms near `ℝ` is never Carleson at small scales (blueprint M03 §3, G1).
 * `expImMeasure ε ν = e^{-ε|Im z|} dν(z)`, the measure in the hypothesis of Lemma 4.
+* `isCarlesonWith_volume_strip`: Lebesgue measure on a horizontal strip (§1.4).
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
