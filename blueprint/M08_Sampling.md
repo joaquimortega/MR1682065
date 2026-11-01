@@ -22,6 +22,9 @@
 
 ---
 
+
+> **Correction (2026-11-01, project lead).** The paper's distance is `σ(z, ζ) = |z − ζ|/(1 + |z − ζ̄|)` (checked on a 400-dpi render of p. 401; the bar over `ζ` is invisible at 110 dpi). `Defs.sigmaDist` now uses it. `σ`-separation is Euclidean separation plus pseudo-hyperbolic separation in each half-plane (`IsSeparated.isHypSeparated`, M06). Statements below that assumed `σ = |z−ζ|/(1+|z−ζ|)` have been adjusted.
+
 ## 0. The paper
 
 All formulas below were read from the page images (pp. 412–414).
@@ -313,7 +316,7 @@ The three main statements (`lemma5`, `theorem2_necessity_le`, `theorem2_necessit
   - take a maximal `η`-separated subset `Λ' ⊆ Λ` (Zorn), with `η = 1/(2(C+1)e^{2τ})` and `C` the sampling constant;
   - every point of `Λ` is within `η` of `Λ'`;
   - the inequality then gives `‖f‖ ≤ C sup_{Λ'} + ‖f‖/2`, so `Λ'` is sampling with constant `2C`.
-- **p. 413 (T/E), README §4.** "for `σ(z,w) < 1`" is vacuous (M02 §3).
+- **p. 413 (S).** "for `σ(z,w) < 1`" is an unnecessary restriction (M02 §3). The maximal subset in Lemma 5 is taken `σ`-separated (`exists_maximal_separated_subset`), with `8 C e^{2τ} η ≤ 1/2`.
 - **pp. 413–414 (T, normalisation), README §4.** "It is enough to show that `D⁻(Λ) ≥ τ`", "We finally prove the inequality `D⁻(Λ) ≥ τ`" and "assume … `D⁻(Λ) = τ − ε`" should read `τ/π`, `τ/π` and `(τ − ε)/π`.
   - Theorem 2 says `D⁻(Λ') > τ/π`.
   - `G` has type `πN/(R − 2r)` with `N ≈ D⁻ · R`.

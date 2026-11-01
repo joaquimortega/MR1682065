@@ -52,11 +52,14 @@ of MR1949832.) -/
 def IsTwoSidedCarleson (ν : Measure ℂ) : Prop :=
   ∃ C : ℝ≥0, ∀ x : ℝ, ∀ r : ℝ, 0 < r → ν (ball (x : ℂ) r) ≤ C * ENNReal.ofReal r
 
-/-- The distance `σ(z, ζ) = |z - ζ| / (1 + |z - ζ|)` (p. 401). -/
+/-- The distance function `σ(z, ζ) = |z - ζ| / (1 + |z - ζ̄|)` (p. 401).  Near the real axis it is
+comparable to the Euclidean distance; far from it, within a half-plane, to the pseudo-hyperbolic
+distance `|z - ζ|/|z - ζ̄|`. -/
 def sigmaDist (z ζ : ℂ) : ℝ :=
-  ‖z - ζ‖ / (1 + ‖z - ζ‖)
+  ‖z - ζ‖ / (1 + ‖z - conj ζ‖)
 
-/-- `Λ` is *separated* (p. 401): `σ(λ, λ') ≥ δ` for distinct `λ, λ' ∈ Λ`, for some `δ > 0`. -/
+/-- `Λ` is *separated* (p. 401): `σ(λ, λ') ≥ δ` for distinct `λ, λ' ∈ Λ`, for some `δ > 0`.  This is
+Euclidean separation together with pseudo-hyperbolic separation within each half-plane. -/
 def IsSeparated (Λ : Set ℂ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → δ ≤ sigmaDist a b
 

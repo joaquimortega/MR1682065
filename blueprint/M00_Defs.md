@@ -11,8 +11,8 @@
 | `dbar f z = ½(f_x + i f_y)` | `∂̄` | Same as `OC.dbar` (MR1949832). |
 | `IsWeakDbarSolMeasure u ν σ` | `∂̄u = μ`, `μ = σν` | `u ∈ L¹_loc`, `∫ u ∂̄α = −∫ α σ dν` for `α ∈ C_c^∞`. Same as `OC.IsWeakDbarSolMeasure`. |
 | `IsTwoSidedCarleson ν` | two-sided Carleson measure (p. 409) | `ν(D(x,r)) ≤ K r` for `x ∈ ℝ`. Same as `OC.IsTwoSidedCarleson`. |
-| `sigmaDist z ζ = |z−ζ|/(1+|z−ζ|)` | `σ(z, ζ)` (p. 401) | |
-| `IsSeparated Λ` | separated (p. 401) | `∃ δ > 0, σ(a,b) ≥ δ` for `a ≠ b` in `Λ`. Equivalent to Euclidean separation. |
+| `sigmaDist z ζ = |z−ζ|/(1+|z−ζ̄|)` | `σ(z, ζ)` (p. 401) | Note the conjugate in the denominator (400-dpi render). Symmetric. |
+| `IsSeparated Λ` | separated (p. 401) | `∃ δ > 0, σ(a,b) ≥ δ` for `a ≠ b` in `Λ`. Equivalent to Euclidean separation together with pseudo-hyperbolic separation (`|a−b|/|a−b̄| ≥ δ'`) within each half-plane. |
 | `IsTwoSidedCarlesonSeq Λ` | two-sided Carleson condition (p. 401) | `∑_{λ ∈ Λ ∩ D(x,r)} |Im λ| ≤ C r` (`ℝ≥0∞`-valued `tsum`). |
 | `IsExpTypeLE τ f` | exponential type at most `τ` | `∀ ε > 0, ∃ C, |f(z)| ≤ C e^{(τ+ε)|z|}`, the standard definition (`limsup log M(r)/r ≤ τ`). |
 | `MemBernstein τ f` | `f ∈ 𝓑_τ` (p. 401) | entire, type `≤ τ`, bounded on `ℝ`. |

@@ -37,22 +37,23 @@ theorem IsSamplingConst.norm_mul_exp_le {τ : ℝ} {Λ : Set ℂ} {C : ℝ≥0}
     ‖f z‖ * Real.exp (-τ * |z.im|) ≤ C * B := by
   sorry
 
-/-- Separation in `σ` is Euclidean separation. -/
-theorem isSeparated_iff_exists_le_norm_sub {Λ : Set ℂ} :
-    IsSeparated Λ ↔ ∃ η : ℝ, 0 < η ∧ ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → η ≤ ‖a - b‖ := by
+/-- `σ` is symmetric: `|z − w̄| = |w − z̄|`. -/
+theorem sigmaDist_comm (z w : ℂ) : sigmaDist z w = sigmaDist w z := by
   sorry
 
-/-- A maximal `η`-separated subset (Zorn): its points are `η` apart and every point of `Λ` is
-within `η` of it. -/
+/-- A maximal `η`-separated subset for `σ` (Zorn): its points are `σ`-separated by `η`, and every
+point of `Λ` is within `σ`-distance `η` of it. -/
 theorem exists_maximal_separated_subset (Λ : Set ℂ) {η : ℝ} (hη : 0 < η) :
-    ∃ Λ' ⊆ Λ, (∀ a ∈ Λ', ∀ b ∈ Λ', a ≠ b → η ≤ ‖a - b‖) ∧ ∀ w ∈ Λ, ∃ w' ∈ Λ', ‖w - w'‖ < η := by
+    ∃ Λ' ⊆ Λ, (∀ a ∈ Λ', ∀ b ∈ Λ', a ≠ b → η ≤ sigmaDist a b) ∧
+      ∀ w ∈ Λ, ∃ w' ∈ Λ', sigmaDist w w' < η := by
   sorry
 
-/-- If every point of a sampling set `Λ` is `η`-close to `Λ'` and `C e^{2τ} η ≤ 1/2`, then `Λ'` is
-sampling with constant `2C`. -/
+/-- If every point of a sampling set `Λ` is `σ`-close (within `η`) to `Λ'` and
+`8 C e^{2τ} η ≤ 1/2`, then `Λ'` is sampling with constant `2C` (uses
+`MemBernstein.abs_sub_le_sigmaDist`). -/
 theorem IsSamplingConst.of_forall_exists_near {τ η : ℝ} (hτ : 0 ≤ τ) {C : ℝ≥0} {Λ Λ' : Set ℂ}
-    (h : IsSamplingConst τ Λ C) (hη : 0 ≤ η) (hCη : (C : ℝ) * Real.exp (2 * τ) * η ≤ 1 / 2)
-    (hnear : ∀ w ∈ Λ, ∃ w' ∈ Λ', ‖w - w'‖ < η) : IsSamplingConst τ Λ' (2 * C) := by
+    (h : IsSamplingConst τ Λ C) (hη : 0 ≤ η) (hCη : (C : ℝ) * (8 * Real.exp (2 * τ)) * η ≤ 1 / 2)
+    (hnear : ∀ w ∈ Λ, ∃ w' ∈ Λ', sigmaDist w w' < η) : IsSamplingConst τ Λ' (2 * C) := by
   sorry
 
 /-- **Lemma 5** (p. 413). A sampling sequence contains a separated sampling subsequence. -/

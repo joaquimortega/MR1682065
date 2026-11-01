@@ -25,6 +25,9 @@
 
 ---
 
+
+> **Correction (2026-11-01, project lead).** The paper's distance is `σ(z, ζ) = |z − ζ|/(1 + |z − ζ̄|)` (checked on a 400-dpi render of p. 401; the bar over `ζ` is invisible at 110 dpi). `Defs.sigmaDist` now uses it. `σ`-separation is Euclidean separation plus pseudo-hyperbolic separation in each half-plane (`IsSeparated.isHypSeparated`, M06). Statements below that assumed `σ = |z−ζ|/(1+|z−ζ|)` have been adjusted.
+
 ## 0. The paper
 
 **p. 401.** "…the Bernstein space `𝓑_τ (τ > 0)`, i.e., the set of all entire functions of exponential type at most `τ` whose restrictions to the real line belong to `L^∞(ℝ)`. … This condition is natural because the Phragmén–Lindelöf principle implies
@@ -162,7 +165,7 @@ Let `f ∈ 𝓑_τ`, `0 ≤ τ`, `|f| ≤ M` on `ℝ`, and `g(w) := f(w) e^{iτw
 
 *Proof.* Both `h_f(z), h_f(w) ∈ [0, M]` (`norm_mul_exp_le`), so `|h(z) − h(w)| ≤ M ≤ e^{2τ}M`. With 1.5.3: `|h(z) − h(w)| ≤ e^{2τ}M min(1, t)`, `t := |z − w|`. And `min(1, t) ≤ 2t/(1 + t) = 2σ(z, w)`: if `t ≤ 1` this is `1 + t ≤ 2`; if `t ≥ 1` it is `1 + t ≤ 2t`. ∎
 
-So the printed inequality holds for **all** `z, w`, with the constant `2e^{2τ}` (README §4: "for `σ(z,w) < 1`" is vacuous).
+With the correct `σ(z,w) = |z−w|/(1+|z−w̄|)`, the printed inequality holds for **all** `z, w` with the constant `4√2 e^{2τ} ≤ 8e^{2τ}` (`abs_sub_le_sigmaDist`): Schwarz–Pick for `g = f e^{iτz}` (bounded by `e^{2τ}M` on `{Im > −1}`) in the same closed half-plane, since `ρ_{−1}(z,w) = |z−w|/|z−w̄+2i| ≤ √2 σ(z,w)`; across `ℝ`, split at the real point of `[z,w]`. The restriction `σ < 1` is unnecessary (it is not vacuous: `σ` can exceed 1 across `ℝ`).
 
 ### 1.6 `sinc` (`Sinc.lean`)
 
@@ -471,7 +474,7 @@ theorem MemBernstein.exists_subseq_tendstoLocallyUniformly {F : ℕ → ℂ → 
 - **p. 401 (G).** "The Phragmén–Lindelöf principle implies `|f(z)| ≤ ‖f‖ e^{τ|Im z|}`". The standard derivation needs an `ε`: Phragmén–Lindelöf for `f(z) e^{i(τ+ε)z}` in the upper half-plane, then `ε → 0`. Without the `ε`, boundedness on the imaginary axis is not available a priori. Formal proof: §1.3, via `PhragmenLindelof.right_half_plane_of_bounded_on_real` after the rotation `z = I w`; the lower half-plane by `z ↦ −z`.
 - **p. 401 (G).** "(This inequality also shows that `𝓑_τ` is complete…)". Besides the inequality one needs that locally uniform limits of entire functions are entire, and the converse `|f| ≤ M e^{τ|Im z|} ⇒ f ∈ 𝓑_τ`. Formalized as `MemBernstein.exists_tendsto_of_cauchy` (§1.4.7).
 - **p. 403 (G, minor).** "`f = g e^{iτz}` is bounded in `ℂ⁺_a`" uses Phragmén–Lindelöf; for `a < 0` the bound is `‖g‖ e^{2τ|a|}`, not `‖g‖` (`norm_mul_cexp_le_of_le_im`).
-- **p. 413 (T/E, minor; also README §4).** The Bernstein-type inequality is stated "for `σ(z, w) < 1`". Since `σ = t/(1+t) < 1` always, the restriction is vacuous. The inequality holds for all `z, w`, with the explicit constant `2e^{2τ}` (`abs_sub_le_sigmaDist`), and also in the Lipschitz form `e^{2τ}‖f‖|z − w|` (`abs_sub_le`).
+- **p. 413 (T/E, minor; also README §4).** The Bernstein-type inequality is stated "for `σ(z, w) < 1`". The restriction is unnecessary: the inequality holds for all `z, w` with the explicit constant `8e^{2τ}` (`abs_sub_le_sigmaDist`), and in the Euclidean Lipschitz form `e^{2τ}‖f‖|z − w|` (`abs_sub_le`).
 - **p. 413 (G).** The gradient argument "`|∇(|f(z)|e^{−τ|Im z|})| ≲ |∇f e^{iτz}|`, from which the Bernstein inequality follows" has three gaps:
   - it is stated only where `f(z) ≠ 0` and `Im z ≠ 0` (`|f|` and `|Im z|` are not differentiable elsewhere);
   - integrating it along a segment needs an argument through those points;

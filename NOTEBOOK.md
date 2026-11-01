@@ -47,8 +47,10 @@ So `h(z) = κ Re z + const` with `κ = Σ κ_λ`, and `κ ≠ 0` in general. For
 
 **Fix.** Use the convergence factors `e^{z c_λ}`, `c_λ = ∫(1 − χ_{[−1,1]}(t)) P_{|η|}(t−ξ) dt/t`, in `F_A`. Equivalently, multiply `F_A` by `e^{−κz}`. Then `h` is constant, and (5) holds. To be verified by a referee and in M12.
 
-### N-05 (G, open) — p. 408: the perturbation `F̃`
-`F̃(z) = F(z) ∏ (1 − z/(γ_k + iδ_k))/(1 − z/γ_k)` need not converge: `∏ (1 − iδ_k/(z − γ_k))` converges absolutely only if `Σ |δ_k|/|γ_k|` does, and `γ_k ≍ k`. The product needs convergence factors, and the resulting exponential must be compensated. The modulus is harmless: the vertical dipoles give `log|1 − iδ/(z − γ)| = O(|δ||y|/|z−γ|² + δ²/|z−γ|²)`, which is summable and bounded away from the points. Also "`|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`" should refer to the zero set of `H_A` (`Λ` together with the perturbed `Γ`). See M13.
+### N-05 (G, open) — p. 408: the zero set in "`|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`"
+The estimate should refer to the zero set of `H_A`, i.e. `Λ` together with the perturbed `Γ` (see M13).
+
+(An earlier version claimed that `F̃ = F ∏ (1 − z/(γ_k + iδ_k))/(1 − z/γ_k)` need not converge. That is wrong: each factor is `1 + z iδ_k/(γ_k(γ_k + iδ_k)(1 − z/γ_k)) = 1 + O(|z|/γ_k²)`, so the product converges absolutely. Refuted by the M06/M07 blueprint.)
 
 ### N-06 (T, open) — p. 405: "`Γ = {γ_k} ∌ 0`"
 The symbol is the negated membership: `0 ∉ Γ` (`γ_0 > 0` is the barycentre of `I_0 = [0, x_1)`).
@@ -61,13 +63,52 @@ The decay `O(|z|^{−2})` and the bound on a strip in terms of the Carleson cons
 ### N-08 (S/X, open) — p. 409: `limsup = 0`
 Lemma 4 states `limsup_{z→∞} |u(z)| e^{−ε|Im z|} < ∞`. The proof gives `= 0`: `|u₂| e^{−ε|Im z|} ≤ |v₁| = O(|z|^{−2})`, and `u₁, u₃` tend to 0 by dominated convergence, since `μ` is compactly supported. MR1949832 uses the `= 0` version (`OC.TheoremOCS`), which is proved here as `OCS.theoremOCS`.
 
+### N-18 (T, open) — p. 410: Jones' kernel
+The denominator of the kernel is printed `(z − ζ)(z − ζ)`; it is `(z − ζ)(z − ζ̄)`. The residue at `z = ζ` is then `(2i/π) Im ζ/(ζ − ζ̄) = 1/π`, as needed for `∂̄v₁ = σ`.
+
+### N-19 (T, open) — p. 410: the sign in `u₂`
+Since `∂̄v₁ = e^{iεz} dμ₂` in `ℂ⁺`, the upper half-plane term must be `u₂ = φ e^{−iεz} v₁`, not `φ e^{iεz} v₁` (and `φ e^{iεz} v₂` in the lower half-plane).
+
+### N-20 (G, open) — p. 410: applying Lemma 4 to the interpolation measure
+"The measure `μ = Σ (a_k/H'_Λ(λ_k)) δ_{λ_k}` satisfies the hypothesis of that lemma."
+- **The hypothesis fails at small scales.** After the damping `e^{−ε|Im z|}`, the atoms have size about `1 + |Im λ_k|`. A point with `|Im λ_k| < r` therefore violates `|μ|(D(x, r)) ≤ K r` for small `r`.
+- **Fix.** Every estimate in the proof of Lemma 4 only uses discs of radius `r ≥ 1`. The formalization proves `lemma4_strong` under this large-scale Carleson condition (`IsCarlesonLarge`) and applies it.
+- **Normalisation.** With `∂̄(1/(πz)) = δ₀` (the normalisation of the paper's kernels), `f = H_Λ u` gives `f(λ_k) = a_k/π`. One must solve `∂̄u = π Σ (a_k/H'_Λ(λ_k)) δ_{λ_k}`.
+
+### N-21 (G, open) — p. 407: "`‖δ_A‖_∞ → 0` when `A → ∞`" "by the separation of `Λ`"
+Separation alone does not give this. It follows from the Carleson condition: `∫_{|Im w| ≥ A} …` is controlled by `Σ_{|Im λ| ≥ A} |Im λ|/((x−ξ)² + η²)` (M03, `lintegral_abs_im_ge_le`).
+
+### N-22 (G, open) — p. 407: vertical shifts
+The reduction "we may assume `η_k ≠ 0`" uses that separation, the Carleson condition and the density are stable under vertical shifts. For the Carleson condition this needs separation, since the shift changes `|Im λ|` by `|a|` for every point near ℝ. Not stated.
+
+### N-23 (T, open) — p. 406, identity (4): a sign
+The correct identity is `∫_{x_j}^{x_{j+1}} log|1 − z/t| dμ(t) = ∫_{x_j}^{x_{j+1}} H(t)/t² dt − Re ∫_{x_j}^{x_{j+1}} H(t)/(z − t)² dt`, the opposite sign to the printed one; it was checked numerically. Correspondingly, the normalisation of N-01 multiplies `F` by `e^{−c₀}` relative to the corrected identity.
+
+### N-24 (S, open) — p. 406: the constant in (3)
+`‖H‖_∞ ≤ max_j |I_j|/2 ≤ ‖1/m‖_∞/2`, so (3) holds with `π‖1/m‖_∞/(2|Im z|)`.
+
+### N-25 (G, open) — p. 407: "The Carleson condition implies `Σ |Im λ_k/λ_k²| < ∞`"
+Also needs separation, to control the finitely many points near 0; and `F_A` also needs `Σ 1/|λ_k|² < ∞`, which comes from separation.
+
+### N-26 (G, open) — p. 406: "(4) immediately implies (2)"
+This needs a split into the interval containing `Re z`, its neighbours, and the far intervals. The far ones are summed through `|∫ H/(z−t)²| ≤ ‖H‖_∞ ∫_{|t − Re z| ≥ 1} dt/|z−t|² ≤ 2‖H‖_∞`. The formalization makes the constants explicit (M07).
+
+### N-27 (G/T, open) — pp. 409–410: Lemma 4's proof
+- "A bounded solution `v₁` to `∂̄v₁ = e^{iεz} dμ₂` in `ℂ⁺`": Jones' solution is bounded on ℝ and on strips away from the support of `μ₂`, but not near atoms. Only the strip bound `0 ≤ Im z ≤ 2` is used; it is `(3/π) e^{12K}` (M04).
+- "A strip of width one / width 2" means half-width: the cut-off `φ` is 0 for `|Im z| ≤ 1` and 1 for `|Im z| ≥ 2`.
+- The correction `u₃` integrates over non-compact strips. Its weak equation and its growth bound need `∂̄u₂` integrable there, which follows from the decay `O(|z|^{−2})` of `v₁`.
+
 ## §6: sampling
 
 ### N-09 (T, open) — pp. 413–414: normalisation of `D⁻`
 "It is enough to show that `D⁻(Λ) ≥ τ`" and "assume … `D⁻(Λ) = τ − ε`" should read `τ/π` and `(τ − ε)/π`. Theorem 2 is stated with `D⁻ > τ/π`, and `G = ∏ sin(π(z−λ_k)/(R−2r))` has type `π n/(R−2r)`.
 
-### N-10 (T, open) — p. 413, Lemma 5: "for `σ(z,w) < 1`"
-Since `σ(z, w) = |z−w|/(1+|z−w|) < 1` always, the condition is vacuous. The Bernstein-type inequality holds for all `z, w`.
+### N-10 (S, open) — p. 413, Lemma 5: "for `σ(z,w) < 1`"
+With `σ(z, w) = |z−w|/(1+|z−w̄|)` the restriction is unnecessary. The inequality holds for all `z, w`, with constant `4√2 e^{2τ}`.
+- *Same closed half-plane:* Schwarz–Pick for `f e^{iτz}` on `{Im > −1}`.
+- *Opposite half-planes:* split at ℝ.
+
+(An earlier version of this entry called the condition vacuous. That rested on a misreading of `σ` from a low-resolution render: the denominator is `1 + |z − ζ̄|`, not `1 + |z − ζ|`.)
 
 ### N-11 (G, open) — p. 413: sufficiency in Theorem 2 is omitted
 "We omit this part of the proof because it is in essence identical to Beurling's proof for real sequences." Not formalized.
@@ -76,7 +117,7 @@ Since `σ(z, w) = |z−w|/(1+|z−w|) < 1` always, the condition is vacuous. The
 The display has `e^{−τ|Im|}` on the left; it should be `e^{−τ|Im z|}`.
 
 ### N-14 (G, open) — p. 413, Lemma 5: the Bernstein-type inequality and the subsequence
-- The gradient bound `|∇(|f|e^{−τ|Im z|})| ≲ ‖f‖/(1+|Im z|)` is stated only where `f ≠ 0` and `Im z ≠ 0`. Integrating it along segments, including segments that cross ℝ, is not addressed. The formal proof uses `||g(z)| − |g(w)|| ≤ |g(z) − g(w)|` with `g = f e^{iτz}`, the mean value inequality on a closed half-plane, and a split at the real crossing point; the constant is `2e^{2τ}‖f‖ σ(z,w)`.
+- The gradient bound `|∇(|f|e^{−τ|Im z|})| ≲ ‖f‖/(1+|Im z|)` is stated only where `f ≠ 0` and `Im z ≠ 0`. Integrating it along segments, including segments that cross ℝ, is not addressed. The formal proof uses `||g(z)| − |g(w)|| ≤ |g(z) − g(w)|` with `g = f e^{iτz}`, the mean value inequality on a closed half-plane, and a split at the real crossing point; the constant is `4√2 e^{2τ}‖f‖ σ(z,w)` (Schwarz–Pick on `{Im > −1}`; see N-10).
 - "The bounded analytic function `f(z)e^{iτz}` in `ℂ⁺_{−1}`": its bound is `e^{2τ}‖f‖`, not `‖f‖`.
 - How the separated subsequence is chosen is not said. We take a maximal `η`-separated subset (Zorn) with `η = 1/(2(C+1)e^{2τ})`, `C` the sampling constant. It is sampling with constant `2C`.
 

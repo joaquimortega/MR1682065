@@ -103,5 +103,5 @@ M00 ── M01 ─┬─ M02 ─┬─ M08 (Lemma 5, Thm 2 ⇒)
 - **p. 401/406.** "`Γ = {γ_k} ∌ 0`" (printed with a slashed symbol): `0 ∉ Γ`.
 - **p. 409, Lemma 4.** MR1949832 quotes it with `limsup = 0`; the proof gives this (M05).
 - **p. 410.** The properties of Jones' formula are quoted from [J] without proof. M04 proves them; the key estimate on `ℝ` reduces to `∫ e^{−P} dP ≤ 1`.
-- **p. 413, Lemma 5.** "for `σ(z, w) < 1`": since `σ < 1` always, this is vacuous; the inequality is meant for all `z, w` (or `σ` small).
+- **p. 413, Lemma 5.** "for `σ(z, w) < 1`": the restriction is unnecessary (M02).
 - **p. 403.** Beurling's Lemmas 1 and 2 are stated without proof. Lemma 1 is elementary (proved, M09); Lemma 2 is a hypothesis.

@@ -41,6 +41,11 @@ theorem IsHypSeparated.mono {Λ Λ' : Set ℂ} (h : IsHypSeparated Λ) (hΛ' : �
     IsHypSeparated Λ' := by
   sorry
 
+/-- `σ`-separation (with `σ(z, w) = |z − w|/(1 + |z − w̄|)`, p. 401) implies pseudo-hyperbolic
+separation: `σ(z, w) ≥ δ` gives `|z − w| ≥ δ(1 + |z − w̄|) ≥ δ |z − w̄|`. -/
+theorem IsSeparated.isHypSeparated {Λ : Set ℂ} (h : IsSeparated Λ) : IsHypSeparated Λ := by
+  sorry
+
 /-- Euclidean separation implies pseudo-hyperbolic separation in a horizontal strip. -/
 theorem isHypSeparated_of_isSeparated_of_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ) {A : ℝ}
     (hA : ∀ w ∈ Λ, |w.im| ≤ A) : IsHypSeparated Λ := by

@@ -49,11 +49,16 @@ theorem MemBernstein.abs_sub_le (hf : MemBernstein τ f) (hτ : 0 ≤ τ) {M : �
   sorry
 
 /-- **Bernstein-type inequality** (p. 413), as printed:
-`||f(z)| e^{-τ|Im z|} - |f(w)| e^{-τ|Im w|}| ≲ σ(z, w) ‖f‖`, for all `z, w`. -/
+`||f(z)| e^{-τ|Im z|} - |f(w)| e^{-τ|Im w|}| ≲ σ(z, w) ‖f‖`, for all `z, w`, with
+`σ(z, w) = |z − w|/(1 + |z − w̄|)`.  Proof: for `z, w` in the closed upper half-plane apply the
+Schwarz–Pick lemma to `g = f e^{iτz}`, bounded by `e^{2τ} M` on `{Im > −1}`, whose pseudo-hyperbolic
+distance satisfies `ρ_{−1}(z, w) = |z − w|/|z − w̄ + 2i| ≤ √2 σ(z, w)`; for `z, w` in opposite
+half-planes split at the point where the segment `[z, w]` meets `ℝ`.  This gives the constant
+`4√2 e^{2τ} ≤ 8 e^{2τ}`. -/
 theorem MemBernstein.abs_sub_le_sigmaDist (hf : MemBernstein τ f) (hτ : 0 ≤ τ) {M : ℝ}
     (hM : ∀ x : ℝ, ‖f x‖ ≤ M) (z w : ℂ) :
     |‖f z‖ * Real.exp (-τ * |z.im|) - ‖f w‖ * Real.exp (-τ * |w.im|)| ≤
-      2 * Real.exp (2 * τ) * M * sigmaDist z w := by
+      8 * Real.exp (2 * τ) * M * sigmaDist z w := by
   sorry
 
 end OCS
