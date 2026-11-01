@@ -30,3 +30,6 @@ import OrtegaCerdaSeip.Products.BlaschkeCarleson
 import OrtegaCerdaSeip.Lemma3.Partition
 import OrtegaCerdaSeip.Lemma3.Potential
 import OrtegaCerdaSeip.Lemma3.Main
+import OrtegaCerdaSeip.Sufficiency.Potentials
+import OrtegaCerdaSeip.Sufficiency.HA
+import OrtegaCerdaSeip.Sufficiency.Theorem1
