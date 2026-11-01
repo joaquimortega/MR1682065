@@ -49,30 +49,207 @@ It is a logarithm of `P` wherever every `1 − z/a` lies in the slit plane. -/
 def canonicalLog (Z : Set ℂ) (c : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∑' a : Z, (Complex.log (1 - z / a) + z * c a)
 
+/-! ## Elementary facts about a single factor -/
+
+theorem genusOneFactor_eq_zero_iff {a c z : ℂ} (ha : a ≠ 0) :
+    genusOneFactor a c z = 0 ↔ z = a := by
+  rw [genusOneFactor, mul_eq_zero, or_iff_left (Complex.exp_ne_zero _), sub_eq_zero, eq_comm,
+    div_eq_one_iff_eq ha]
+
+theorem differentiable_genusOneFactor (a c : ℂ) : Differentiable ℂ (genusOneFactor a c) := by
+  unfold genusOneFactor; fun_prop
+
+/-- Lemma 1.2 (pointwise form): with `w = z/a` and `e = z(c − a⁻¹)`, if `|w| ≤ 1` and `|e| ≤ 1`
+then `|(1 − w)e^{zc} − 1| ≤ 9|w|² + 2|e|`. -/
+theorem norm_genusOneFactor_sub_one_le {a c z : ℂ} (hw : ‖z / a‖ ≤ 1)
+    (hd : ‖z * (c - a⁻¹)‖ ≤ 1) :
+    ‖genusOneFactor a c z - 1‖ ≤ 9 * ‖z / a‖ ^ 2 + 2 * ‖z * (c - a⁻¹)‖ := by
+  set w := z / a with hw_def
+  set e := z * (c - a⁻¹) with he_def
+  have hzc : z * c = w + e := by simp only [w, e, div_eq_mul_inv]; ring
+  have hid : genusOneFactor a c z - 1
+      = ((exp w - 1 - w) - w * (exp w - 1)) * exp e + (exp e - 1) := by
+    rw [genusOneFactor, hzc, Complex.exp_add, ← hw_def]; ring
+  have h1 : ‖exp w - 1 - w‖ ≤ ‖w‖ ^ 2 := Complex.norm_exp_sub_one_sub_id_le hw
+  have h2 : ‖exp w - 1‖ ≤ 2 * ‖w‖ := Complex.norm_exp_sub_one_le hw
+  have h3 : ‖exp e - 1‖ ≤ 2 * ‖e‖ := Complex.norm_exp_sub_one_le hd
+  have h4 : ‖exp e‖ ≤ 3 := by
+    refine (Complex.norm_exp_le_exp_norm e).trans ((Real.exp_le_exp.mpr hd).trans ?_)
+    have := Real.exp_one_lt_d9
+    norm_num at this ⊢; linarith
+  rw [hid]
+  calc _ ≤ ‖(exp w - 1 - w) - w * (exp w - 1)‖ * ‖exp e‖ + ‖exp e - 1‖ := by
+        refine (norm_add_le _ _).trans ?_; rw [norm_mul]
+    _ ≤ (‖w‖ ^ 2 + ‖w‖ * (2 * ‖w‖)) * 3 + 2 * ‖e‖ := by
+        gcongr
+        exact (norm_sub_le _ _).trans (by rw [norm_mul]; gcongr)
+    _ = 9 * ‖w‖ ^ 2 + 2 * ‖e‖ := by ring
+
+/-- `|Log(1 − w) + w| ≤ |w|²` for `|w| ≤ 1/2`. -/
+theorem norm_log_one_sub_add_le {w : ℂ} (hw : ‖w‖ ≤ 1 / 2) :
+    ‖Complex.log (1 - w) + w‖ ≤ ‖w‖ ^ 2 := by
+  have := Complex.norm_log_one_add_sub_self_le (z := -w) (by rw [norm_neg]; linarith)
+  rw [norm_neg, sub_neg_eq_add, ← sub_eq_add_neg] at this
+  refine this.trans ?_
+  have hinv : (1 - ‖w‖)⁻¹ ≤ 2 := by
+    rw [inv_le_comm₀ (by linarith) two_pos]; linarith
+  calc ‖w‖ ^ 2 * (1 - ‖w‖)⁻¹ / 2 ≤ ‖w‖ ^ 2 * 2 / 2 := by gcongr
+    _ = _ := by ring
+
+/-- Summability over a union of two sets, for nonnegative terms. -/
+theorem summable_subtype_union {Z W : Set ℂ} {g : ℂ → ℝ} (hg : ∀ x, 0 ≤ g x)
+    (hZ : Summable fun a : Z ↦ g a) (hW : Summable fun a : W ↦ g a) :
+    Summable fun a : ↥(Z ∪ W) ↦ g a := by
+  have hZ' := (summable_subtype_iff_indicator (s := Z) (f := g)).mp hZ
+  have hW' := (summable_subtype_iff_indicator (s := W) (f := g)).mp hW
+  refine (summable_subtype_iff_indicator (s := Z ∪ W) (f := g)).mpr ?_
+  refine (hZ'.add hW').of_nonneg_of_le (fun x ↦ indicator_nonneg (fun x _ ↦ hg x) x) fun x ↦ ?_
+  by_cases hx : x ∈ Z <;> by_cases hx' : x ∈ W <;> simp [indicator, hx, hx', hg]
+
 /-! ## The hypotheses -/
+
+theorem IsGenusOneData.ne_zero {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) {a : ℂ}
+    (ha : a ∈ Z) : a ≠ 0 :=
+  fun h0 ↦ h.zero_notMem (h0 ▸ ha)
 
 theorem IsGenusOneData.mono {Z W : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) (hW : W ⊆ Z) :
     IsGenusOneData W c := by
-  sorry
+  refine ⟨fun h0 ↦ h.zero_notMem (hW h0), ?_, ?_⟩
+  · have := h.summable_inv_sq.comp_injective (Set.inclusion_injective hW)
+    exact this
+  · have := h.summable_sub_inv.comp_injective (Set.inclusion_injective hW)
+    exact this
 
 /-- `Z ∪ W` carries genus-one data if `Z` and `W` do. -/
 theorem IsGenusOneData.union {Z W : Set ℂ} {c : ℂ → ℂ} (hZ : IsGenusOneData Z c)
-    (hW : IsGenusOneData W c) : IsGenusOneData (Z ∪ W) c := by
-  sorry
+    (hW : IsGenusOneData W c) : IsGenusOneData (Z ∪ W) c :=
+  ⟨fun h0 ↦ h0.elim hZ.zero_notMem hW.zero_notMem,
+    summable_subtype_union (g := fun a ↦ ‖a‖⁻¹ ^ 2) (fun _ ↦ by positivity)
+      hZ.summable_inv_sq hW.summable_inv_sq,
+    summable_subtype_union (g := fun a ↦ ‖c a - a⁻¹‖) (fun _ ↦ norm_nonneg _)
+      hZ.summable_sub_inv hW.summable_sub_inv⟩
 
 /-- Changing the convergence factors by a summable amount. -/
 theorem IsGenusOneData.of_summable_sub {Z : Set ℂ} {c c' : ℂ → ℂ} (h : IsGenusOneData Z c)
     (hc : Summable fun a : Z ↦ ‖c' a - c a‖) : IsGenusOneData Z c' := by
-  sorry
+  refine ⟨h.zero_notMem, h.summable_inv_sq, ?_⟩
+  refine (hc.add h.summable_sub_inv).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun a ↦ ?_
+  calc ‖c' a - (a : ℂ)⁻¹‖ = ‖(c' a - c a) + (c a - (a : ℂ)⁻¹)‖ := by ring_nf
+    _ ≤ _ := norm_add_le _ _
 
 /-- A set carrying genus-one data has finitely many points in every ball. -/
 theorem IsGenusOneData.finite_inter_ball {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
     (R : ℝ) : (Z ∩ ball (0 : ℂ) R).Finite := by
-  sorry
+  rcases le_or_gt R 0 with hR | hR
+  · simp [ball_eq_empty.mpr hR]
+  have hev : ∀ᶠ a : Z in cofinite, ‖(a : ℂ)‖⁻¹ ^ 2 < (R ^ 2)⁻¹ :=
+    h.summable_inv_sq.tendsto_cofinite_zero.eventually (gt_mem_nhds (by positivity))
+  rw [Filter.eventually_cofinite] at hev
+  refine (hev.image Subtype.val).subset ?_
+  rintro x ⟨hxZ, hxR⟩
+  refine ⟨⟨x, hxZ⟩, ?_, rfl⟩
+  rw [mem_ball_zero_iff] at hxR
+  have hx0 : 0 < ‖x‖ := norm_pos_iff.mpr (h.ne_zero hxZ)
+  simp only [mem_ofPred_eq, not_lt]
+  rw [← inv_pow]
+  gcongr
 
 theorem IsGenusOneData.countable {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) :
     Z.Countable := by
-  sorry
+  have : Z = ⋃ n : ℕ, Z ∩ ball (0 : ℂ) n := by
+    ext x
+    simp only [mem_iUnion, mem_inter_iff, mem_ball_zero_iff]
+    constructor
+    · intro hx
+      obtain ⟨n, hn⟩ := exists_nat_gt ‖x‖
+      exact ⟨n, hx, hn⟩
+    · rintro ⟨n, hx, _⟩
+      exact hx
+  rw [this]
+  exact countable_iUnion fun n ↦ (h.finite_inter_ball n).countable
+
+/-! ## The uniform factor estimate (Lemma 1.2) -/
+
+/-- The summable majorant of `|f_a − 1|` (and of the logarithmic terms) on `closedBall 0 R`. -/
+def genusOneBound (Z : Set ℂ) (c : ℂ → ℂ) (R : ℝ) (a : Z) : ℝ :=
+  9 * R ^ 2 * ‖(a : ℂ)‖⁻¹ ^ 2 + 2 * R * ‖c a - (a : ℂ)⁻¹‖
+
+theorem IsGenusOneData.summable_genusOneBound {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
+    (R : ℝ) : Summable (genusOneBound Z c R) :=
+  (h.summable_inv_sq.mul_left _).add (h.summable_sub_inv.mul_left _)
+
+theorem IsGenusOneData.eventually_small {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
+    (R : ℝ) : ∀ᶠ a : Z in cofinite, R * ‖(a : ℂ)‖⁻¹ ≤ 1 ∧ R * ‖c a - (a : ℂ)⁻¹‖ ≤ 1 := by
+  have h1 := ((h.summable_inv_sq.mul_left (R ^ 2)).tendsto_cofinite_zero).eventually_le_const
+    one_pos
+  have h2 := ((h.summable_sub_inv.mul_left R).tendsto_cofinite_zero).eventually_le_const one_pos
+  filter_upwards [h1, h2] with a ha1 ha2
+  refine ⟨?_, ha2⟩
+  have : (R * ‖(a : ℂ)‖⁻¹) ^ 2 ≤ 1 := by rw [mul_pow]; exact ha1
+  nlinarith
+
+/-- Lemma 1.2: for all but finitely many `a ∈ Z`, `|f_a(z) − 1| ≤ u_a` on `closedBall 0 R`. -/
+theorem IsGenusOneData.eventually_norm_sub_one_le {Z : Set ℂ} {c : ℂ → ℂ}
+    (h : IsGenusOneData Z c) (R : ℝ) :
+    ∀ᶠ a : Z in cofinite, ∀ z ∈ closedBall (0 : ℂ) R,
+      ‖genusOneFactor a (c a) z - 1‖ ≤ genusOneBound Z c R a := by
+  filter_upwards [h.eventually_small R] with a ⟨ha1, ha2⟩ z hz
+  rw [mem_closedBall_zero_iff] at hz
+  have hw : ‖z / a‖ ≤ R * ‖(a : ℂ)‖⁻¹ := by rw [norm_div, div_eq_mul_inv]; gcongr
+  have he : ‖z * (c a - (a : ℂ)⁻¹)‖ ≤ R * ‖c a - (a : ℂ)⁻¹‖ := by rw [norm_mul]; gcongr
+  refine (norm_genusOneFactor_sub_one_le (hw.trans ha1) (he.trans ha2)).trans ?_
+  have : ‖z / a‖ ^ 2 ≤ R ^ 2 * ‖(a : ℂ)‖⁻¹ ^ 2 := by rw [← mul_pow]; gcongr
+  unfold genusOneBound
+  linarith
+
+/-- The logarithmic analogue of Lemma 1.2 (Lemma 1.11(1)). -/
+theorem IsGenusOneData.eventually_norm_log_le {Z : Set ℂ} {c : ℂ → ℂ}
+    (h : IsGenusOneData Z c) (R : ℝ) :
+    ∀ᶠ a : Z in cofinite, ∀ z ∈ closedBall (0 : ℂ) R,
+      ‖Complex.log (1 - z / a) + z * c a‖ ≤ genusOneBound Z c R a := by
+  filter_upwards [h.eventually_small (2 * R)] with a ⟨ha1, _⟩ z hz
+  rw [mem_closedBall_zero_iff] at hz
+  have hR : 0 ≤ R := (norm_nonneg z).trans hz
+  have hw : ‖z / a‖ ≤ R * ‖(a : ℂ)‖⁻¹ := by rw [norm_div, div_eq_mul_inv]; gcongr
+  have he : ‖z * (c a - (a : ℂ)⁻¹)‖ ≤ R * ‖c a - (a : ℂ)⁻¹‖ := by rw [norm_mul]; gcongr
+  have hid : Complex.log (1 - z / a) + z * c a
+      = (Complex.log (1 - z / a) + z / a) + z * (c a - (a : ℂ)⁻¹) := by
+    rw [div_eq_mul_inv]; ring
+  have hlog := norm_log_one_sub_add_le (w := z / a) (by linarith)
+  have : ‖z / a‖ ^ 2 ≤ R ^ 2 * ‖(a : ℂ)‖⁻¹ ^ 2 := by rw [← mul_pow]; gcongr
+  rw [hid]
+  refine (norm_add_le _ _).trans ?_
+  unfold genusOneBound
+  have : 0 ≤ R ^ 2 * ‖(a : ℂ)‖⁻¹ ^ 2 := by positivity
+  have : 0 ≤ R * ‖c a - (a : ℂ)⁻¹‖ := by positivity
+  linarith
+
+theorem IsGenusOneData.summable_norm_sub_one {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
+    (z : ℂ) : Summable fun a : Z ↦ ‖genusOneFactor a (c a) z - 1‖ :=
+  (h.summable_genusOneBound ‖z‖).of_norm_bounded_eventually (by
+    filter_upwards [h.eventually_norm_sub_one_le ‖z‖] with a ha
+    rw [norm_norm]
+    exact ha z (by simp))
+
+theorem IsGenusOneData.summable_log {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) (z : ℂ) :
+    Summable fun a : Z ↦ Complex.log (1 - z / a) + z * c a :=
+  (h.summable_genusOneBound ‖z‖).of_norm_bounded_eventually (by
+    filter_upwards [h.eventually_norm_log_le ‖z‖] with a ha
+    exact ha z (by simp))
+
+/-- `exp (canonicalLog Z c z) = P_{Z,c}(z)` for every `z ∉ Z`. -/
+theorem exp_canonicalLog_of_notMem {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c) {z : ℂ}
+    (hz : z ∉ Z) : Complex.exp (canonicalLog Z c z) = canonicalProd Z c z := by
+  have hE := (h.summable_log z).hasSum.cexp
+  have hfac : ∀ a : Z, (Complex.exp ∘ fun a : Z ↦ Complex.log (1 - z / a) + z * c a) a
+      = genusOneFactor a (c a) z := by
+    intro a
+    have h1 : (1 : ℂ) - z / a ≠ 0 := by
+      rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq (h.ne_zero a.2)]
+      exact fun e ↦ hz (e ▸ a.2)
+    simp only [Function.comp_apply, Complex.exp_add, Complex.exp_log h1, genusOneFactor]
+  rw [funext hfac] at hE
+  exact hE.tprod_eq.symm
 
 /-! ## Convergence, holomorphy, zeros -/
 
