@@ -1,5 +1,5 @@
 import OrtegaCerdaSeip.Lemma4.Upper
-import OrtegaCerdaSeip.Lemma4.WeakAux
+import OrtegaCerdaSeip.Lemma4.Weak
 
 /-!
 # M05 (Lemma 4) — assembly: `lemma4`, `theoremOCS`
@@ -24,6 +24,12 @@ open scoped ENNReal NNReal ComplexConjugate
 noncomputable section
 
 namespace OCS
+
+/-- `|σ ∘ conj| ≤ 1` when `|σ| ≤ 1` (helper for the lower half-plane piece). -/
+theorem norm_reflectFun_le_one_aux {σ : ℂ → ℂ} (hσ1 : ∀ z, ‖σ z‖ ≤ 1) (z : ℂ) :
+    ‖reflectFun σ z‖ ≤ 1 := by
+  rw [norm_reflectFun]
+  exact hσ1 _
 
 /-- The solution of Lemma 4: `u₁ + (u₂ - u₃)` on the three pieces `|Im| < 10`, `Im ≥ 10`,
 `Im ≤ -10` of the measure. -/
@@ -147,9 +153,9 @@ theorem lemma4Sol_isWeakDbarSolMeasure (hε : 0 < ε) (hL : IsCompact L) (hνL :
   -- the reflection of `u₂ - u₃` for `Im ≤ -10`
   have h₃ := (upperSol_isWeakDbarSolMeasure hε (isCompact_lowerSet hL)
     (map_lower_compl_eq_zero hL hνL) (fun w hw ↦ ten_le_im_of_mem_lowerSet hw)
-    (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one_aux hσ1)).reflect_aux
+    (measurable_reflectFun hσ) (norm_reflectFun_le_one_aux hσ1)).reflect
   rw [reflectFun_reflectFun] at h₃
-  have h := (h₁.add_aux hσ hσ1 h₂).add_aux hσ hσ1 h₃
+  have h := (h₁.add hσ hσ1 h₂).add hσ hσ1 h₃
   rw [restrict_add_restrict_add_restrict] at h
   exact h
 
@@ -165,9 +171,9 @@ theorem continuousOn_lemma4Sol (hε : 0 < ε) (hL : IsCompact L) (hνL : ν Lᶜ
   have c₃ : ContinuousOn
       (reflectFun (upperSol ε ((ν.restrict {w | w.im ≤ -10}).map (starRingEnd ℂ))
         (reflectFun σ))) Lᶜ := by
-    refine (continuousOn_reflectFun_aux (continuousOn_upperSol hε (isCompact_lowerSet hL)
+    refine (continuousOn_reflectFun (continuousOn_upperSol hε (isCompact_lowerSet hL)
       (map_lower_compl_eq_zero hL hνL) (fun w hw ↦ ten_le_im_of_mem_lowerSet hw)
-      (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one_aux hσ1))).mono fun z hz hz' ↦ ?_
+      (measurable_reflectFun hσ) (norm_reflectFun_le_one_aux hσ1))).mono fun z hz hz' ↦ ?_
     simp only [mem_preimage, Complex.conj_conj] at hz'
     exact hz hz'.1
   exact (c₁.add c₂).add c₃
@@ -180,9 +186,9 @@ theorem tendsto_lemma4Sol (hε : 0 < ε) (hL : IsCompact L) (hνL : ν Lᶜ = 0)
   have t₂ := tendsto_upperSol (ν := ν.restrict {w | 10 ≤ w.im}) hε
     (hL.inter_right isClosed_ten_le_im) (restrict_upper_compl_eq_zero hνL) (fun w hw ↦ hw.2)
     hσ hσ1
-  have t₃ := tendsto_reflectFun_aux (tendsto_upperSol hε (isCompact_lowerSet hL)
+  have t₃ := tendsto_reflectFun (tendsto_upperSol hε (isCompact_lowerSet hL)
     (map_lower_compl_eq_zero hL hνL) (fun w hw ↦ ten_le_im_of_mem_lowerSet hw)
-    (measurable_reflectFun_aux hσ) (norm_reflectFun_le_one_aux hσ1))
+    (measurable_reflectFun hσ) (norm_reflectFun_le_one_aux hσ1))
   have hsum := (t₁.add t₂).add t₃
   rw [add_zero, add_zero] at hsum
   refine squeeze_zero (fun z ↦ by positivity) (fun z ↦ ?_) hsum
@@ -274,7 +280,7 @@ theorem lemma4_strong {ε : ℝ} (hε : 0 < ε) (K : ℝ≥0) :
   obtain ⟨C, hC⟩ := lemma4Sol_real_le hε K
   refine ⟨C, fun ν σ L hν hL hνL hσ hσ1 hCar ↦ ?_⟩
   have hw := lemma4Sol_isWeakDbarSolMeasure hε hL hνL hσ hσ1
-  exact ⟨hw, hw.differentiableOn_aux hL.isClosed hνL (continuousOn_lemma4Sol hε hL hνL hσ hσ1),
+  exact ⟨hw, hw.differentiableOn hL.isClosed hνL (continuousOn_lemma4Sol hε hL hνL hσ hσ1),
     tendsto_lemma4Sol hε hL hνL hσ hσ1, hC ν σ L hν hL hνL hσ1 hCar⟩
 
 /-- **Lemma 4** (p. 409), as printed: the complex measure `μ` is `σ ν` with `ν = |μ|`. -/
