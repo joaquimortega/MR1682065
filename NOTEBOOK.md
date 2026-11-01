@@ -4,7 +4,7 @@
 
 This notebook records what we noticed in the source while formalizing it: mistakes, gaps, clarifications, simplifications and deliberate divergences.
 
-**Verification.** Every claim about what the paper prints was checked against 110-dpi renders of the publisher's PDF. The PDF's text layer is clean but is not trusted for formulas.
+**Verification.** Every claim about what the paper prints was checked against 300-dpi (in places 400-dpi) renders of the publisher's PDF. A first reading at 110 dpi missed the bar in `σ(z,ζ) = |z−ζ|/(1+|z−ζ̄|)` on p. 401; entries affected by that misreading have been withdrawn. The PDF's text layer is not trusted for formulas.
 
 **Entry types:**
 - **E**: erratum (false as printed);
@@ -57,19 +57,19 @@ The printed `∌ 0` is correct notation for `0 ∉ Γ` (`γ_0 > 0` is the baryce
 
 ## §4: Lemma 4
 
-### N-07 (G, open) — p. 410: the properties of Jones' formula are quoted, not proved
+### N-07 (G, confirmed by referee rv1) — p. 410: the properties of Jones' formula are quoted, not proved
 The decay `O(|z|^{−2})` and the bound on a strip in terms of the Carleson constant are taken from [J]. On ℝ (and on the strip `0 ≤ Im z ≤ 2`, since the data live in `Im ≥ 10`), the bound reduces to the layer-cake inequality `∫ e^{−F(t)} dm(t) ≤ 1` for `F(t) = m((−∞, t])`. Here `m` is the push-forward of `(y + Im w)/|z − w̄|² d|σ|(w)` by `Im`. The remaining factor is `exp(∫_{Im w ≤ Im ζ} (Im ζ + Im w)/|ζ − w̄|² d|σ|) ≤ e^{C·Carleson}`. Formalized in M04 (no external hypothesis).
 
-### N-08 (S/X, open) — p. 409: `limsup = 0`
-Lemma 4 states `limsup_{z→∞} |u(z)| e^{−ε|Im z|} < ∞`. The proof gives `= 0`: `|u₂| e^{−ε|Im z|} ≤ |v₁| = O(|z|^{−2})`, and `u₁, u₃` tend to 0 by dominated convergence, since `μ` is compactly supported. MR1949832 uses the `= 0` version (`OC.TheoremOCS`), which is proved here as `OCS.theoremOCS`.
+### N-08 (S/X, confirmed by referee rv1) — p. 409: `limsup = 0`
+Lemma 4 states `limsup_{z→∞} |u(z)| e^{−ε|Im z|} < ∞`. The proof gives `= 0`: `|u₂| e^{−ε|Im z|} ≤ |v₁| = O(|z|^{−2})`, `u₁` tends to 0 by dominated convergence since `μ` is compactly supported, and `u₃` because `∂̄u₂ → 0` along the strips `1 ≤ |Im z| ≤ 2` (decay of `v₁`) and the kernel is integrable over horizontal strips. MR1949832 uses the `= 0` version (`OC.TheoremOCS`), which is proved here as `OCS.theoremOCS`.
 
-### N-18 (T, open) — p. 410: Jones' kernel
+### N-18 (T, confirmed by referee rv1) — p. 410: Jones' kernel
 The denominator of the kernel is printed `(z − ζ)(z − ζ)`; it is `(z − ζ)(z − ζ̄)`. The residue at `z = ζ` is then `(2i/π) Im ζ/(ζ − ζ̄) = 1/π`, as needed for `∂̄v₁ = σ`.
 
-### N-19 (T, open) — p. 410: the sign in `u₂`
+### N-19 (T, confirmed by referee rv1) — p. 410: the sign in `u₂`
 Since `∂̄v₁ = e^{iεz} dμ₂` in `ℂ⁺`, the upper half-plane term must be `u₂ = φ e^{−iεz} v₁`, not `φ e^{iεz} v₁` (and `φ e^{iεz} v₂` in the lower half-plane).
 
-### N-20 (G, open) — p. 410: applying Lemma 4 to the interpolation measure
+### N-20 (G, confirmed by referee rv1) — p. 410: applying Lemma 4 to the interpolation measure
 "The measure `μ = Σ (a_k/H'_Λ(λ_k)) δ_{λ_k}` satisfies the hypothesis of that lemma."
 - **The hypothesis fails at small scales.** After the damping `e^{−ε|Im z|}`, the atoms have size about `1 + |Im λ_k|`. A point with `|Im λ_k| < r` therefore violates `|μ|(D(x, r)) ≤ K r` for small `r`.
 - **Fix.** Every estimate in the proof of Lemma 4 only uses discs of radius `r ≥ 1`. The formalization proves `lemma4_strong` under this large-scale Carleson condition (`IsCarlesonLarge`) and applies it.
@@ -93,10 +93,13 @@ Also needs separation, to control the finitely many points near 0; and `F_A` als
 ### N-26 (G, confirmed by referee rv2) — p. 406: "(4) immediately implies (2)"
 This needs a split into the interval containing `Re z`, its neighbours, and the far intervals. The far ones are summed through `|∫ H/(z−t)²| ≤ ‖H‖_∞ ∫_{|t − Re z| ≥ 1} dt/|z−t|² ≤ 2‖H‖_∞`. The formalization makes the constants explicit (M07).
 
-### N-27 (G/T, open) — pp. 409–410: Lemma 4's proof
+### N-27 (G/T, bullets 1–2 confirmed, bullet 3 revised by referee rv1) — pp. 409–410: Lemma 4's proof
 - "A bounded solution `v₁` to `∂̄v₁ = e^{iεz} dμ₂` in `ℂ⁺`": Jones' solution is bounded on ℝ and on strips away from the support of `μ₂`, but not near atoms. Only the strip bound `0 ≤ Im z ≤ 2` is used; it is `(3/π) e^{12K}` (M04).
 - "A strip of width one / width 2" means half-width: the cut-off `φ` is 0 for `|Im z| ≤ 1` and 1 for `|Im z| ≥ 2`.
-- The correction `u₃` integrates over non-compact strips. Its weak equation and its growth bound need `∂̄u₂` integrable there, which follows from the decay `O(|z|^{−2})` of `v₁`.
+- The correction `u₃` integrates over non-compact strips. Since the kernel `sin(εw)/(πεw²)` is integrable over horizontal strips, a bounded `∂̄u₂` already gives the weak equation and `limsup < ∞`; only the refinement `limsup = 0` (N-08) uses `∂̄u₂ → 0`. So there is no gap here (referee rv1).
+
+### N-28 (T, open) — p. 409, Lemma 4: "the Carleson constant of `μ`"
+"`C` depends only on `ε` and on the Carleson constant of `μ`" should read "of `e^{−ε|Im z|} dμ`": the hypothesis is that `e^{−ε|Im z|} dμ` is a two-sided Carleson measure, and `μ` itself need not be one.
 
 ## §6: sampling
 
