@@ -1,0 +1,63 @@
+import OrtegaCerdaSeip.Bernstein.Estimate
+
+/-!
+# M08 (Sampling) — Lemma 5: a sampling sequence contains a separated sampling subsequence
+
+See `blueprint/M08_Sampling.md`, §1.1–§1.3.
+
+Paper, p. 413.  Let `C` be a sampling constant of `Λ` for `𝓑_τ`.  Take a maximal subset `Λ' ⊆ Λ`
+whose points are at mutual distance `≥ η` (Zorn); every point of `Λ` is then within `η` of `Λ'`.
+By the Bernstein-type inequality (M02, `MemBernstein.abs_sub_le`),
+`sup_Λ |f| e^{-τ|Im|} ≤ sup_{Λ'} |f| e^{-τ|Im|} + e^{2τ} η ‖f‖`, and `‖f‖ = sup_ℂ |f| e^{-τ|Im z|}`
+(M02, `MemBernstein.iSup_eq`), so for `C e^{2τ} η ≤ 1/2` the set `Λ'` is sampling with constant
+`2C`.
+-/
+
+open MeasureTheory Metric Set Complex Filter Topology
+open scoped ENNReal NNReal ComplexConjugate
+
+noncomputable section
+
+namespace OCS
+
+/-- `Λ` is a sampling sequence for `𝓑_τ` with constant `C` (the body of `IsSampling`). -/
+def IsSamplingConst (τ : ℝ) (Λ : Set ℂ) (C : ℝ≥0) : Prop :=
+  ∀ f : ℂ → ℂ, MemBernstein τ f →
+    (⨆ z : ℂ, ENNReal.ofReal (‖f z‖ * Real.exp (-τ * |z.im|))) ≤
+      C * ⨆ w ∈ Λ, ENNReal.ofReal (‖f w‖ * Real.exp (-τ * |w.im|))
+
+theorem isSampling_iff_exists_isSamplingConst {τ : ℝ} {Λ : Set ℂ} :
+    IsSampling τ Λ ↔ ∃ C, IsSamplingConst τ Λ C :=
+  Iff.rfl
+
+/-- Real-valued form of the sampling inequality. -/
+theorem IsSamplingConst.norm_mul_exp_le {τ : ℝ} {Λ : Set ℂ} {C : ℝ≥0}
+    (h : IsSamplingConst τ Λ C) {f : ℂ → ℂ} (hf : MemBernstein τ f) {B : ℝ} (hB0 : 0 ≤ B)
+    (hB : ∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B) (z : ℂ) :
+    ‖f z‖ * Real.exp (-τ * |z.im|) ≤ C * B := by
+  sorry
+
+/-- Separation in `σ` is Euclidean separation. -/
+theorem isSeparated_iff_exists_le_norm_sub {Λ : Set ℂ} :
+    IsSeparated Λ ↔ ∃ η : ℝ, 0 < η ∧ ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → η ≤ ‖a - b‖ := by
+  sorry
+
+/-- A maximal `η`-separated subset (Zorn): its points are `η` apart and every point of `Λ` is
+within `η` of it. -/
+theorem exists_maximal_separated_subset (Λ : Set ℂ) {η : ℝ} (hη : 0 < η) :
+    ∃ Λ' ⊆ Λ, (∀ a ∈ Λ', ∀ b ∈ Λ', a ≠ b → η ≤ ‖a - b‖) ∧ ∀ w ∈ Λ, ∃ w' ∈ Λ', ‖w - w'‖ < η := by
+  sorry
+
+/-- If every point of a sampling set `Λ` is `η`-close to `Λ'` and `C e^{2τ} η ≤ 1/2`, then `Λ'` is
+sampling with constant `2C`. -/
+theorem IsSamplingConst.of_forall_exists_near {τ η : ℝ} (hτ : 0 ≤ τ) {C : ℝ≥0} {Λ Λ' : Set ℂ}
+    (h : IsSamplingConst τ Λ C) (hη : 0 ≤ η) (hCη : (C : ℝ) * Real.exp (2 * τ) * η ≤ 1 / 2)
+    (hnear : ∀ w ∈ Λ, ∃ w' ∈ Λ', ‖w - w'‖ < η) : IsSamplingConst τ Λ' (2 * C) := by
+  sorry
+
+/-- **Lemma 5** (p. 413). A sampling sequence contains a separated sampling subsequence. -/
+theorem lemma5 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampling τ Λ) :
+    ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ IsSampling τ Λ' := by
+  sorry
+
+end OCS
