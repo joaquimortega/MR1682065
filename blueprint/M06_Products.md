@@ -46,7 +46,7 @@ Lemma 3 (p. 406) uses, without naming it, the Weierstrass product `∏_j (1 − 
 
 Instances: `c_a = a⁻¹` (Lemma 3); `c_λ = Re(1/λ)` (the paper's `F_A`), where `|Re(1/λ) − 1/λ| = |Im(1/λ)| = |Im λ|/|λ|²`; the README §4 fix `c_λ = ∫(1 − χ_{[−1,1]}) P_{|η|}(t − ξ) dt/t` (to be checked in M12).
 
-**Lemma 1.1** (`IsGenusOneData.mono`, `.union`, `.of_summable_sub`, `.finite_inter_ball`, `.countable`). Monotone in `Z`; stable under finite unions; `c` may be changed by a summable amount (`Σ|c' − 1/a| ≤ Σ|c' − c| + Σ|c − 1/a|`); `Z ∩ B(0, R)` is finite (each point contributes `≥ R^{−2}` to a convergent sum); `Z` is countable (summable family of positive reals, `Summable.countable_support`).
+**Lemma 1.1** (`IsGenusOneData.mono`, `.union`, `.of_summable_sub`, `.finite_inter_ball`, `.countable`). Monotone in `Z`; stable under finite unions; `c` may be changed by a summable amount (`Σ|c' − 1/a| ≤ Σ|c' − c| + Σ|c − 1/a|`); `Z ∩ B(0, R)` is finite (each point contributes `≥ R^{−2}` to a convergent sum); `Z` is countable (summable family of positive reals: `Summable.countable_support_nnreal` after `Real.toNNReal`, or directly `Z ∩ B(0,R)` finite for every `R`).
 
 **Lemma 1.2** (factor estimate, internal). For `|z| ≤ R ≤ |a|`, with `w = z/a`, `d = c_a − a⁻¹`:
 `|genusOneFactor a c_a z − 1| ≤ e^{R|d|} (3R²/|a|² + R|d|).`
@@ -143,7 +143,7 @@ Notation: `Λ ⊆ ℂ⁺`, two-sided Carleson with constant `C`: `Σ_{w ∈ Λ �
 
 **Lemma 1.20** (`sum_poisson_le_of_carleson`). For `z = x + iy ∈ ℂ⁺`: `Σ_{w∈Λ} y Im w/|z − w̄|² ≤ 5C` (in `ℝ≥0∞`).
 
-*Proof.* For `w = u + iv ∈ ℂ⁺`: `|z − w̄|² = (x − u)² + (y + v)² ≥ max(y², |w − x|²)`. Let `D_k = D(x, 2^k y)`, `A_0 = D_0`, `A_k = D_k ∖ D_{k−1}` (`k ≥ 1`); they partition `ℂ`. On `A_0`, `y v/|z − w̄|² ≤ v/y` and `Σ_{A_0} v ≤ Cy`: contribution `≤ C`. On `A_k`, `|z − w̄| ≥ |w − x| ≥ 2^{k−1}y` and `Σ_{A_k} v ≤ Σ_{D_k} v ≤ C2^k y`: contribution `≤ C 2^k/4^{k−1} = 4C/2^k`. Total `≤ C + 4C = 5C` (`ENNReal.tsum` over a partition: `ENNReal.tsum_iUnion_le`/`tsum_sigma`-type rearrangement, all terms nonnegative). ∎
+*Proof.* For `w = u + iv ∈ ℂ⁺`: `|z − w̄|² = (x − u)² + (y + v)² ≥ max(y², |w − x|²)`. Let `D_k = D(x, 2^k y)`, `A_0 = D_0`, `A_k = D_k ∖ D_{k−1}` (`k ≥ 1`); they partition `ℂ`. On `A_0`, `y v/|z − w̄|² ≤ v/y` and `Σ_{A_0} v ≤ Cy`: contribution `≤ C`. On `A_k`, `|z − w̄| ≥ |w − x| ≥ 2^{k−1}y` and `Σ_{A_k} v ≤ Σ_{D_k} v ≤ C2^k y`: contribution `≤ C 2^k/4^{k−1} = 4C/2^k`. Total `≤ C + 4C = 5C` (`ENNReal.tsum` over the countable cover `Λ = ⋃_k (Λ ∩ A_k)`: `ENNReal.tsum_iUnion_le_tsum`, then the bound per annulus via `Λ ∩ A_k ⊆ Λ ∩ D_k`). ∎
 
 Consequently `Σ_w (1 − ρ(z, w)²) = 4 Σ_w y Im w/|z − w̄|² ≤ 20C`.
 
