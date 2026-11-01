@@ -216,3 +216,15 @@ In `n_Λ(x, s)`, `m_Λ(x, s)` and `μ_Λ`, the subscript is `Λ` (the sequence),
   - `Measure.le_map_apply` together with inner regularity avoids measurability side conditions;
   - Tonelli is applied to the indicator of `{(a, s) | f a < s}`, which is measurable by `Monotone.measurable`.
 
+### I-05 — Mathlib v4.35 naming (M02)
+- `Finset.prod_le_prod` is now the ordered-monoid lemma (the old `prod_le_prod'`); the version with nonnegativity hypotheses is `Finset.prod_le_prod₀`.
+- `Set.Infinite.diff` is deprecated in favour of `Set.Infinite.sdiff`.
+- `TendstoLocallyUniformly.tendsto_at` does not exist; use `(tendstoLocallyUniformlyOn_univ.2 h).tendsto_at (mem_univ z)`.
+- `FirstCountableTopology C(ℂ, ℂ)` is found by instance search, so the subsequence form of the normal-family lemma takes about ten lines.
+
+### I-06 — Self-shadowing in dot-notation lemmas (M02)
+Inside the proof of `MemBernstein.iSup_le`, the bare name `iSup_le` refers to the theorem being defined; write `_root_.iSup_le`. The same happens with `abs_sub_le` inside `MemBernstein.abs_sub_le`.
+
+### I-07 — The Bernstein-type inequality with the paper's `σ` (M02; N-10, N-14)
+The formal proof follows referee rv2's route: the Cauchy estimate on discs of radius `1 + Im ζ` plus the mean value inequality, constant `3e^{2τ}` (opposite half-planes: `2e^{2τ}`). It is stated with `8e^{2τ}`. Only Mathlib tools are needed; Mathlib has no half-plane Schwarz–Pick lemma.
+
