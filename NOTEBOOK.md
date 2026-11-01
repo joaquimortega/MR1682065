@@ -241,3 +241,9 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
 - **Small syntax points.** `filter_upwards … with a ⟨h1, -⟩` is rejected (use `_`); `π` needs `open Real`.
 - **The convergence estimate** for genus-one factors is a pointwise bound `|f − 1| ≤ 9|z/a|² + 2|z(c_a − 1/a)|` (for small arguments). It gives a summable majorant on discs without exponential factors.
 
+### I-09 — Lean pitfalls met in M08 (Lemma 5, Theorem 2)
+- **`ENNReal.ofReal_mul`.** `rw [ENNReal.ofReal_mul C.2]` fails for `C : ℝ≥0`: the pattern `ofReal (C.val * ?)` does not match `ofReal (↑C * B)`. Use `C.coe_nonneg`.
+- **`norm_sub_rev`.** Without arguments it rewrites the first match and can undo an earlier rewrite; give explicit arguments.
+- **Bounded suprema `⨆ w ∈ Λ', …`.** Give `le_iSup₂` the function explicitly: `le_iSup₂ (f := fun w (_ : w ∈ Λ') ↦ …) w hw`.
+- **Zorn.** `zorn_subset` with upper bound `⋃₀ c` also covers the empty chain; maximality is used through `Maximal.eq_of_subset`.
+
