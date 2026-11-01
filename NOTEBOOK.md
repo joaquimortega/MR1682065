@@ -27,17 +27,17 @@ From (4), summing over `j`, `log|F| − U = Re ∫ H(t)/(z−t)² dt − ∫ H(t
 
 **Fix.** Normalise `F` by the factor `e^{c₀}`. Lemma 3 only asserts the existence of `F`, so the statement is unaffected. (2) is unaffected (`≃`).
 
-### N-02 (T, open) — p. 408: the density `m` has the wrong normalisation
+### N-02 (T, confirmed by the M12–M14 blueprint) — p. 408: the density `m` has the wrong normalisation
 The paper sets `m = τ − ε − πw_A − πδ_A`. With `U_m` as in Lemma 3:
 - `U_1(z) = ∫[log|1 − z/t| + (1 − χ_{[−1,1]}) Re(z/t)] dt = π|Im z|`;
 - the Riesz measure of `U_m` is `2πm dx`, that of `Φ` is `2π(w_A + δ_A) dx` (p. 407), and that of `(τ−ε)|Im z|` is `2(τ−ε) dx`.
 
 Harmonicity of `h = Φ + U_m − (τ−ε)|Im z|` therefore requires `m = (τ−ε)/π − w_A − δ_A`. This agrees with §5 (p. 412: "`U = ε|Im z| − log|F_{A'}/B^±|` for which `m = ε/π − m_{A'}`") and with the bounds `w_{A,R} ≤ (τ−3ε)/π`, `δ_{A,R} ≤ ε/π`, which give `m_R ≥ ε/π`.
 
-### N-03 (T, open) — p. 407: the averages `w_{A,R}`, `δ_{A,R}`
+### N-03 (T, confirmed by the M12–M14 blueprint) — p. 407: the averages `w_{A,R}`, `δ_{A,R}`
 `w_{A,R}(x) = (1/R) ∫_{−R}^{R} w_A(x+t) dt` is twice the average of `w_A` over `[x−R, x+R]`. Since `∫ w_A = #` points (each Poisson kernel has mass 1), this average is about the density `≤ D⁺(Λ) = (τ−4ε)/π`. With the printed `1/R`, the claim `w_{A,R} ≤ (τ−3ε)/π` fails in general. It should be `1/(2R)` (same for `δ_{A,R}`).
 
-### N-04 (E, open) — p. 408: "`h` is bounded on the real axis"
+### N-04 (E, confirmed by the M12–M14 blueprint) — p. 408: "`h` is bounded on the real axis"
 Not justified, and false for `F_A` as printed. Write `λ = ξ + iη`, `P_s(t) = s/(π(t² + s²))`.
 - The contribution of `λ` to `Φ` is `½ log((x−ξ)² + (|y|+|η|)²) − log|λ| + x ξ/|λ|²`, for `z = x + iy`.
 - Its contribution to `U_m` is `−∫[log|1 − z/t| + (1−χ) Re(z/t)] P_{|η|}(t − ξ) dt`, by the Poisson identity `∫ log|z − t| P_s(t−ξ) dt = log|x + i|y| − ξ + is|`.
@@ -45,7 +45,7 @@ Not justified, and false for `F_A` as printed. Write `λ = ξ + iη`, `P_s(t) = 
 
 So `h(z) = κ Re z + const` with `κ = Σ κ_λ`, and `κ ≠ 0` in general. For `Λ = {1 + i}`, `κ = (1/π) PV ∫_{−1}^{1} dt/(t((t−1)² + 1)) > 0`, so `h(x) = κx` is unbounded on ℝ.
 
-**Fix.** Use the convergence factors `e^{z c_λ}`, `c_λ = ∫(1 − χ_{[−1,1]}(t)) P_{|η|}(t−ξ) dt/t`, in `F_A`. Equivalently, multiply `F_A` by `e^{−κz}`. Then `h` is constant, and (5) holds. To be verified by a referee and in M12.
+**Fix.** Use the convergence factors `e^{z c_λ}`, `c_λ = ∫(1 − χ_{[−1,1]}(t)) P_{|η|}(t−ξ) dt/t`, in `F_A`. Equivalently, multiply `F_A` by `e^{−κz}`. Then `h` is constant, and (5) holds. Confirmed by the M12 blueprint, in a sharpened form: for the printed `F_A`, `h(z) = κ Re z` exactly (constant 0); with the corrected factors, `h ≡ 0`, proved per point without Liouville (`hasSum_suffPsi`).
 
 ### N-05 (G, confirmed by referee rv2) — p. 408: the zero set in "`|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`"
 The estimate should refer to the zero set of `H_A`, i.e. `Λ` together with the perturbed `Γ` (see M13).
@@ -54,6 +54,29 @@ The estimate should refer to the zero set of `H_A`, i.e. `Λ` together with the 
 
 ### N-06 (remark, checked by referee rv2) — p. 405: "`Γ = {γ_k} ∌ 0`"
 The printed `∌ 0` is correct notation for `0 ∉ Γ` (`γ_0 > 0` is the barycentre of `I_0 = [0, x_1)`); it is not a typo. Kept only because the low-resolution text layer garbles the symbol.
+
+### N-35 (E, open) — p. 408: "`|U_m − U_{m_R}| ≲ 1`"
+False in general. The difference has a linear term. When `inf_k |η_k| = 0` it is moreover unbounded near the points `ξ_k`: the Poisson kernel of a low point is much more concentrated than its average. (Blueprint M12, P12-4.)
+
+### N-36 (E, open) — p. 408: estimate (5) when `Λ` approaches ℝ
+- **Fails as printed.** The two-sided bound `|Φ + U_{m_R} − (τ−ε)|Im z|| ≲ 1`, and hence (5), fail when `inf_k |η_k| = 0`.
+- **A vertical shift cannot always repair it.** Take `Λ = {10^k + i r_k}`, with `(r_k)` an enumeration of ℚ with `|r_k| ≤ k`. It is separated (`σ ≥ 1/2`), two-sided Carleson, and has `D⁺ = 0`, but `inf_k |r_k + b| = 0` for every `b`.
+- **What does hold is enough.**
+  - `Ψ = Φ + U_m − (τ−ε)|Im z| ≤ C` everywhere.
+  - `Ψ(λ₀) ≥ log min(1, 2|Im λ₀|) − C` on `Λ`.
+  - The factor `min(1, 2|Im λ₀|)` cancels the `1/(2|Im λ₀|)` in `log|F_Λ'(λ₀)|`, which gives `|H'(λ₀)| ≳ e^{(τ−ε)|Im λ₀|}/(1 + |Im λ₀|)`. (Blueprint M12/M13, P12-5.)
+
+### N-37 (G, open) — p. 408: "here the second estimate is a consequence of the first"
+The estimate `|H_A'(λ_k)| ≃ e^{(τ−ε)|Im λ_k|}/(1+|Im λ_k|)` does not follow from `|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, ·)` by itself. The formalization computes `|H'(λ)|` directly from the product. (M13, P13-3.)
+
+### N-38 (G, open) — p. 410: steps left implicit in the interpolation argument
+- The holomorphy of `f = H u`: it is a removable singularity at the points of `Λ'`, by Weyl's lemma and `dslope`.
+- The bound for `|H u|` on ℝ needs `|H(x)| ≲ |x − λ|` near the zeros, since `|u(x)|` has a `1/|x − λ|` singularity.
+- The exponential type of `H u`.
+- The normal-family passage from finite `Λ'` to `Λ`. (M14, P14-2–P14-5.)
+
+### N-39 (D, open) — the averaging of `w_A` (p. 407)
+The formalization replaces the box average `w_{A,R}` by a Poisson lift: points with `|Im λ| < A` are raised to height `|Im λ| + R`. This is `P_R * w_A`, by the semigroup law of the Poisson kernel. `δ_A` is left unaveraged. Every one-point term then has a sign (`T_λ ≤ 0`), which gives the upper bound on `Ψ` without second-order Taylor estimates. The paper's box average also works (M12 §1.10). Also `|δ_k| ≤ 1/2` instead of `≤ 1` for the perturbation of `Γ`, chosen by pigeonhole.
 
 ## §4: Lemma 4
 
@@ -78,7 +101,7 @@ Since `∂̄v₁ = e^{iεz} dμ₂` in `ℂ⁺`, the upper half-plane term must 
 ### N-21 (withdrawn, refuted by referee rv2) — p. 407: "`‖δ_A‖_∞ → 0` … by the separation of `Λ`"
 An earlier version of this entry claimed that separation alone does not give this. With the paper's `σ(z,ζ) = |z−ζ|/(1+|z−ζ̄|)`, separation includes pseudo-hyperbolic separation, and it does give `‖δ_A‖_∞ ≲ 1/A`. So the paper's justification is correct. (M03's `lintegral_abs_im_ge_le` proves the bound from the Carleson condition, which is also fine.)
 
-### N-22 (G, open) — p. 407: vertical shifts
+### N-22 (G, confirmed by the M12–M14 blueprint) — p. 407: vertical shifts
 The reduction "we may assume `η_k ≠ 0`" uses that separation, the Carleson condition and the density are stable under vertical shifts. For the Carleson condition this needs separation, since the shift changes `|Im λ|` by `|a|` for every point near ℝ. Not stated.
 
 ### N-23 (T, confirmed by referee rv2) — p. 406, identity (4): a sign
