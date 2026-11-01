@@ -410,6 +410,24 @@ Low.
 - `theorem2_necessity` follows from `lemma5` and `BeurlingStability` as formulated in `Defs.lean`, which assumes separation, exactly what `lemma5` provides.
 - `lowerDensity` uses open rectangles and `⨆_A liminf_r`; the proof works directly with that definition.
 
+### 4.5 Implementation record (impl-m08, 2026-11-02)
+
+**Status.** All 15 `sorry`s of `Sampling/Lemma5.lean` (5) and `Sampling/Density.lean` (10) are proved; no frozen statement changed (`check_statements.py reviewed-wave1` prints `OK`). `#print axioms` on `lemma5`, `theorem2_necessity_le`, `theorem2_necessity` gives `propext`, `Classical.choice`, `Quot.sound` and `sorryAx`. The `sorryAx` comes only from the 13 M02 leaves used (checked by walking the dependency graph): `MemBernstein.mono`, `.mul`, `.const_mul`, `.iSup_ne_top`, `.abs_sub_le_sigmaDist`, `memBernstein_csinc`, `norm_csinc_mul_sub_le`, `differentiable_sineProduct`, `isExpTypeLE_sineProduct`, `memBernstein_sineProduct`, `sineProduct_eq_zero`, `exists_max_sineProduct`, `norm_le_mul_exp_abs_im`.
+
+**Deviations from §1–§5.** None of substance.
+- One helper lemma: `sigmaDist_self : sigmaDist w w = 0` (used in Lemma 1.3).
+- The §5 scripts (`lemma5`, Lemma 1.5, 1.6, 1.7, 1.8 and both forms of Theorem 2) were used verbatim and compiled unchanged.
+- Lemma 1.4 follows §1.3 step by step, with `ENNReal.ofReal_le_iff_le_toReal` for the pointwise bounds `h_f ≤ M`, `h_f ≤ T` and `ENNReal.toReal_le_of_le_ofReal` for `M ≤ CT + M/2`.
+- `memBernstein_samplingTestFn`: `convert` against `(G·const).mul csinc`, then `funext` and `ring`.
+- `norm_samplingTestFn_le`: Phragmén–Lindelöf via `norm_le_mul_exp_abs_im` with `differentiable_sineProduct` and `isExpTypeLE_sineProduct`, rather than `MemBernstein.norm_le`.
+
+**Lean notes.**
+- `rw [ENNReal.ofReal_mul C.2]` fails for `C : ℝ≥0`. `C.2 : 0 ≤ C.val` produces the pattern `ofReal (C.val * ?)`, which does not match the target's `ofReal (↑C * B)` syntactically. Use `C.coe_nonneg` instead.
+- `norm_sub_rev` without arguments rewrites the first match. In `sigmaDist_comm` that undid the earlier `norm_sub_rev z w`, so the arguments must be given: `norm_sub_rev (conj z) w`.
+- Zorn: `zorn_subset` with upper bound `⋃₀ c`, which also covers the empty chain. `IsChain.total` works directly for `(· ⊆ ·)`. Maximality is used through `Maximal.eq_of_subset`.
+
+**Size.** `Lemma5.lean` 170 lines and `Density.lean` 218 lines, including statements and docstrings. The proofs add about 240 lines, against the 295 estimated in §4.3.
+
 ---
 
 ## 5. Appendix: proof scripts (typechecked against the scaffold)
