@@ -67,3 +67,5 @@ theorem norm_sq_le_lintegral_ball {g : ℂ → ℂ} {a : ℂ} {r : ℝ} (hr : 0 
 ```
 
 Other modules may add further files to `Foundations/` (e.g. a general Fubini lemma for kernels against finite measures) if they are reused. New files carry no provenance line.
+
+**Added by M04/M05:** `Foundations/HoloKernel.lean` — `weak_contDiff_holo_mul`, `weak_dbar_holo_mul`, `integral_holo_mul_dbar_div` (`∫ H(z) ∂̄α(z)/(π(z − ζ)) dm = −H(ζ)α(ζ)` for `H` holomorphic on an open `Ω ∋ ζ`, `tsupport α ⊆ Ω`). Unlike other new files, it is a copy (with proofs) of `OrtegaCerdaMultipliers/ModelKernels.lean` §4 of MR1949832 (commit `a9c02a4`) and carries a provenance line. Used for the kernel of Lemma 4 (M05) and Jones' kernel (M04).
