@@ -3,7 +3,7 @@ import OrtegaCerdaSeip.Defs
 /-!
 # M06 (Products) — Blaschke products in a half-plane
 
-See `blueprint/M06_Products.md`, §1.5–§1.8.
+See `blueprint/M06_Products.md`, §1.5–§1.7.
 
 * `pseudoHyp z w = |z − w|/|z − w̄|`, the pseudo-hyperbolic distance `ρ` of `ℂ⁺` (and of `ℂ⁻`).
 * `blaschkeFactor w z = (w̄/w)·(z − w)/(z − w̄)`, normalised by `b_w(0) = 1` as on p. 411 of the
@@ -62,7 +62,7 @@ theorem neg_log_le_one_sub_sq_div {ρ δ : ℝ} (hδ : 0 < δ) (hρ : δ ≤ ρ)
     -Real.log ρ ≤ (1 - ρ ^ 2) / (2 * δ ^ 2) := by
   sorry
 
-/-- Euclidean (σ-)separation gives `ρ`-separation in a horizontal strip. -/
+/-- Euclidean separation gives `ρ`-separation in a horizontal strip. -/
 theorem pseudoHyp_ge_of_norm_sub_ge {z w : ℂ} {d A : ℝ} (hd : 0 < d) (hzw : d ≤ ‖z - w‖)
     (hne : z ≠ conj w) (hA : |w.im| ≤ A) (hA0 : 0 ≤ A) : d / (d + 2 * A) ≤ pseudoHyp z w := by
   sorry

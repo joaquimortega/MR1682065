@@ -9,7 +9,7 @@
 **Depends on:**
 - M00 (`Defs.lean`): `IsSampling`, `IsSeparated`, `sigmaDist`, `MemBernstein`, `rect`, `nMinus`, `lowerDensity`, `BeurlingStability`.
 - M02 (exact names):
-  - `MemBernstein.iSup_eq`, `MemBernstein.iSup_ne_top`, `MemBernstein.norm_mul_exp_le`, `MemBernstein.abs_sub_le` (Lemma 5);
+  - `MemBernstein.iSup_eq`, `MemBernstein.iSup_ne_top`, `MemBernstein.norm_mul_exp_le`, `MemBernstein.abs_sub_le_sigmaDist` (Lemma 5);
   - `MemBernstein.mono`, `MemBernstein.mul`, `MemBernstein.const_mul`, `memBernstein_csinc`, `memBernstein_sineProduct`, `norm_le_mul_exp_abs_im` (or `MemBernstein.norm_le`), `norm_csinc_mul_sub_le`, `csinc_mul_sub_self`, `sineProduct_eq_zero`, `exists_max_sineProduct` (density).
 - Mathlib:
   - Zorn: `zorn_subset` (or Teichmüller–Tukey `IsOfFiniteCharacter.exists_maximal`).
@@ -85,33 +85,36 @@ Notation: `h_f(z) := |f(z)| e^{−τ|Im z|}`. In `Defs.lean`:
 
 ### 1.2 Separation (`Lemma5.lean`)
 
-**Lemma 1.2 (`isSeparated_iff_exists_le_norm_sub`).** `IsSeparated Λ ⟺ ∃ η > 0, ∀ a ≠ b ∈ Λ, η ≤ |a − b|`.
+Separation is used directly in the distance `σ(z, w) = |z − w|/(1 + |z − w̄|)` of `IsSeparated`; there is no reduction to Euclidean separation. Euclidean separation does **not** imply `IsSeparated`: `Λ = {i4^k, 1 + i4^k : k ≥ 1}` has Euclidean separation 1, but `σ(i4^k, 1 + i4^k) = 1/(1 + √(1 + 4·16^k)) → 0`. (An earlier version of this blueprint had a Lemma 1.2 `isSeparated_iff_exists_le_norm_sub` claiming the converse. It was written for the misread `σ = |z − w|/(1 + |z − w|)`, is false for the paper's `σ`, and has been removed from the scaffold; referee rv2, F2.)
 
-*Proof.* `σ(a,b) = t/(1 + t)` with `t = |a − b|`.
-- (⇒) `t/(1+t) ≤ t`, so `δ ≤ σ ≤ t`: take `η = δ`.
-- (⇐) `t ↦ t/(1+t)` is increasing, so `t ≥ η` gives `σ ≥ η/(1+η) > 0`. ∎
+**Lemma 1.2 (`sigmaDist_comm`).** `σ(z, w) = σ(w, z)`.
 
-**Lemma 1.3 (`exists_maximal_separated_subset`).** For `η > 0` there is `Λ' ⊆ Λ` with `|a − b| ≥ η` for distinct `a, b ∈ Λ'`, and such that every `w ∈ Λ` has some `w' ∈ Λ'` with `|w − w'| < η`.
+*Proof.* `|z − w| = |w − z|`, and `|z − w̄| = |conj(z − w̄)| = |z̄ − w| = |w − z̄|`. ∎
 
-*Proof.* Let `𝒮 = {T ⊆ Λ | ∀ a ≠ b ∈ T, η ≤ |a − b|}`, ordered by inclusion.
+**Lemma 1.3 (`exists_maximal_separated_subset`).** For `η > 0` there is `Λ' ⊆ Λ` with `σ(a, b) ≥ η` for distinct `a, b ∈ Λ'`, and such that every `w ∈ Λ` has some `w' ∈ Λ'` with `σ(w, w') < η`.
+
+*Proof.* Let `𝒮 = {T ⊆ Λ | ∀ a ≠ b ∈ T, η ≤ σ(a, b)}`, ordered by inclusion.
 - `∅ ∈ 𝒮`.
 - The union of a chain in `𝒮` is in `𝒮`: two distinct points of the union lie in members `T₁, T₂` of the chain, and the larger of the two contains both.
 - `zorn_subset` gives a maximal `Λ' ∈ 𝒮`.
-- If some `w ∈ Λ` had `|w − w'| ≥ η` for all `w' ∈ Λ'`, then `w ∉ Λ'` (else `w' = w` gives `0 ≥ η`), and `insert w Λ' ∈ 𝒮` strictly contains `Λ'`, contradicting maximality. ∎
+- Suppose some `w ∈ Λ` had `σ(w, w') ≥ η` for all `w' ∈ Λ'`.
+  - Then `w ∉ Λ'`: otherwise `w' = w` gives `0 = σ(w, w) ≥ η > 0`.
+  - `insert w Λ' ∈ 𝒮`. Pairs `(w, w')` are covered by the assumption, and pairs `(w', w)` by `σ(w', w) = σ(w, w')` (Lemma 1.2).
+  - So `insert w Λ'` strictly contains `Λ'`, contradicting maximality. ∎
 
-(Mathlib's `Metric.IsCover.of_maximal_isSeparated` uses strict separation `ε < edist` and the closed cover `edist ≤ ε`, which do not match the `≥ η` / `< η` pair needed here. The direct Zorn argument is short.)
+Only symmetry and `σ(w, w) = 0` are used; `σ` need not satisfy the triangle inequality. (Mathlib's `Metric.IsCover.of_maximal_isSeparated` is for a metric, and its strict/closed conventions `ε < edist`, `edist ≤ ε` do not match the `≥ η` / `< η` pair needed here. The direct Zorn argument is short.)
 
 ### 1.3 Lemma 5 (`Lemma5.lean`)
 
-**Lemma 1.4 (`IsSamplingConst.of_forall_exists_near`).** Let `0 ≤ τ`, `IsSamplingConst τ Λ C`, `0 ≤ η`, `C e^{2τ} η ≤ 1/2`, and suppose every `w ∈ Λ` has a `w' ∈ Λ'` with `|w − w'| < η`. Then `IsSamplingConst τ Λ' (2C)`.
+**Lemma 1.4 (`IsSamplingConst.of_forall_exists_near`).** Let `0 ≤ τ`, `IsSamplingConst τ Λ C`, `0 ≤ η`, `C · 8e^{2τ} · η ≤ 1/2`, and suppose every `w ∈ Λ` has a `w' ∈ Λ'` with `σ(w, w') < η`. Then `IsSamplingConst τ Λ' (2C)`.
 
 *Proof.* Let `f ∈ 𝓑_τ`.
 1. **Set-up.** Put `S := ⨆_{z∈ℂ} ofReal(h_f z)`. It is finite (M02 `MemBernstein.iSup_ne_top`). Put `M := S.toReal ≥ 0`; then `h_f(z) ≤ M` for all `z`. In particular `|f(x)| = h_f(x) ≤ M` on `ℝ`, so `M` is an admissible bound in M02.
 2. **`T' := ⨆_{w'∈Λ'} ofReal(h_f w')` is finite**, since `T' ≤ S`. Put `T := T'.toReal`, so `h_f(w') ≤ T` for `w' ∈ Λ'`.
-3. **For `w ∈ Λ`**, pick `w' ∈ Λ'` with `|w − w'| < η`. The Bernstein-type inequality (M02 `MemBernstein.abs_sub_le` with the bound `M`) gives
+3. **For `w ∈ Λ`**, pick `w' ∈ Λ'` with `σ(w, w') < η`. The Bernstein-type inequality in `σ`-form (M02 `MemBernstein.abs_sub_le_sigmaDist` with the bound `M`) gives
 
-   `h_f(w) ≤ h_f(w') + e^{2τ} M |w − w'| ≤ T + e^{2τ} M η.`
-4. **Lemma 1.1** with `B := T + e^{2τ}Mη ≥ 0` gives `h_f(z) ≤ C T + C e^{2τ} η M ≤ C T + M/2` for all `z`.
+   `h_f(w) ≤ h_f(w') + 8e^{2τ} M σ(w, w') ≤ T + 8e^{2τ} M η.`
+4. **Lemma 1.1** with `B := T + 8e^{2τ}Mη ≥ 0` gives `h_f(z) ≤ C T + C · 8e^{2τ} η · M ≤ C T + M/2` for all `z`.
 5. **Take the supremum over `z`:** `M ≤ CT + M/2`, i.e. `M ≤ 2CT` (in `ℝ`; use `ENNReal.ofReal_toReal` and `iSup_le` to pass from pointwise bounds to `M`).
 6. **Back to `ℝ≥0∞`:** `S = ofReal M ≤ ofReal(2CT) = (2C) · T'`.
 
@@ -119,11 +122,11 @@ If `Λ = ∅`, step 4 gives `M ≤ 0` directly and the conclusion is trivial. �
 
 **Theorem (`lemma5`, Lemma 5, p. 413).** `0 < τ`, `IsSampling τ Λ` ⇒ there is `Λ' ⊆ Λ`, `IsSeparated Λ'`, `IsSampling τ Λ'`.
 
-*Proof.* Let `C` be a sampling constant. Put `η := 1/(2(C + 1)e^{2τ}) > 0`, so that `C e^{2τ} η = C/(2(C + 1)) ≤ 1/2`.
-- Lemma 1.3 gives `Λ'`, which is separated by Lemma 1.2.
+*Proof.* Let `C` be a sampling constant. Put `η := 1/(16(C + 1)e^{2τ}) > 0`, so that `C · 8e^{2τ} · η = C/(2(C + 1)) ≤ 1/2`.
+- Lemma 1.3 gives `Λ'`. It is `σ`-separated with constant `η`, which is literally `IsSeparated Λ'` (the triple `⟨η, hη0, hsep⟩`).
 - Lemma 1.4 gives the sampling constant `2C`.
 
-(Script §5.1, typechecked against the scaffold.) ∎
+(Script §5.1, typechecked against the current scaffold.) ∎
 
 *Remark.* The paper's `≲` hides the constant; here the separation constant `η` depends only on `C` and `τ`, and the new sampling constant is `2C`.
 
@@ -239,15 +242,21 @@ theorem IsSamplingConst.norm_mul_exp_le {τ : ℝ} {Λ : Set ℂ} {C : ℝ≥0}
     (hB : ∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B) (z : ℂ) :
     ‖f z‖ * Real.exp (-τ * |z.im|) ≤ C * B
 
-theorem isSeparated_iff_exists_le_norm_sub {Λ : Set ℂ} :
-    IsSeparated Λ ↔ ∃ η : ℝ, 0 < η ∧ ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → η ≤ ‖a - b‖
+/-- `σ` is symmetric: `|z − w̄| = |w − z̄|`. -/
+theorem sigmaDist_comm (z w : ℂ) : sigmaDist z w = sigmaDist w z
 
+/-- A maximal `η`-separated subset for `σ` (Zorn): its points are `σ`-separated by `η`, and every
+point of `Λ` is within `σ`-distance `η` of it. -/
 theorem exists_maximal_separated_subset (Λ : Set ℂ) {η : ℝ} (hη : 0 < η) :
-    ∃ Λ' ⊆ Λ, (∀ a ∈ Λ', ∀ b ∈ Λ', a ≠ b → η ≤ ‖a - b‖) ∧ ∀ w ∈ Λ, ∃ w' ∈ Λ', ‖w - w'‖ < η
+    ∃ Λ' ⊆ Λ, (∀ a ∈ Λ', ∀ b ∈ Λ', a ≠ b → η ≤ sigmaDist a b) ∧
+      ∀ w ∈ Λ, ∃ w' ∈ Λ', sigmaDist w w' < η
 
+/-- If every point of a sampling set `Λ` is `σ`-close (within `η`) to `Λ'` and
+`8 C e^{2τ} η ≤ 1/2`, then `Λ'` is sampling with constant `2C` (uses
+`MemBernstein.abs_sub_le_sigmaDist`). -/
 theorem IsSamplingConst.of_forall_exists_near {τ η : ℝ} (hτ : 0 ≤ τ) {C : ℝ≥0} {Λ Λ' : Set ℂ}
-    (h : IsSamplingConst τ Λ C) (hη : 0 ≤ η) (hCη : (C : ℝ) * Real.exp (2 * τ) * η ≤ 1 / 2)
-    (hnear : ∀ w ∈ Λ, ∃ w' ∈ Λ', ‖w - w'‖ < η) : IsSamplingConst τ Λ' (2 * C)
+    (h : IsSamplingConst τ Λ C) (hη : 0 ≤ η) (hCη : (C : ℝ) * (8 * Real.exp (2 * τ)) * η ≤ 1 / 2)
+    (hnear : ∀ w ∈ Λ, ∃ w' ∈ Λ', sigmaDist w w' < η) : IsSamplingConst τ Λ' (2 * C)
 
 /-- **Lemma 5** (p. 413). A sampling sequence contains a separated sampling subsequence. -/
 theorem lemma5 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampling τ Λ) :
@@ -313,9 +322,9 @@ The three main statements (`lemma5`, `theorem2_necessity_le`, `theorem2_necessit
 - **p. 412 (T).** In the sampling inequality, `e^{−τ|Im|}` on the left should be `e^{−τ|Im z|}`.
 - **p. 413 (D).** `n⁻_A(r)` and `D⁻` are defined only "suppose `Λ` is separated". `lowerDensity` is defined for every `Λ` as `⨆_A liminf_r` (M00). The inequality `D⁻ ≥ τ/π` is proved for that definition and **every** sampling sequence (Theorem 1.8).
 - **p. 413 (G).** Lemma 5: the paper says the lemma "is a consequence of" the Bernstein-type inequality but does not say how. Construction (§1.3):
-  - take a maximal `η`-separated subset `Λ' ⊆ Λ` (Zorn), with `η = 1/(2(C+1)e^{2τ})` and `C` the sampling constant;
-  - every point of `Λ` is within `η` of `Λ'`;
-  - the inequality then gives `‖f‖ ≤ C sup_{Λ'} + ‖f‖/2`, so `Λ'` is sampling with constant `2C`.
+  - take a maximal `σ`-separated subset `Λ' ⊆ Λ` with separation constant `η` (Zorn), with `η = 1/(16(C+1)e^{2τ})` and `C` the sampling constant;
+  - every point of `Λ` is within `σ`-distance `η` of `Λ'`;
+  - the inequality in `σ`-form (constant `8e^{2τ}`) then gives `‖f‖ ≤ C sup_{Λ'} + ‖f‖/2`, so `Λ'` is sampling with constant `2C`.
 - **p. 413 (S).** "for `σ(z,w) < 1`" is an unnecessary restriction (M02 §3). The maximal subset in Lemma 5 is taken `σ`-separated (`exists_maximal_separated_subset`), with `8 C e^{2τ} η ≤ 1/2`.
 - **pp. 413–414 (T, normalisation), README §4.** "It is enough to show that `D⁻(Λ) ≥ τ`", "We finally prove the inequality `D⁻(Λ) ≥ τ`" and "assume … `D⁻(Λ) = τ − ε`" should read `τ/π`, `τ/π` and `(τ − ε)/π`.
   - Theorem 2 says `D⁻(Λ') > τ/π`.
@@ -356,7 +365,7 @@ The deductions
 - `ofReal_div_pi_le_lowerDensity` ⇐ `ofReal_le_nMinus`;
 - `theorem2_necessity_le`, `theorem2_necessity` ⇐ `lemma5` and Theorem 1.8
 
-were **typechecked** against the compiled scaffold, with the leaf lemmas `sorry`, in scratch files (not committed); the scripts are in §5. They compile without errors in Lean/Mathlib v4.35.0. What remains is:
+were **typechecked** against the compiled scaffold, with the leaf lemmas `sorry`, in scratch files (not committed); the scripts are in §5. They compile without errors in Lean/Mathlib v4.35.0. After the `σ` correction, the referee (rv2, F2) found that the old `lemma5` script no longer compiled: it used the removed `isSeparated_iff_exists_le_norm_sub` and the old `η = 1/(2(C+1)e^{2τ})`. §5.1 now has the corrected script (`η = 1/(16(C+1)e^{2τ})`). All §5 scripts were re-run against the current scaffold on 2026-11-01 and compile without errors. What remains is:
 - M08 leaves: §1.1, Lemma 1.2, Lemma 1.3, Lemma 1.4, §1.4.1–1.4.4;
 - the M02 lemmas listed in the header.
 
@@ -365,7 +374,8 @@ were **typechecked** against the compiled scaffold, with the leaf lemmas `sorry`
 - **Zorn (Lemma 1.3).**
   - `zorn_subset (S : Set (Set α)) (h : ∀ c ⊆ S, IsChain (· ⊆ ·) c → ∃ ub ∈ S, ∀ s ∈ c, s ⊆ ub) : ∃ m, Maximal (· ∈ S) m`. Read `Order/Zorn.lean` l. 148 for the exact form.
   - The upper bound of a chain `c` is `⋃₀ c`, or `∅` if `c = ∅`; use `IsChain.total` for two members.
-  - Maximality: `Maximal.eq_of_subset` / `Maximal.not_lt` against `insert w Λ'`.
+  - Maximality: `Maximal.eq_of_subset` / `Maximal.not_lt` against `insert w Λ'`. The pairs `(w', w)` need `sigmaDist_comm`; `w ∉ Λ'` needs `sigmaDist w w = 0` (`sub_self`, `norm_zero`, `zero_div`).
+- **`sigmaDist_comm`.** Unfold `sigmaDist`; `norm_sub_rev` for the numerator. For the denominator, `‖z - conj w‖ = ‖conj (z - conj w)‖ = ‖conj z - w‖` (`Complex.norm_conj`, `map_sub`, `Complex.conj_conj`), then `norm_sub_rev`.
 - **Lemma 1.4.** Work in `ℝ` as in §1.3:
   - `S.toReal`, `T'.toReal` with `ENNReal.ofReal_toReal` / `ENNReal.ofReal_le_iff_le_toReal`;
   - `M ≤ CT + M/2` from `iSup_le` over the pointwise bounds;
@@ -379,14 +389,14 @@ were **typechecked** against the compiled scaffold, with the leaf lemmas `sorry`
 | Lemma | Lines |
 |---|---|
 | §1.1 `IsSamplingConst.norm_mul_exp_le` | 15 |
-| Lemma 1.2 `isSeparated_iff_exists_le_norm_sub` | 25 |
+| Lemma 1.2 `sigmaDist_comm` | 5 |
 | Lemma 1.3 `exists_maximal_separated_subset` | 35 |
 | Lemma 1.4 `of_forall_exists_near` | 50 |
 | `lemma5` | 15 (§5.1) |
 | §1.4 test function (4 lemmas) | 50 |
 | Lemma 1.5 | 15 (§5.1) |
 | Lemmas 1.6–1.8, main theorems | 110 (§5) |
-| **Total** | **≈ 315** |
+| **Total** | **≈ 295** |
 
 ### 4.4 Risks
 
@@ -404,7 +414,7 @@ Low.
 
 ## 5. Appendix: proof scripts (typechecked against the scaffold)
 
-All in `namespace OCS` with the `open`s of §2, importing `OrtegaCerdaSeip.Sampling.Density`. Each compiles with Lean/Mathlib v4.35.0, using the `sorry`ed leaf lemmas of M02/M08.
+All in `namespace OCS` with the `open`s of §2, importing `OrtegaCerdaSeip.Sampling.Density`. Each compiles with Lean/Mathlib v4.35.0, using the `sorry`ed leaf lemmas of M02/M08. All were last re-run against the current scaffold on 2026-11-01, after the `σ` correction (§4.1).
 
 ### 5.1 Main theorems, `lemma5`, Lemma 1.5
 
@@ -427,10 +437,10 @@ example {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampling τ Λ) :
     ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ IsSampling τ Λ' := by
   obtain ⟨C, hC⟩ := h
   have hC' : IsSamplingConst τ Λ C := hC
-  set η : ℝ := 1 / (2 * ((C : ℝ) + 1) * Real.exp (2 * τ)) with hη
+  set η : ℝ := 1 / (16 * ((C : ℝ) + 1) * Real.exp (2 * τ)) with hη
   have hη0 : 0 < η := by positivity
   obtain ⟨Λ', hsub, hsep, hnear⟩ := exists_maximal_separated_subset Λ hη0
-  refine ⟨Λ', hsub, isSeparated_iff_exists_le_norm_sub.2 ⟨η, hη0, hsep⟩, 2 * C,
+  refine ⟨Λ', hsub, ⟨η, hη0, hsep⟩, 2 * C,
     hC'.of_forall_exists_near hτ.le hη0.le ?_ hnear⟩
   rw [hη]
   have h1 : (0 : ℝ) < Real.exp (2 * τ) := Real.exp_pos _

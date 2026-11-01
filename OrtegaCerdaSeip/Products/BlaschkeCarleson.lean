@@ -4,7 +4,7 @@ import OrtegaCerdaSeip.Products.Canonical
 /-!
 # M06 (Products) — Blaschke products of Carleson sequences
 
-See `blueprint/M06_Products.md`, §1.9–§1.12.
+See `blueprint/M06_Products.md`, §1.8–§1.9.
 
 For `Λ ⊆ ℂ⁺` satisfying the two-sided Carleson condition of the paper:
 * `sum_poisson_le_of_carleson`: `∑_{w} Im z Im w/|z − w̄|² ≤ 5C` (Poisson bound, dyadic shells);
@@ -17,11 +17,9 @@ For `Λ ⊆ ℂ⁺` satisfying the two-sided Carleson condition of the paper:
   `∏_{μ ≠ w} ρ(w, μ) ≥ δ` (`exists_uniformSep`), `2 Im w |B'(w)| ≥ δ`, and
   `|B(z)| ≥ c · inf_w ρ(z, w)`.
 
-**Warning (see the blueprint, §3, item E1).**  The paper's separation is Euclidean
-(`σ(z,ζ) = |z − ζ|/(1 + |z − ζ|)`), which does *not* imply `IsHypSeparated (Λ ∩ ℂ⁺)`:
-`Λ = {i 4^k, 1 + i 4^k : k ≥ 1}` is separated and two-sided Carleson but
-`ρ(i 4^k, 1 + i 4^k) → 0`.  Euclidean separation does give it in horizontal strips
-(`isHypSeparated_of_isSeparated_of_abs_im_le`).
+The extra hypothesis `IsHypSeparated` follows from the hypotheses of Theorem 1.
+`IsSeparated.isHypSeparated` derives it from the paper's separation, with the same `δ`, since
+`σ(z, ζ) = |z − ζ|/(1 + |z − ζ̄|)` (p. 401).  `IsHypSeparated.mono` then restricts it to `Λ ∩ ℂ^±`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -46,7 +44,8 @@ separation: `σ(z, w) ≥ δ` gives `|z − w| ≥ δ(1 + |z − w̄|) ≥ δ |z
 theorem IsSeparated.isHypSeparated {Λ : Set ℂ} (h : IsSeparated Λ) : IsHypSeparated Λ := by
   sorry
 
-/-- Euclidean separation implies pseudo-hyperbolic separation in a horizontal strip. -/
+/-- Separation implies pseudo-hyperbolic separation in a horizontal strip.  Now a trivial corollary of
+`IsSeparated.isHypSeparated` (`hA` is unused); prove it as `hsep.isHypSeparated`. -/
 theorem isHypSeparated_of_isSeparated_of_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ) {A : ℝ}
     (hA : ∀ w ∈ Λ, |w.im| ≤ A) : IsHypSeparated Λ := by
   sorry

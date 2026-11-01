@@ -5,12 +5,14 @@ import OrtegaCerdaSeip.Bernstein.Estimate
 
 See `blueprint/M08_Sampling.md`, §1.1–§1.3.
 
-Paper, p. 413.  Let `C` be a sampling constant of `Λ` for `𝓑_τ`.  Take a maximal subset `Λ' ⊆ Λ`
-whose points are at mutual distance `≥ η` (Zorn); every point of `Λ` is then within `η` of `Λ'`.
-By the Bernstein-type inequality (M02, `MemBernstein.abs_sub_le`),
-`sup_Λ |f| e^{-τ|Im|} ≤ sup_{Λ'} |f| e^{-τ|Im|} + e^{2τ} η ‖f‖`, and `‖f‖ = sup_ℂ |f| e^{-τ|Im z|}`
-(M02, `MemBernstein.iSup_eq`), so for `C e^{2τ} η ≤ 1/2` the set `Λ'` is sampling with constant
-`2C`.
+Paper, p. 413.  Let `C` be a sampling constant of `Λ` for `𝓑_τ`, and
+`σ(z, w) = |z − w|/(1 + |z − w̄|)`.  Take a maximal subset `Λ' ⊆ Λ` whose points are at mutual
+`σ`-distance `≥ η` (Zorn; only the symmetry `sigmaDist_comm` and `σ(w, w) = 0` are needed).  Every
+point of `Λ` is then within `σ`-distance `< η` of `Λ'`, and `Λ'` is `IsSeparated` by definition.
+By the Bernstein-type inequality in `σ`-form (M02, `MemBernstein.abs_sub_le_sigmaDist`),
+`sup_Λ |f| e^{-τ|Im|} ≤ sup_{Λ'} |f| e^{-τ|Im|} + 8 e^{2τ} η ‖f‖`, and
+`‖f‖ = sup_ℂ |f| e^{-τ|Im z|}` (M02, `MemBernstein.iSup_eq`).  So for `8 C e^{2τ} η ≤ 1/2` the set
+`Λ'` is sampling with constant `2C`.  `lemma5` takes `η = 1/(16 (C + 1) e^{2τ})`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology

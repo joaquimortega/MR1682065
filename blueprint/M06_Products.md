@@ -2,8 +2,8 @@
 
 **Lean files:**
 - `OrtegaCerdaSeip/Products/Canonical.lean` — genus-one canonical products `P_{Z,c}` (§1.1–§1.4);
-- `OrtegaCerdaSeip/Products/Blaschke.lean` — pseudo-hyperbolic distance, Blaschke factors, infinite Blaschke products in a half-plane, finite Blaschke products and the division lemma (§1.5–§1.8);
-- `OrtegaCerdaSeip/Products/BlaschkeCarleson.lean` — Poisson bound for Carleson sequences, the Blaschke condition, convergence of `F_A`, lower bounds for `|B|`, uniform separation (§1.9–§1.12).
+- `OrtegaCerdaSeip/Products/Blaschke.lean` — pseudo-hyperbolic distance, Blaschke factors, infinite Blaschke products in a half-plane, finite Blaschke products and the division lemma (§1.5–§1.7);
+- `OrtegaCerdaSeip/Products/BlaschkeCarleson.lean` — Poisson bound for Carleson sequences, the Blaschke condition, convergence of `F_A`, lower bounds for `|B|`, uniform separation (§1.8–§1.9).
 
 **Paper:** p. 403 (Carleson's interpolation theorem in `ℂ_a^±`), p. 406 (the Weierstrass product of Lemma 3, implicit), pp. 407–408 (`F_A`, `B^±`, "`B^±` are interpolating Blaschke products", `F̃`), p. 411 (normalisation `λ̄/λ` of `B_0^±`), p. 412 (`F_{Λ'}`).
 
@@ -165,13 +165,16 @@ Consequently `Σ_w (1 − ρ(z, w)²) = 4 Σ_w y Im w/|z − w̄|² ≤ 20C`.
 **Lemma 1.25** (`exists_norm_blaschkeProd_ge_mul_iInf`). Under the hypotheses of Lemma 1.24, `|B(z)| ≥ c inf_{w∈Λ} ρ(z, w)` on `ℂ⁺`.
 *Proof.* Let `c₀ = exp(−10C·9/δ_h²)` (Lemma 1.23 with `δ_h/3`). If `ρ(z, w) ≥ δ_h/3` for all `w`, then `|B(z)| ≥ c₀ ≥ c₀ inf ρ` (`inf ρ ≤ 1`). Otherwise pick `w*` with `ρ(z, w*) < δ_h/3`; for `w ≠ w*`, `ρ(z, w) ≥ ρ(w, w*) − ρ(z, w*) ≥ 2δ_h/3` (triangle inequality, Lemma 1.12(4)); so `|B(z)| = ρ(z, w*)|B_{Λ∖{w*}}(z)| ≥ c₀ ρ(z, w*) ≥ c₀ inf ρ`. ∎
 
-**Lemma 1.26** (`isHypSeparated_of_isSeparated_of_abs_im_le`; reflection lemmas `isSeparated_image_conj`, `isTwoSidedCarlesonSeq_image_conj`, `isBlaschkeSeq_image_conj`, `isHypSeparated_image_conj`, `isTwoSidedCarlesonSeq_mono`, `IsHypSeparated.mono`). Euclidean separation gives pseudo-hyperbolic separation in a strip `|Im| ≤ A` with constant `δ/(δ + 2A)` (Lemma 1.12(6)); the conditions are invariant under `conj` and monotone.
+**Lemma 1.26** (`IsSeparated.isHypSeparated`, `isHypSeparated_of_isSeparated_of_abs_im_le`; reflection lemmas `isSeparated_image_conj`, `isTwoSidedCarlesonSeq_image_conj`, `isBlaschkeSeq_image_conj`, `isHypSeparated_image_conj`, `isTwoSidedCarlesonSeq_mono`, `IsHypSeparated.mono`).
+1. **`IsSeparated.isHypSeparated`** (same `δ`). Let `σ(a, b) ≥ δ` for distinct `a, b ∈ Λ`, where `σ(a, b) = |a − b|/(1 + |a − b̄|)`. Then `|a − b| ≥ δ(1 + |a − b̄|) ≥ δ|a − b̄|`. If moreover `a.im · b.im > 0`, then `a ≠ b̄` (their imaginary parts have the same sign), so `|a − b̄| > 0`. Hence `ρ(a, b) = |a − b|/|a − b̄| ≥ δ`; the Lean junk value `ρ = 0` (at `a = b̄`) cannot occur. ∎
+2. **`isHypSeparated_of_isSeparated_of_abs_im_le`** is now a trivial corollary of item 1 (`hA` is unused): prove it as `hsep.isHypSeparated`. The strip constant `δ/(δ + 2A)` through Lemma 1.12(6) (`pseudoHyp_ge_of_norm_sub_ge`) is weaker than the direct `δ` and is **superseded**; do not prove the weaker bound the long way. The lemma was written for the misread Euclidean `σ`; it is kept because keeping it is harmless.
+3. The conditions are invariant under `conj` and monotone (the reflection lemmas, `isTwoSidedCarlesonSeq_mono`, `IsHypSeparated.mono`).
 
 ### 1.9 What M10 and M12–M14 need
 
 - **M10** (necessity of separation + Carleson): `finBlaschke`, `norm_finBlaschke`, `norm_le_mul_norm_finBlaschke`, `pseudoHyp`, `one_sub_pseudoHyp_sq`. Uniform separation ⇒ Carleson is M10's own (it is the converse direction of Carleson's theorem, not needed here).
 - **M12** (`Φ = log|F_A/B^±|`): `F_A := canonicalProd Λ (λ ↦ Re(1/λ))` with `isGenusOneData_re_inv_of_carleson` (after the vertical shift making `0 ∉ Λ` and `Λ ∩ ℝ = ∅`); `B^+ := blaschkeProd (Λ ∩ {Im > 0})`, `B^− := blaschkeProd (Λ ∩ {Im < 0})`, with `isBlaschkeSeq_of_carleson`; `log|F_A|` and `log|B^±|` as series (`hasSum_log_norm_canonicalProd`, `hasSum_log_pseudoHyp`). The README §4 fix (`h = κ Re z + const`, replace `e^{z Re(1/λ)}` by `e^{z c_λ}`) is `canonicalProd_congr_factor`.
-- **M13** (`H_A = F̃ F_A`): `multF` and its estimates (M07); the perturbed product (see NOTEBOOK P-3) as `canonicalProd` over `Γ̃ = {γ_k + iδ_k}` with factors `Re(1/γ̃_k)` or as the absolutely convergent quotient; `|B^±(z)| ≳ inf ρ(z, Λ^±)` (`exists_norm_blaschkeProd_ge_mul_iInf`) and `2|Im λ||(B^±)'(λ)| ≥ δ` (`exists_two_mul_im_mul_norm_deriv_ge`) — **these two need `IsHypSeparated (Λ ∩ ℂ^±)`, which does not follow from the hypotheses of Theorem 1 (NOTEBOOK P-1).** Without it, only `exists_norm_blaschkeProd_ge` (lower bound away from the zeros) is available.
+- **M13** (`H_A = F̃ F_A`): `multF` and its estimates (M07); the perturbed product (see NOTEBOOK P-3) as `canonicalProd` over `Γ̃ = {γ_k + iδ_k}` with factors `Re(1/γ̃_k)` or as the absolutely convergent quotient; `|B^±(z)| ≳ inf ρ(z, Λ^±)` (`exists_norm_blaschkeProd_ge_mul_iInf`) and `2|Im λ||(B^±)'(λ)| ≥ δ` (`exists_two_mul_im_mul_norm_deriv_ge`). These two, and `exists_uniformSep`, need `IsHypSeparated (Λ ∩ ℂ^±)`. It follows from the hypotheses of Theorem 1: `IsSeparated.isHypSeparated` gives `IsHypSeparated Λ` with the same `δ` (Lemma 1.26), and `IsHypSeparated.mono` restricts it to `Λ ∩ ℂ^±`. (P-1 is retracted, §3.)
 - **M14**: via M13.
 
 ---
@@ -335,7 +338,7 @@ theorem pseudoHyp_triangle {z w v : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) (hv : 0
 theorem neg_log_le_one_sub_sq_div {ρ δ : ℝ} (hδ : 0 < δ) (hρ : δ ≤ ρ) (hρ1 : ρ ≤ 1) :
     -Real.log ρ ≤ (1 - ρ ^ 2) / (2 * δ ^ 2)
 
-/-- Euclidean (σ-)separation gives `ρ`-separation in a horizontal strip. -/
+/-- Euclidean separation gives `ρ`-separation in a horizontal strip. -/
 theorem pseudoHyp_ge_of_norm_sub_ge {z w : ℂ} {d A : ℝ} (hd : 0 < d) (hzw : d ≤ ‖z - w‖)
     (hne : z ≠ conj w) (hA : |w.im| ≤ A) (hA0 : 0 ≤ A) : d / (d + 2 * A) ≤ pseudoHyp z w
 
@@ -476,7 +479,12 @@ def IsHypSeparated (Λ : Set ℂ) : Prop :=
 theorem IsHypSeparated.mono {Λ Λ' : Set ℂ} (h : IsHypSeparated Λ) (hΛ' : Λ' ⊆ Λ) :
     IsHypSeparated Λ'
 
-/-- Euclidean separation implies pseudo-hyperbolic separation in a horizontal strip. -/
+/-- `σ`-separation (with `σ(z, w) = |z − w|/(1 + |z − w̄|)`, p. 401) implies pseudo-hyperbolic
+separation: `σ(z, w) ≥ δ` gives `|z − w| ≥ δ(1 + |z − w̄|) ≥ δ |z − w̄|`. -/
+theorem IsSeparated.isHypSeparated {Λ : Set ℂ} (h : IsSeparated Λ) : IsHypSeparated Λ
+
+/-- Separation implies pseudo-hyperbolic separation in a horizontal strip.  Now a trivial corollary of
+`IsSeparated.isHypSeparated` (`hA` is unused); prove it as `hsep.isHypSeparated`. -/
 theorem isHypSeparated_of_isSeparated_of_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ) {A : ℝ}
     (hA : ∀ w ∈ Λ, |w.im| ≤ A) : IsHypSeparated Λ
 
@@ -575,7 +583,7 @@ theorem exists_norm_blaschkeProd_ge_mul_iInf {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
 | **Total** | **≈ 2000** |
 
 **Risks.**
-1. **P-1 (Theorem 1 false as stated).** Lemmas 1.24–1.25 carry the extra hypothesis `IsHypSeparated`; the sufficiency modules cannot discharge it from `IsSeparated` + `IsTwoSidedCarlesonSeq`. The statements of `theorem1`/`theorem1_sufficiency` (and possibly the definition `IsSeparated`) must be revised before M12–M14 are scaffolded.
+1. **P-1: resolved (retracted).** Lemmas 1.24–1.25 carry the extra hypothesis `IsHypSeparated`. With the paper's `σ(z, ζ) = |z − ζ|/(1 + |z − ζ̄|)`, the sufficiency modules discharge it from `IsSeparated` by `IsSeparated.isHypSeparated` (same `δ`, Lemma 1.26) and `IsHypSeparated.mono` to `Λ ∩ ℂ^±`. No revision of `theorem1`, `theorem1_sufficiency` or `IsSeparated` is needed.
 2. The triangle inequality for `ρ` (Lemma 1.12(4)) is elementary but computational; it is used only in Lemma 1.25. If too costly, Lemma 1.25 can be replaced by the weaker `|B(z)| ≥ c ρ(z, w*)` for `w*` a point of `Λ` with `ρ(z, w*) < δ_h/3`, given separately that all other `ρ(z, w) ≥ δ_h/3` — but M13 will need the triangle inequality anyway.
 3. ENNReal bookkeeping in Lemma 1.20 (partition of `Λ` into dyadic annuli; `ENNReal.tsum` over `↥(Λ ∩ ball)` versus `↥Λ`).
 4. Lemma 1.22's counting in a strip needs a packing argument (disjoint discs), not yet in the project (M03 should provide "counting for separated sequences").

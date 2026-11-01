@@ -39,5 +39,7 @@ Fidelity remarks.
 - **Caveat** (to record in NOTEBOOK): Beurling's lemmas are stated for real sequences in [B]. The paper applies them to complex `Λ` without comment. The `Prop` is the complex version, as used on p. 404.
 
 **`BeurlingStability`** is the statement used on p. 413: "if `Λ` is a sampling sequence, then it is also a sampling sequence for a slightly bigger space `𝓑_{τ+δ}`", for separated `Λ` (the paper has just reduced to separated `Λ` by Lemma 5).
+- **Source.** [B, Thm 4] concerns real sequences. For complex `Λ` the `Prop` is the paper's own extension of Beurling's theorem ("we may apply the same arguments", p. 413), not a quotation of [B].
+- **Not vacuous.** It follows from Theorem 2 itself. A sampling `Λ` contains a separated `Λ''` with `D⁻(Λ'') > τ/π`. Choose `δ > 0` with `D⁻(Λ'') > (τ+δ)/π`; the (unformalized) sufficiency half at `τ + δ` makes `Λ'' ⊆ Λ`, hence `Λ`, sampling for `𝓑_{τ+δ}`. This argument does not use the `IsSeparated` hypothesis (referee rv2, F8). It shows consistency with Theorem 2, not an independent proof: the paper's necessity proof itself invokes this stability.
 
 Both are explicit hypotheses of `theorem1`, `theorem1_necessity_density` and `theorem2_necessity` only. Every other main result is unconditional.

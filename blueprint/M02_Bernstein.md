@@ -146,7 +146,7 @@ Let `f ∈ 𝓑_τ`, `0 ≤ τ`, `|f| ≤ M` on `ℝ`, and `g(w) := f(w) e^{iτw
 
 *Proof.* For `ζ` on the circle `|ζ − z| = 1` we have `Im ζ ≥ −1`. Then `|g(ζ)| = |f(ζ)| e^{−τ Im ζ} ≤ M e^{τ|Im ζ| − τ Im ζ}`. If `Im ζ ≥ 0` the exponent is `0`, and `M ≤ e^{2τ} M` since `M ≥ 0`. If `−1 ≤ Im ζ < 0` the exponent is `−2τ Im ζ ≤ 2τ`. Cauchy with radius `1` (`Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`) gives `|g'(z)| ≤ e^{2τ}M/1`. ∎
 
-(The paper's sharper `‖f‖/(1 + |Im z|)` comes from the radius `1 + Im z`; it is not needed.)
+(Radius `1` is enough for the Euclidean Lipschitz form, Lemmas 1.5.2–1.5.3. The paper's sharper `|g'(ζ)| ≤ e^{2τ}M/(1 + Im ζ)` comes from the radius `1 + Im ζ`. It **is** needed for the `σ`-form, Lemma 1.5.4: the decay in `Im ζ` is what turns `|z − w|` into `σ(z, w)` far from `ℝ`.)
 
 **Lemma 1.5.2 (`abs_sub_le_of_im_nonneg`).** For `Im z, Im w ≥ 0`: `|h_f(z) − h_f(w)| ≤ e^{2τ} M |z − w|`.
 
@@ -161,11 +161,34 @@ Let `f ∈ 𝓑_τ`, `0 ≤ τ`, `|f| ≤ M` on `ℝ`, and `g(w) := f(w) e^{iτw
 
   `|h(z) − h(w)| ≤ |h(z) − h(p)| + |h(p) − h(w)| ≤ e^{2τ}M(|z − p| + |p − w|) = e^{2τ}M|z − w|`. ∎
 
-**Lemma 1.5.4 (`abs_sub_le_sigmaDist`, as printed).** `|h_f(z) − h_f(w)| ≤ 2e^{2τ} M σ(z, w)` for all `z, w`.
+**Lemma 1.5.4 (`abs_sub_le_sigmaDist`, the printed form).** `|h_f(z) − h_f(w)| ≤ 8e^{2τ} M σ(z, w)` for all `z, w`, with `σ(z, w) = |z − w|/(1 + |z − w̄|)`.
 
-*Proof.* Both `h_f(z), h_f(w) ∈ [0, M]` (`norm_mul_exp_le`), so `|h(z) − h(w)| ≤ M ≤ e^{2τ}M`. With 1.5.3: `|h(z) − h(w)| ≤ e^{2τ}M min(1, t)`, `t := |z − w|`. And `min(1, t) ≤ 2t/(1 + t) = 2σ(z, w)`: if `t ≤ 1` this is `1 + t ≤ 2`; if `t ≥ 1` it is `1 + t ≤ 2t`. ∎
+The proof below gives the constant `3e^{2τ}`; since `M ≥ 0`, this implies the stated `8e^{2τ}`. It uses only Mathlib tools (referee rv2, F1, route (b)).
 
-With the correct `σ(z,w) = |z−w|/(1+|z−w̄|)`, the printed inequality holds for **all** `z, w` with the constant `4√2 e^{2τ} ≤ 8e^{2τ}` (`abs_sub_le_sigmaDist`): Schwarz–Pick for `g = f e^{iτz}` (bounded by `e^{2τ}M` on `{Im > −1}`) in the same closed half-plane, since `ρ_{−1}(z,w) = |z−w|/|z−w̄+2i| ≤ √2 σ(z,w)`; across `ℝ`, split at the real point of `[z,w]`. The restriction `σ < 1` is unnecessary (it is not vacuous: `σ` can exceed 1 across `ℝ`).
+*Proof.* Put `B := e^{2τ}M`, `t := |z − w|`, `g(w) := f(w)e^{iτw}`. Two facts are used throughout:
+- `h_f(z), h_f(w) ∈ [0, M]` (`norm_mul_exp_le`), so `|h(z) − h(w)| ≤ M ≤ B`.
+- `|g(ξ)| ≤ B` whenever `Im ξ ≥ −1` (§1.4.4, `norm_mul_cexp_le_of_le_im` with `a = −1`).
+
+**Case 1: same closed upper half-plane**, `Im z, Im w ≥ 0`. Put `m := min(Im z, Im w) ≥ 0`.
+1. *Sharper Cauchy estimate.* Let `Im ζ ≥ m`. Every `ξ` on the circle `|ξ − ζ| = 1 + Im ζ` has `Im ξ ≥ Im ζ − (1 + Im ζ) = −1`, so `|g(ξ)| ≤ B`. Cauchy with radius `1 + Im ζ > 0` (`Complex.norm_deriv_le_of_forall_mem_sphere_norm_le`) gives `|g'(ζ)| ≤ B/(1 + Im ζ) ≤ B/(1 + m)`.
+2. *Mean value inequality.* `s := {ζ | m ≤ Im ζ}` is convex (`Complex.convex_halfSpace_im_ge`) and contains `z, w`. `Convex.norm_image_sub_le_of_norm_deriv_le` with step 1 gives `|g(z) − g(w)| ≤ B t/(1 + m)`.
+3. On `{Im ≥ 0}` we have `h_f = |g|`, so `|h(z) − h(w)| ≤ |g(z) − g(w)| ≤ B t/(1 + m)` (`abs_norm_sub_norm_le`).
+4. *Geometry.* `|z − w̄| ≤ |z − w| + |w − w̄| = t + 2 Im w`, and symmetrically `|z − w̄| = |w − z̄| ≤ t + 2 Im z`. Hence `|z − w̄| ≤ t + 2m`.
+5. *If `t ≤ 1 + m`:* `1 + |z − w̄| ≤ 1 + t + 2m ≤ 3(1 + m)`. So `σ(z, w) ≥ t/(3(1 + m))`, and step 3 gives `|h(z) − h(w)| ≤ 3Bσ(z, w)`.
+6. *If `t > 1 + m`:* then `t > 1` and `2m < 2t − 2`, so `σ(z, w) ≥ t/(1 + t + 2m) > t/(3t − 1) > 1/3`. The trivial bound gives `|h(z) − h(w)| ≤ M ≤ 3Mσ(z, w) ≤ 3Bσ(z, w)`.
+
+**Case 2: same closed lower half-plane.** Apply Case 1 to `f₋ := f(−·)` (§1.2.5, same `M`) at `−z, −w`. Here `h_{f₋}(−z) = h_f(z)`, and `σ(−z, −w) = σ(z, w)`, since `|−z − (−w)| = |z − w|` and `|−z − conj(−w)| = |w̄ − z| = |z − w̄|`.
+
+**Case 3: opposite half-planes**, `Im z · Im w ≤ 0`. Then `(Im z + Im w)² ≤ (Im z − Im w)²`, so `|z − w̄| ≤ |z − w| = t` and `σ(z, w) ≥ t/(1 + t) ≥ min(1, t)/2`. Lemma 1.5.3 and the trivial bound give `|h(z) − h(w)| ≤ B min(1, t) ≤ 2Bσ(z, w)`. The `t ≥ 1` branch uses `M ≤ B`, valid since `M ≥ 0` and `τ ≥ 0`. No split at the real point is needed here (it is inside Lemma 1.5.3).
+
+The three cases cover all `z, w`, with constant `3e^{2τ} ≤ 8e^{2τ}`. ∎
+
+*Implementation.* The bound `|g'(ζ)| ≤ B/(1 + Im ζ)` of step 1 is a local `have` (or a private helper) inside the proof of `abs_sub_le_sigmaDist`, not a new scaffold statement.
+
+*Remarks.*
+- **Why the Euclidean bound is not enough.** The old route `min(1, t) ≤ 2t/(1 + t)` was written for the misread `σ = t/(1 + t)` and fails for the true `σ` far from `ℝ`. For `z = iy`, `w = iy + 1` we have `min(1, t) = 1`, but `σ(z, w) = 1/(1 + √(1 + 4y²)) → 0`.
+- **Alternative (a), not Mathlib-ready.** Schwarz–Pick for `g` (bounded by `B` on `{Im > −1}`) in each closed half-plane, with `ρ_{−1}(z, w) = |z − w|/|z − w̄ + 2i| ≤ √2 σ(z, w)`, and a split at the real point of `[z, w]` across `ℝ`. This gives `4√2 e^{2τ} ≤ 8e^{2τ}` (the constant cited in NOTEBOOK N-10). Mathlib (`Analysis/Complex/Schwarz.lean`) has the Schwarz lemma only on balls, with no Schwarz–Pick on a half-plane, so this route needs a Möbius transport (≈ 100+ lines). Use route (b) above.
+- **The printed restriction `σ < 1`** is unnecessary. It is not vacuous: `σ` can exceed 1 across `ℝ` (`σ(i, −i) = 2`). For `σ ≥ 1` the inequality is trivial anyway: `|h(z) − h(w)| ≤ M ≤ Mσ`.
 
 ### 1.6 `sinc` (`Sinc.lean`)
 
@@ -376,7 +399,7 @@ theorem MemBernstein.abs_sub_le (hf : MemBernstein τ f) (hτ : 0 ≤ τ) {M : �
 theorem MemBernstein.abs_sub_le_sigmaDist (hf : MemBernstein τ f) (hτ : 0 ≤ τ) {M : ℝ}
     (hM : ∀ x : ℝ, ‖f x‖ ≤ M) (z w : ℂ) :
     |‖f z‖ * Real.exp (-τ * |z.im|) - ‖f w‖ * Real.exp (-τ * |w.im|)| ≤
-      2 * Real.exp (2 * τ) * M * sigmaDist z w
+      8 * Real.exp (2 * τ) * M * sigmaDist z w
 ```
 
 ### 2.4 `Bernstein/Sinc.lean` (imports `Bernstein.PhragmenLindelof`)
@@ -474,14 +497,14 @@ theorem MemBernstein.exists_subseq_tendstoLocallyUniformly {F : ℕ → ℂ → 
 - **p. 401 (G).** "The Phragmén–Lindelöf principle implies `|f(z)| ≤ ‖f‖ e^{τ|Im z|}`". The standard derivation needs an `ε`: Phragmén–Lindelöf for `f(z) e^{i(τ+ε)z}` in the upper half-plane, then `ε → 0`. Without the `ε`, boundedness on the imaginary axis is not available a priori. Formal proof: §1.3, via `PhragmenLindelof.right_half_plane_of_bounded_on_real` after the rotation `z = I w`; the lower half-plane by `z ↦ −z`.
 - **p. 401 (G).** "(This inequality also shows that `𝓑_τ` is complete…)". Besides the inequality one needs that locally uniform limits of entire functions are entire, and the converse `|f| ≤ M e^{τ|Im z|} ⇒ f ∈ 𝓑_τ`. Formalized as `MemBernstein.exists_tendsto_of_cauchy` (§1.4.7).
 - **p. 403 (G, minor).** "`f = g e^{iτz}` is bounded in `ℂ⁺_a`" uses Phragmén–Lindelöf; for `a < 0` the bound is `‖g‖ e^{2τ|a|}`, not `‖g‖` (`norm_mul_cexp_le_of_le_im`).
-- **p. 413 (T/E, minor; also README §4).** The Bernstein-type inequality is stated "for `σ(z, w) < 1`". The restriction is unnecessary: the inequality holds for all `z, w` with the explicit constant `8e^{2τ}` (`abs_sub_le_sigmaDist`), and in the Euclidean Lipschitz form `e^{2τ}‖f‖|z − w|` (`abs_sub_le`).
+- **p. 413 (T/E, minor; also README §4).** The Bernstein-type inequality is stated "for `σ(z, w) < 1`". The restriction is unnecessary: the inequality holds for all `z, w` with the explicit constant `8e^{2τ}` (`abs_sub_le_sigmaDist`; the proof of §1.5.4 gives `3e^{2τ}`), and in the Euclidean Lipschitz form `e^{2τ}‖f‖|z − w|` (`abs_sub_le`). The restriction is not vacuous (`σ(i, −i) = 2`), but for `σ ≥ 1` the inequality is trivial.
 - **p. 413 (G).** The gradient argument "`|∇(|f(z)|e^{−τ|Im z|})| ≲ |∇f e^{iτz}|`, from which the Bernstein inequality follows" has three gaps:
   - it is stated only where `f(z) ≠ 0` and `Im z ≠ 0` (`|f|` and `|Im z|` are not differentiable elsewhere);
   - integrating it along a segment needs an argument through those points;
   - a segment from the upper to the lower half-plane must be split at its real point.
 
-  The formal proof avoids gradients of `|f|`: it uses `||g(z)| − |g(w)|| ≤ |g(z) − g(w)|` with `g = f e^{iτz}` holomorphic, the mean value inequality on the convex closed half-plane, and the split at the real crossing point (§1.5).
-- **p. 413 (S).** The sharper bound `‖f‖/(1 + |Im z|)` (Cauchy on the disc of radius `1 + Im z` inside `ℂ⁺_{−1}`) is not needed: radius `1` gives `|(f e^{iτz})'| ≤ e^{2τ}‖f‖`, which suffices. The paper's "bounded analytic function `f(z)e^{iτz}` in `ℂ⁺_{−1}`" has bound `e^{2τ}‖f‖`, not `‖f‖` (absorbed in `≲`).
+  The formal proof avoids gradients of `|f|`. It uses `||g(z)| − |g(w)|| ≤ |g(z) − g(w)|` with `g = f e^{iτz}` holomorphic, and the mean value inequality on a convex closed half-plane `{Im ≥ m}` (§1.5). For the `σ`-form, points in opposite half-planes are handled by the Euclidean form, which splits the segment at its real point (Lemma 1.5.3), together with `|z − w̄| ≤ |z − w|` there (Lemma 1.5.4, Case 3).
+- **p. 413 (paper's route confirmed).** The sharper bound `‖f‖/(1 + |Im z|)` (Cauchy on the disc of radius `1 + Im z` inside `ℂ⁺_{−1}`) is **essential** for the `σ`-form: its decay in `Im z` is what produces `σ(z, w)` instead of `|z − w|` (Lemma 1.5.4, Case 1). Radius `1` only gives `|(f e^{iτz})'| ≤ e^{2τ}‖f‖`, hence only the Euclidean Lipschitz form (Lemma 1.5.3). The paper's "bounded analytic function `f(z)e^{iτz}` in `ℂ⁺_{−1}`" has bound `e^{2τ}‖f‖`, not `‖f‖` (absorbed in `≲`; attained by `f = e^{iτz}` as `Im z → −1`).
 - **p. 414 (G, minor).** The `sinc` bound `|sin δ(z − x*)/(δ(z − x*))| ≤ e^{δ|Im z|}/(δ|z − x*|)` and the global bound `|sinc w| ≤ e^{|Im w|}` are used without comment (`norm_csinc_mul_sub_le`, `norm_csinc_le_exp_abs_im`).
 - **p. 414 (T, minor).** "the maximum of `|G(x)|` in the interval `[t + r, t + R − r)`": a continuous function need not attain its maximum on a half-open interval. Here it does, by periodicity (`|G(t + R − r)| = |G(t + r)|`). The formal statement uses the closed interval (`exists_max_sineProduct`).
 - **p. 414 (G).** `G(x*) ≠ 0`, needed to define `f = G/G(x*) · sinc`, is not stated. It holds because the real zeros of `G` are the finitely many points `Re λ_k + k(R − 2r)` of each period (§1.7.7).
@@ -496,8 +519,9 @@ theorem MemBernstein.exists_subseq_tendstoLocallyUniformly {F : ℕ → ℂ → 
 - **Phragmén–Lindelöf.** `PhragmenLindelof.right_half_plane_of_bounded_on_real` has implicit `{C : ℝ} {f : ℂ → E} {z : ℂ}`. Its growth hypothesis is an `IsBigO` along `cobounded ℂ ⊓ 𝓟 {z | 0 < z.re}`; prove it from a global bound with `Asymptotics.IsBigO.of_bound C (Filter.Eventually.of_forall …)`. The comparison function is `fun w ↦ Real.exp (B * ‖w‖ ^ (1:ℝ))`; `Real.rpow_one` and `Real.norm_of_nonneg (Real.exp_pos _).le` (`‖Real.exp _‖ = Real.exp _`) are needed. MR1949832's `OC.norm_mul_exp_neg_le_of_entire` (Theorem3.lean, ~60 lines) does the same rotation bookkeeping (`ζ * w` with `ζ = ±I`) and is a template.
 - **Rotation algebra.** `Complex.I_mul_I`, `mul_re`, `I_re`, `I_im`; `(-I * z).re = z.im`; `I * (-I * z) = z` (`ring_nf; simp [Complex.I_sq]`).
 - **`ε → 0`.** Prove `∀ ε > 0, ‖f z‖ ≤ M * Real.exp ((τ + ε) * z.im)`, then `le_of_tendsto` with `Tendsto (fun ε ↦ M * Real.exp ((τ + ε) * z.im)) (𝓝[>] 0) (𝓝 (M * Real.exp (τ * z.im)))` (continuity, `nhdsWithin_le_nhds`) and `eventually_mem_nhdsWithin`.
-- **Cauchy estimate.** `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (hR : 0 < R) (hd : DiffContOnCl ℂ f (ball c R)) (hC : ∀ z ∈ sphere c R, ‖f z‖ ≤ C) : ‖deriv f c‖ ≤ C / R`. Use `|Im ζ − Im z| ≤ ‖ζ − z‖ = 1` (`Complex.abs_im_le_norm`, `mem_sphere`, `dist_eq_norm`).
-- **Mean value inequality.** `Convex.norm_image_sub_le_of_norm_deriv_le (hf : ∀ x ∈ s, DifferentiableAt 𝕜 f x) (bound : ∀ x ∈ s, ‖deriv f x‖ ≤ C) (hs : Convex ℝ s) (xs : x ∈ s) (ys : y ∈ s) : ‖f y − f x‖ ≤ C * ‖y − x‖`, with `s = {c | 0 ≤ c.im}` (`Complex.convex_halfSpace_im_ge`). MR1949832's `OC.norm_sub_le_of_norm_le_mul_exp` is the same pattern on a segment.
+- **Cauchy estimate.** `Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (hR : 0 < R) (hd : DiffContOnCl ℂ f (ball c R)) (hC : ∀ z ∈ sphere c R, ‖f z‖ ≤ C) : ‖deriv f c‖ ≤ C / R`. Use `|Im ξ − Im ζ| ≤ ‖ξ − ζ‖ = R` (`Complex.abs_im_le_norm`, `mem_sphere`, `dist_eq_norm`), with `R = 1` in Lemma 1.5.1 and `R = 1 + Im ζ` in Lemma 1.5.4 (Case 1, step 1). In both cases the circle lies in `{Im ≥ −1}`, where `norm_mul_cexp_le_of_le_im` (with `a = −1`) bounds `g`.
+- **Mean value inequality.** `Convex.norm_image_sub_le_of_norm_deriv_le (hf : ∀ x ∈ s, DifferentiableAt 𝕜 f x) (bound : ∀ x ∈ s, ‖deriv f x‖ ≤ C) (hs : Convex ℝ s) (xs : x ∈ s) (ys : y ∈ s) : ‖f y − f x‖ ≤ C * ‖y − x‖`. Take `s = {c | 0 ≤ c.im}` in Lemma 1.5.2 and `s = {c | m ≤ c.im}` in Lemma 1.5.4 (`Complex.convex_halfSpace_im_ge` takes an arbitrary real bound). MR1949832's `OC.norm_sub_le_of_norm_le_mul_exp` is the same pattern on a segment.
+- **`σ`-form, case analysis (Lemma 1.5.4).** Split on `0 ≤ z.im ∧ 0 ≤ w.im`, `z.im ≤ 0 ∧ w.im ≤ 0`, and `z.im * w.im ≤ 0`. Get `0 ≤ M` from `hM 0`. For `|z − w̄| ≤ |z − w|` across `ℝ`, compare squares (`Complex.sq_norm`, `Complex.normSq_apply`) and use `nlinarith`. `sigmaDist` unfolds to `‖z - w‖ / (1 + ‖z - conj w‖)`. Clear the denominator with `le_div_iff₀` (it is `≥ 1`).
 - **`|e^{iτz}|`.** `Complex.norm_exp`: `‖Complex.exp (I * τ * z)‖ = Real.exp (−τ * z.im)`; `simp [Complex.norm_exp, mul_re, …]`. Keep the factor in the form `I * τ * z`, which parses `(I * ↑τ) * z`, matching `isExpTypeLE_cexp_mul (I * τ)`.
 - **`ℝ≥0∞` suprema** (`iSup_eq`). `iSup_le`, `le_iSup_of_le`, `ENNReal.ofReal_le_ofReal`, `ENNReal.ofReal_le_iff_le_toReal`, `ENNReal.ofReal_toReal`. Finiteness of `⨆_x ofReal‖f x‖`: `iSup_le` with the bound `ofReal M`, then `ne_top_of_le_ne_top ENNReal.ofReal_ne_top`.
 - **`csinc` via `dslope`.** `dslope_same : dslope f a a = deriv f a`, `dslope_of_ne`, `slope_def_module`; `Complex.differentiableOn_dslope (hc : s ∈ 𝓝 c)` is an iff.
@@ -517,11 +541,11 @@ theorem MemBernstein.exists_subseq_tendstoLocallyUniformly {F : ℕ → ℂ → 
 | §1.4 consequences (sup identity, converse, half-planes, translations) | 120 |
 | §1.4.6 derivatives | 50 |
 | §1.4.7 completeness | 80 |
-| §1.5 Bernstein-type estimate | 120 |
+| §1.5 Bernstein-type estimate (Lipschitz form 80, `σ`-form 80) | 160 |
 | §1.6 `csinc` | 100 |
 | §1.7 sine products (incl. maximum, non-vanishing) | 130 |
 | §1.8 `𝓑_τ` normal-family wrappers | 80 |
-| **Total** | **≈ 1000** |
+| **Total** | **≈ 1040** |
 
 ### 4.3 Risks
 
