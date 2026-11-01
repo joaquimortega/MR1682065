@@ -554,3 +554,27 @@ theorem MemBernstein.exists_subseq_tendstoLocallyUniformly {F : ℕ → ℂ → 
 3. **Non-vanishing of `G` on the period** (low–medium). Integer bookkeeping for the finitely many zeros. The identity-theorem alternative may be shorter.
 4. **Subsequence form of normal families** (medium). Topology on `C(ℂ, ℂ)`. It is not used by M08; M14 uses the cluster-point form. If it proves costly it can be dropped (no consumer requires it).
 5. **Deriv of an entire function is entire** (low): `Differentiable ℂ (deriv f)` via `AnalyticAt.deriv` and `Differentiable.analyticAt` (`Analysis/Complex/CauchyIntegral.lean`).
+
+### 4.4 Implementation record (branch `impl/impl-m02`, 2026-11-02)
+
+All 66 `sorry`s of `Bernstein/{Basic,PhragmenLindelof,Estimate,Sinc,NormalFamily}.lean` are proved; no frozen statement was changed (`scripts/check_statements.py reviewed-wave1 .` prints `OK`). Axioms: `propext`, `Classical.choice`, `Quot.sound` only. Size: 1311 lines in the five files (759 inserted, against the estimate of ≈ 1040 for the whole module including statements).
+
+**Helpers added** (all in `OCS`):
+- `IsExpTypeLE.comp_neg` (`Basic.lean`): reflection `z ↦ −z`, from `comp_const_mul (−1)`. Used for the lower half-plane in Phragmén–Lindelöf, in the half-plane bounds and in both Bernstein estimates.
+- `norm_cexp_I_mul_ofReal_mul` (`PhragmenLindelof.lean`): `‖exp (I * τ * z)‖ = exp (−τ * z.im)`.
+- `MemBernstein.abs_sub_le_sigmaDist_of_im_nonneg` (Case 1 of Lemma 1.5.4) and `MemBernstein.abs_sub_le_sigmaDist_of_im_mul_nonpos` (Case 3), both stated with the final constant `8e^{2τ}` (the proofs give `3e^{2τ}` and `2e^{2τ}`); `abs_sub_le_sigmaDist` is a four-way case split on the signs of `Im z`, `Im w`, Case 2 by `comp_neg`. Private: `sigmaDist_neg_neg`, `norm_sub_conj_le_of_im_mul_nonpos` (squares + `nlinarith`), `norm_sub_conj_le_add_two_mul_im` (triangle inequality and `Complex.sub_conj`).
+
+**Deviations from §1 / §4.1.**
+- §1.3.1, `ε → 0`: the limit step is `ge_of_tendsto` (we have `‖f z‖ ≤ bound(ε)`), not `le_of_tendsto`. The growth hypothesis uses `B = 2(τ + ε)` with the type constant at `ε`; `hre` is eventual (`eventually_ge_atTop 0`) with the type constant at `ε/2`.
+- §1.4.6, `memBernstein_deriv`: `Differentiable ℂ (deriv f)` from `(hf.1.analyticAt z).deriv.differentiableAt`; membership from `norm_deriv_le` and `memBernstein_of_norm_le` (no separate type estimate).
+- §1.4.7, completeness: entireness via `Metric.tendstoLocallyUniformlyOn_iff` on `ball x 1` (weight `≤ e^{τ(|Im x| + 1)}`) and `TendstoLocallyUniformlyOn.differentiableOn`.
+- §1.5.4, Case 1, step 4 (`|z − w̄| ≤ t + 2m`): split on `Im z ≤ Im w`; in the first case use `|z − w̄| = |w − z̄|` (`Complex.norm_conj`).
+- §1.7.7, non-vanishing: the finite-zeros route. The real zeros of `G` in `[a, a + P]` lie in `⋃_{w ∈ s} {Re w + kP : k ∈ [⌈(a − Re w)/P⌉, ⌊(a + P − Re w)/P⌋]}` (`Int.ceil_le`, `Int.le_floor`), a finite set (`Set.Finite.biUnion`, `Set.finite_Icc`); `Set.Icc_infinite` and `Set.Infinite.sdiff` give a non-zero.
+- §1.8.6, subsequence form: proved as planned. `FirstCountableTopology C(ℂ, ℂ)` is found by instance search (`TopologicalSpace.PseudoMetrizableSpace.firstCountableTopology`); `MapClusterPt` from `ClusterPt.of_le_nhds` and `ClusterPt.mono`.
+
+**Mathlib v4.35 pitfalls met.**
+- `Finset.prod_le_prod` is now the ordered-monoid lemma (the old `prod_le_prod'`); the ordered-semiring version with nonnegativity hypotheses is `Finset.prod_le_prod₀`.
+- `Set.Infinite.diff` is deprecated in favour of `Set.Infinite.sdiff`; `push_neg` is deprecated in favour of `push Not`.
+- `TendstoLocallyUniformly.tendsto_at` does not exist; use `(tendstoLocallyUniformlyOn_univ.2 h).tendsto_at (mem_univ z)`.
+- `Complex.sub_conj : z − conj z = ↑(2 * z.im) * I` (in `Mathlib/Basic/Complex/Basic.lean`); `abs_sub a b : |a − b| ≤ |a| + |b|`.
+- **Self-shadowing.** Inside the proof of `MemBernstein.iSup_le` the bare name `iSup_le` resolves to the theorem being defined; write `_root_.iSup_le`. The same for `abs_sub_le` inside `MemBernstein.abs_sub_le`.

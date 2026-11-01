@@ -150,7 +150,9 @@ theorem MemBernstein.of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {F : ι �
     (hM : ∀ i, ∀ x : ℝ, ‖F i x‖ ≤ M) (hd : Differentiable ℂ f)
     (hlim : ∀ z, Tendsto (fun i ↦ F i z) l (𝓝 (f z))) :
     MemBernstein τ f ∧ ∀ x : ℝ, ‖f x‖ ≤ M := by
-  sorry
+  have hb : ∀ z, ‖f z‖ ≤ M * Real.exp (τ * |z.im|) := fun z ↦
+    le_of_tendsto (hlim z).norm (Eventually.of_forall fun i ↦ (hF i).norm_le hτ (hM i) z)
+  exact ⟨memBernstein_of_norm_le hd hτ hb, fun x ↦ by simpa using hb x⟩
 
 /-- **Normal families in `𝓑_τ`, ultrafilter form.** -/
 theorem MemBernstein.exists_tendstoLocallyUniformly {ι : Type*} (𝒰 : Ultrafilter ι)
@@ -158,7 +160,13 @@ theorem MemBernstein.exists_tendstoLocallyUniformly {ι : Type*} (𝒰 : Ultrafi
     (hM : ∀ i, ∀ x : ℝ, ‖F i x‖ ≤ M) :
     ∃ f, MemBernstein τ f ∧ (∀ x : ℝ, ‖f x‖ ≤ M) ∧
       TendstoLocallyUniformly F f (𝒰 : Filter ι) := by
-  sorry
+  have hc : Continuous fun z : ℂ ↦ M * Real.exp (τ * |z.im|) := by fun_prop
+  obtain ⟨H, hHd, hHM, hT⟩ := exists_tendstoLocallyUniformlyOn_of_ultrafilter 𝒰 isOpen_univ
+    (fun i ↦ (hF i).1.differentiableOn) hc.continuousOn
+    (fun i z _ ↦ (hF i).norm_le hτ (hM i) z)
+  have hb : ∀ z, ‖H z‖ ≤ M * Real.exp (τ * |z.im|) := fun z ↦ hHM z (mem_univ z)
+  exact ⟨H, memBernstein_of_norm_le (differentiableOn_univ.1 hHd) hτ hb,
+    fun x ↦ by simpa using hb x, tendstoLocallyUniformlyOn_univ.1 hT⟩
 
 /-- **Normal families in `𝓑_τ`, cluster-point form** (along any non-trivial filter; e.g.
 `atTop : Filter (Finset Λ)` for the passage from finite to infinite interpolation). -/
@@ -166,13 +174,30 @@ theorem MemBernstein.exists_clusterPt {ι : Type*} {l : Filter ι} [l.NeBot] {F 
     (hτ : 0 ≤ τ) (hF : ∀ i, MemBernstein τ (F i)) {M : ℝ} (hM : ∀ i, ∀ x : ℝ, ‖F i x‖ ≤ M) :
     ∃ f, MemBernstein τ f ∧ (∀ x : ℝ, ‖f x‖ ≤ M) ∧
       ∀ z, ∀ ε > 0, ∃ᶠ i in l, ‖F i z - f z‖ < ε := by
-  sorry
+  obtain ⟨𝒰, h𝒰⟩ := Ultrafilter.exists_le l
+  obtain ⟨f, hf, hfM, hT⟩ := MemBernstein.exists_tendstoLocallyUniformly 𝒰 hτ hF hM
+  refine ⟨f, hf, hfM, fun z ε hε ↦ ?_⟩
+  have h1 : ∀ᶠ i in (𝒰 : Filter ι), ‖F i z - f z‖ < ε := by
+    filter_upwards [Metric.tendsto_nhds.1
+      ((tendstoLocallyUniformlyOn_univ.2 hT).tendsto_at (mem_univ z)) ε hε] with i hi
+    rwa [dist_eq_norm] at hi
+  exact h1.frequently.filter_mono h𝒰
 
 /-- **Normal families in `𝓑_τ`, subsequence form.** -/
 theorem MemBernstein.exists_subseq_tendstoLocallyUniformly {F : ℕ → ℂ → ℂ} (hτ : 0 ≤ τ)
     (hF : ∀ n, MemBernstein τ (F n)) {M : ℝ} (hM : ∀ n, ∀ x : ℝ, ‖F n x‖ ≤ M) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ f, MemBernstein τ f ∧ (∀ x : ℝ, ‖f x‖ ≤ M) ∧
       TendstoLocallyUniformly (fun n ↦ F (φ n)) f atTop := by
-  sorry
+  -- a free ultrafilter `𝒰 ≥ atTop` and the compact-open topology on `C(ℂ, ℂ)`, which is first
+  -- countable (`ℂ` is locally compact and σ-compact)
+  obtain ⟨𝒰, h𝒰⟩ := Ultrafilter.exists_le (atTop : Filter ℕ)
+  obtain ⟨f, hf, hfM, hT⟩ := MemBernstein.exists_tendstoLocallyUniformly 𝒰 hτ hF hM
+  let u : ℕ → C(ℂ, ℂ) := fun n ↦ ⟨F n, (hF n).1.continuous⟩
+  let f' : C(ℂ, ℂ) := ⟨f, hf.1.continuous⟩
+  have hu : Tendsto u (𝒰 : Filter ℕ) (𝓝 f') :=
+    ContinuousMap.tendsto_iff_tendstoLocallyUniformly.2 hT
+  have hcl : MapClusterPt f' atTop u := (ClusterPt.of_le_nhds hu).mono (map_mono h𝒰)
+  obtain ⟨ψ, hψ, hψt⟩ := hcl.tendsto_subseq
+  exact ⟨ψ, hψ, f, hf, hfM, ContinuousMap.tendsto_iff_tendstoLocallyUniformly.1 hψt⟩
 
 end OCS
