@@ -120,7 +120,7 @@ Confirmed by referee rv2, who also gives a proof with constant `3e^{2τ}` using 
 The display has `e^{−τ|Im|}` on the left; it should be `e^{−τ|Im z|}`.
 
 ### N-14 (G, confirmed by referee rv2) — p. 413, Lemma 5: the Bernstein-type inequality and the subsequence
-- The gradient bound `|∇(|f|e^{−τ|Im z|})| ≲ ‖f‖/(1+|Im z|)` is stated only where `f ≠ 0` and `Im z ≠ 0`. Integrating it along segments, including segments that cross ℝ, is not addressed. The formal proof uses `||g(z)| − |g(w)|| ≤ |g(z) − g(w)|` with `g = f e^{iτz}`, the mean value inequality on a closed half-plane, and a split at the real crossing point; the constant is `4√2 e^{2τ}‖f‖ σ(z,w)` (Schwarz–Pick on `{Im > −1}`; see N-10).
+- The gradient bound `|∇(|f|e^{−τ|Im z|})| ≲ ‖f‖/(1+|Im z|)` is stated only where `f ≠ 0` and `Im z ≠ 0`. Integrating it along segments, including segments that cross ℝ, is not addressed. The formal proof uses `||g(z)| − |g(w)|| ≤ |g(z) − g(w)|` with `g = f e^{iτz}`, the mean value inequality on a closed half-plane, and a split at the real crossing point; this gives the Euclidean Lipschitz form. The form with the paper's `σ` needs the sharper Cauchy estimate `|g'(ζ)| ≤ e^{2τ}‖f‖/(1 + Im ζ)` (discs of radius `1 + Im ζ`); the constant is `3e^{2τ}` (referee rv2; Schwarz–Pick on `{Im > −1}` would give `4√2 e^{2τ}`). See N-10.
 - "The bounded analytic function `f(z)e^{iτz}` in `ℂ⁺_{−1}`": its bound is `e^{2τ}‖f‖`, not `‖f‖`.
 - How the separated subsequence is chosen is not said. We take a `σ`-maximal `η`-separated subset (Zorn) with `η = 1/(16(C+1)e^{2τ})`, `C` the sampling constant. It is sampling with constant `2C` (using the Bernstein inequality with the paper's `σ`, constant `8e^{2τ}`).
 

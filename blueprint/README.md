@@ -39,7 +39,7 @@ This follows the workflow of the companion projects:
 | Lemma 4, as quoted in MR1949832 | `OC.TheoremOCS` (verbatim copy) | `theoremOCS` | M05 | none |
 | Lemma 5 (p. 413) | sampling ⇒ separated sampling subsequence | `lemma5` | M08 | none |
 | Thm 2, ⇒ (§6) | `D⁻(Λ') ≥ τ/π` | `theorem2_necessity_le` | M08 | none |
-| Thm 2, ⇒ (§6) | `D⁻(Λ') > τ/π`, as printed | `theorem2_necessity` | M08 | `BeurlingStability` ([B, Thm 4]) |
+| Thm 2, ⇒ (§6) | `D⁻(Λ') > τ/π`, as printed | `theorem2_necessity` | M08 | `BeurlingStability` (the paper's complex-sequence form of [B, Thm 4]) |
 
 **Not formalized.**
 - The sufficiency half of Theorem 2: the paper omits its proof ("in essence identical to Beurling's proof", p. 413).

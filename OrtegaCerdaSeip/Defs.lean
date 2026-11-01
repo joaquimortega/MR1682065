@@ -145,7 +145,8 @@ def BeurlingLemma2 : Prop :=
       ∃ φ : ℂ → ℂ, MemBernstein τ φ ∧ (∀ w ∈ Λ, φ w = 0) ∧ (∀ y : ℝ, ‖φ y‖ ≤ 1) ∧
         C ≤ ‖φ x‖
 
-/-- **Beurling's stability theorem** ([B, Theorem 4, p. 345]; paper, p. 413): a separated sampling
+/-- **Beurling's stability theorem** in the form used on p. 413 (the paper's extension to complex
+sequences of [B, Theorem 4, p. 345], quoted without proof): a separated sampling
 sequence for `𝓑_τ` is also sampling for `𝓑_{τ+δ}` for some `δ > 0`. -/
 def BeurlingStability : Prop :=
   ∀ τ : ℝ, 0 < τ → ∀ Λ : Set ℂ, IsSeparated Λ → IsSampling τ Λ →
