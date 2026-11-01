@@ -282,7 +282,7 @@ theorem kerSol_isWeakDbarSolMeasure {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ}
 theorem ofReal_inv_norm_le (v : ℂ) : ENNReal.ofReal ‖v‖⁻¹ ≤ (‖v‖₊ : ℝ≥0∞)⁻¹ := by
   rcases eq_or_ne v 0 with rfl | hv
   · simp
-  · rw [ENNReal.ofReal_inv_of_pos (norm_pos_iff.2 hv), ofReal_norm_eq_enorm, enorm_eq_nnnorm]
+  · rw [ENNReal.ofReal_inv_of_pos (norm_pos_iff.2 hv), ofReal_norm, enorm_eq_nnnorm]
 
 theorem enorm_le_coe_of_norm_le {v : ℂ} {M : ℝ≥0} (h : ‖v‖ ≤ M) : ‖v‖ₑ ≤ M := by
   rw [enorm_eq_nnnorm, ENNReal.coe_le_coe, ← NNReal.coe_le_coe, coe_nnnorm]
@@ -452,19 +452,291 @@ theorem tendsto_kerSol {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [IsFiniteMea
 
 theorem kerSol_volume_eq_restrict (ε : ℝ) {g : ℂ → ℂ} {S : Set ℂ} (hS : MeasurableSet S)
     (hg : ∀ z ∉ S, g z = 0) : kerSol ε volume g = kerSol ε (volume.restrict S) g := by
-  sorry
+  funext z
+  exact (setIntegral_eq_integral_of_forall_compl_eq_zero (fun ζ hζ ↦ by simp [hg ζ hζ])).symm
+
+theorem measurableSet_strip (a a' : ℝ) : MeasurableSet {w : ℂ | a ≤ w.im ∧ w.im ≤ a'} :=
+  (measurableSet_le measurable_const Complex.measurable_im).inter
+    (measurableSet_le Complex.measurable_im measurable_const)
+
+/-- Pointwise form of `norm_sinKernel_le_sq`. -/
+theorem enorm_sinKernel_le_inv_sq {ε : ℝ} (hε : 0 < ε) {w : ℂ} {B : ℝ} (hw : |w.im| ≤ B) :
+    ‖sinKernel ε w‖ₑ ≤
+      ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) * ENNReal.ofReal (1 / ‖w‖ ^ 2) := by
+  rw [← ENNReal.ofReal_mul (by positivity), ← ofReal_norm]
+  refine ENNReal.ofReal_le_ofReal ((norm_sinKernel_le_sq hε w).trans ?_)
+  rw [div_mul_div_comm, mul_one]
+  gcongr
+
+/-- **The kernel on a horizontal strip.**  If `|Im w| ≤ B` on the strip `a ≤ Im w ≤ a'`, then
+`∫_{a ≤ Im w ≤ a'} |k(w)| dm(w) ≤ e^{εB} (2 + 12 (a' - a)/(π ε))`: near `0` use `|k| ≤ e^{εB}/(π|w|)`,
+away from `0` use `|k| ≤ e^{εB}/(πε|w|²)` and the tail bound for the Carleson measure `m|_strip`. -/
+theorem lintegral_sinKernel_strip_le {ε : ℝ} (hε : 0 < ε) {a a' B : ℝ} (haa' : a ≤ a')
+    (hB : ∀ w : ℂ, a ≤ w.im → w.im ≤ a' → |w.im| ≤ B) :
+    ∫⁻ w in {w : ℂ | a ≤ w.im ∧ w.im ≤ a'}, ‖sinKernel ε w‖ₑ ≤
+      ENNReal.ofReal (Real.exp (ε * B) * (2 + 12 * (a' - a) / (Real.pi * ε))) := by
+  have hpt : ∀ w ∈ {w : ℂ | a ≤ w.im ∧ w.im ≤ a'}, ‖sinKernel ε w‖ₑ ≤
+      (ball (0 : ℂ) 1).indicator (fun w ↦ ENNReal.ofReal (Real.exp (ε * B) / Real.pi) *
+          ENNReal.ofReal ‖w - 0‖⁻¹) w +
+        (ball (0 : ℂ) 1)ᶜ.indicator (fun w ↦ ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) *
+          ENNReal.ofReal (1 / ‖w‖ ^ 2)) w := by
+    intro w hw
+    have him := hB w hw.1 hw.2
+    by_cases hball : w ∈ ball (0 : ℂ) 1
+    · rw [indicator_of_mem hball, indicator_of_notMem (notMem_compl_iff.2 hball), add_zero,
+        sub_zero]
+      exact enorm_sinKernel_le_inv hε him
+    · rw [indicator_of_notMem hball, indicator_of_mem (mem_compl hball), zero_add]
+      exact enorm_sinKernel_le_inv_sq hε him
+  have hm1 : Measurable ((ball (0 : ℂ) 1).indicator (fun w ↦
+      ENNReal.ofReal (Real.exp (ε * B) / Real.pi) * ENNReal.ofReal ‖w - 0‖⁻¹)) :=
+    Measurable.indicator (by fun_prop) measurableSet_ball
+  have hm2 : Measurable ((ball (0 : ℂ) 1)ᶜ.indicator (fun w ↦
+      ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) * ENNReal.ofReal (1 / ‖w‖ ^ 2))) :=
+    Measurable.indicator (by fun_prop) measurableSet_ball.compl
+  have htail := (isCarlesonWith_volume_strip haa').isCarlesonLarge.lintegral_tail_le 0 le_rfl
+  simp only [Complex.ofReal_zero, zero_sub, norm_neg] at htail
+  have htoNN : ((Real.toNNReal (2 * (a' - a)) : ℝ≥0∞)) = ENNReal.ofReal (2 * (a' - a)) := rfl
+  rw [htoNN] at htail
+  calc ∫⁻ w in {w : ℂ | a ≤ w.im ∧ w.im ≤ a'}, ‖sinKernel ε w‖ₑ
+      ≤ ∫⁻ w in {w : ℂ | a ≤ w.im ∧ w.im ≤ a'},
+          ((ball (0 : ℂ) 1).indicator (fun w ↦ ENNReal.ofReal (Real.exp (ε * B) / Real.pi) *
+            ENNReal.ofReal ‖w - 0‖⁻¹) w +
+          (ball (0 : ℂ) 1)ᶜ.indicator (fun w ↦ ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) *
+            ENNReal.ofReal (1 / ‖w‖ ^ 2)) w) := setLIntegral_mono (hm1.add hm2) hpt
+    _ = (∫⁻ w in {w : ℂ | a ≤ w.im ∧ w.im ≤ a'},
+          (ball (0 : ℂ) 1).indicator (fun w ↦ ENNReal.ofReal (Real.exp (ε * B) / Real.pi) *
+            ENNReal.ofReal ‖w - 0‖⁻¹) w) +
+        ∫⁻ w in {w : ℂ | a ≤ w.im ∧ w.im ≤ a'},
+          (ball (0 : ℂ) 1)ᶜ.indicator (fun w ↦ ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) *
+            ENNReal.ofReal (1 / ‖w‖ ^ 2)) w := lintegral_add_left hm1 _
+    _ ≤ (∫⁻ w, (ball (0 : ℂ) 1).indicator (fun w ↦ ENNReal.ofReal (Real.exp (ε * B) / Real.pi) *
+            ENNReal.ofReal ‖w - 0‖⁻¹) w) +
+        ∫⁻ w in {w : ℂ | a ≤ w.im ∧ w.im ≤ a'},
+          (ball (0 : ℂ) 1)ᶜ.indicator (fun w ↦ ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) *
+            ENNReal.ofReal (1 / ‖w‖ ^ 2)) w := by
+        gcongr ?_ + _
+        exact setLIntegral_le_lintegral _ _
+    _ = ENNReal.ofReal (Real.exp (ε * B) / Real.pi) * ENNReal.ofReal (2 * Real.pi * 1) +
+        ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) *
+          ∫⁻ w in (ball (0 : ℂ) 1)ᶜ, ENNReal.ofReal (1 / ‖w‖ ^ 2)
+            ∂(volume.restrict {w : ℂ | a ≤ w.im ∧ w.im ≤ a'}) := by
+        rw [lintegral_indicator measurableSet_ball, lintegral_indicator measurableSet_ball.compl,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+          lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+          lintegral_inv_norm_sub_ball 0 zero_le_one]
+    _ ≤ ENNReal.ofReal (Real.exp (ε * B) / Real.pi) * ENNReal.ofReal (2 * Real.pi * 1) +
+        ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) *
+          (ENNReal.ofReal (6 / 1) * ENNReal.ofReal (2 * (a' - a))) := by gcongr
+    _ = ENNReal.ofReal (Real.exp (ε * B) * (2 + 12 * (a' - a) / (Real.pi * ε))) := by
+        have hpi := Real.pi_pos
+        have haa'' : 0 ≤ a' - a := sub_nonneg.2 haa'
+        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
+          (by positivity)]
+        congr 1
+        field_simp
+        ring
+
+/-- The strip lemma for the translated kernel `ζ ↦ k(z - ζ)` on `|Im ζ| ≤ b`:
+`∫_{|Im ζ| ≤ b} |k(z - ζ)| dm(ζ) ≤ e^{ε(|Im z| + b)} (2 + 24 b/(π ε))`. -/
+theorem lintegral_sinKernel_sub_strip_le {ε : ℝ} (hε : 0 < ε) (z : ℂ) {b : ℝ} (hb : 0 ≤ b) :
+    ∫⁻ ζ in {ζ : ℂ | |ζ.im| ≤ b}, ‖sinKernel ε (z - ζ)‖ₑ ≤
+      ENNReal.ofReal (Real.exp (ε * (|z.im| + b)) * (2 + 24 * b / (Real.pi * ε))) := by
+  have hT : MeasurableSet {ζ : ℂ | |ζ.im| ≤ b} := measurableSet_le (by fun_prop) measurable_const
+  have hS : MeasurableSet {w : ℂ | z.im - b ≤ w.im ∧ w.im ≤ z.im + b} := measurableSet_strip _ _
+  have hmem : ∀ ζ : ℂ, (z - ζ ∈ {w : ℂ | z.im - b ≤ w.im ∧ w.im ≤ z.im + b}) ↔ |ζ.im| ≤ b := by
+    intro ζ
+    simp only [mem_ofPred_eq, Complex.sub_im, abs_le]
+    constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+  have key : ∀ ζ, {ζ : ℂ | |ζ.im| ≤ b}.indicator (fun ζ ↦ ‖sinKernel ε (z - ζ)‖ₑ) ζ =
+      {w : ℂ | z.im - b ≤ w.im ∧ w.im ≤ z.im + b}.indicator (fun w ↦ ‖sinKernel ε w‖ₑ) (z - ζ) := by
+    intro ζ
+    simp only [indicator_apply, hmem, mem_ofPred_eq]
+  rw [← lintegral_indicator hT]
+  simp_rw [key]
+  rw [lintegral_sub_left_eq_self (fun w ↦ {w : ℂ | z.im - b ≤ w.im ∧ w.im ≤ z.im + b}.indicator
+    (fun w ↦ ‖sinKernel ε w‖ₑ) w) z, lintegral_indicator hS]
+  refine (lintegral_sinKernel_strip_le (a := z.im - b) (a' := z.im + b) (B := |z.im| + b) hε
+    (by linarith) (fun w h1 h2 ↦ ?_)).trans (le_of_eq ?_)
+  · rw [abs_le]
+    constructor <;> linarith [neg_abs_le z.im, le_abs_self z.im]
+  · congr 2
+    ring
+
+/-- `∫ |k(z - ζ) θ(ζ)| dm(ζ) ≤ M e^{ε(|Im z| + b)}(2 + 24b/(πε))` for `|θ| ≤ M` carried by the strip
+`|Im ζ| ≤ b`. -/
+theorem lintegral_enorm_sinKernel_sub_mul_le {ε : ℝ} (hε : 0 < ε) {θ : ℂ → ℂ} {b M : ℝ}
+    (hb : 0 ≤ b) (hθM : ∀ ζ, ‖θ ζ‖ ≤ M) (hθb : ∀ ζ, θ ζ ≠ 0 → |ζ.im| ≤ b) (z : ℂ) :
+    ∫⁻ ζ, ‖sinKernel ε (z - ζ) * θ ζ‖ₑ ≤
+      ENNReal.ofReal (M * (Real.exp (ε * (|z.im| + b)) * (2 + 24 * b / (Real.pi * ε)))) := by
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hθM 0)
+  have hT : MeasurableSet {ζ : ℂ | |ζ.im| ≤ b} := measurableSet_le (by fun_prop) measurable_const
+  have hpt : ∀ ζ, ‖sinKernel ε (z - ζ) * θ ζ‖ₑ ≤
+      ENNReal.ofReal M * {ζ : ℂ | |ζ.im| ≤ b}.indicator (fun ζ ↦ ‖sinKernel ε (z - ζ)‖ₑ) ζ := by
+    intro ζ
+    by_cases h0 : θ ζ = 0
+    · simp [h0]
+    rw [indicator_of_mem (show ζ ∈ {ζ : ℂ | |ζ.im| ≤ b} from hθb ζ h0), enorm_mul, mul_comm]
+    gcongr
+    rw [← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal (hθM ζ)
+  calc ∫⁻ ζ, ‖sinKernel ε (z - ζ) * θ ζ‖ₑ
+      ≤ ∫⁻ ζ, ENNReal.ofReal M *
+          {ζ : ℂ | |ζ.im| ≤ b}.indicator (fun ζ ↦ ‖sinKernel ε (z - ζ)‖ₑ) ζ := lintegral_mono hpt
+    _ = ENNReal.ofReal M * ∫⁻ ζ in {ζ : ℂ | |ζ.im| ≤ b}, ‖sinKernel ε (z - ζ)‖ₑ := by
+        rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_indicator hT]
+    _ ≤ ENNReal.ofReal M *
+          ENNReal.ofReal (Real.exp (ε * (|z.im| + b)) * (2 + 24 * b / (Real.pi * ε))) := by
+        gcongr
+        exact lintegral_sinKernel_sub_strip_le hε z hb
+    _ = _ := (ENNReal.ofReal_mul hM).symm
+
+theorem integrable_sinKernel_sub_mul {ε : ℝ} (hε : 0 < ε) {θ : ℂ → ℂ}
+    (hθ : AEStronglyMeasurable θ volume) {b M : ℝ} (hb : 0 ≤ b) (hθM : ∀ ζ, ‖θ ζ‖ ≤ M)
+    (hθb : ∀ ζ, θ ζ ≠ 0 → |ζ.im| ≤ b) (z : ℂ) :
+    Integrable (fun ζ ↦ sinKernel ε (z - ζ) * θ ζ) := by
+  refine ⟨((measurable_sinKernel ε).comp (measurable_const.sub measurable_id)).aestronglyMeasurable.mul
+    hθ, ?_⟩
+  rw [hasFiniteIntegral_iff_enorm]
+  exact (lintegral_enorm_sinKernel_sub_mul_le hε hb hθM hθb z).trans_lt ENNReal.ofReal_lt_top
+
+theorem norm_kerSol_volume_le {ε : ℝ} (hε : 0 < ε) {θ : ℂ → ℂ} {b M : ℝ}
+    (hb : 0 ≤ b) (hθM : ∀ ζ, ‖θ ζ‖ ≤ M) (hθb : ∀ ζ, θ ζ ≠ 0 → |ζ.im| ≤ b) (z : ℂ) :
+    ‖kerSol ε volume θ z‖ ≤
+      M * (Real.exp (ε * (|z.im| + b)) * (2 + 24 * b / (Real.pi * ε))) := by
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hθM 0)
+  rw [← ENNReal.ofReal_le_ofReal_iff (by positivity), ofReal_norm]
+  exact (enorm_integral_le_lintegral_enorm _).trans
+    (lintegral_enorm_sinKernel_sub_mul_le hε hb hθM hθb z)
 
 /-- `k * g` is continuous for `g` continuous, bounded and supported in a horizontal strip. -/
 theorem continuous_kerSol_volume {ε : ℝ} (hε : 0 < ε) {g : ℂ → ℂ} (hg : Continuous g)
     {b M : ℝ} (hgM : ∀ z, ‖g z‖ ≤ M) (hgb : ∀ z, g z ≠ 0 → |z.im| ≤ b) :
     Continuous (kerSol ε volume g) := by
-  sorry
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hgM 0)
+  -- change of variables `ζ = z - w`
+  have hcv : kerSol ε volume g = fun z ↦ ∫ w, sinKernel ε w * g (z - w) := by
+    funext z
+    have := integral_sub_left_eq_self (fun w ↦ sinKernel ε w * g (z - w)) volume z
+    simp only [sub_sub_cancel] at this
+    exact this
+  rw [hcv, continuous_iff_continuousAt]
+  intro z₀
+  set B := |z₀.im| + 1 + b
+  have hSm : MeasurableSet {w : ℂ | -B ≤ w.im ∧ w.im ≤ B} := measurableSet_strip _ _
+  have hkS : IntegrableOn (sinKernel ε) {w : ℂ | -B ≤ w.im ∧ w.im ≤ B} := by
+    by_cases hB : 0 ≤ B
+    · refine ⟨(measurable_sinKernel ε).aestronglyMeasurable, ?_⟩
+      rw [hasFiniteIntegral_iff_enorm]
+      exact (lintegral_sinKernel_strip_le hε (by linarith) (fun w h1 h2 ↦ abs_le.2 ⟨h1, h2⟩)).trans_lt
+        ENNReal.ofReal_lt_top
+    · have : {w : ℂ | -B ≤ w.im ∧ w.im ≤ B} = ∅ := by
+        ext w; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and, not_le]
+        intro h; linarith
+      rw [this]
+      exact integrableOn_empty
+  have hbound : Integrable (fun w ↦ M * {w : ℂ | -B ≤ w.im ∧ w.im ≤ B}.indicator
+      (fun w ↦ ‖sinKernel ε w‖) w) :=
+    ((integrable_indicator_iff hSm).2 hkS.norm).const_mul M
+  refine continuousAt_of_dominated (F := fun z w ↦ sinKernel ε w * g (z - w)) ?_ ?_ hbound ?_
+  · exact Filter.Eventually.of_forall fun z ↦ (measurable_sinKernel ε).aestronglyMeasurable.mul
+      (hg.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+  · filter_upwards [ball_mem_nhds z₀ one_pos] with z hz
+    refine Filter.Eventually.of_forall fun w ↦ ?_
+    by_cases h0 : g (z - w) = 0
+    · simp only [h0, mul_zero, norm_zero]
+      exact mul_nonneg hM (indicator_nonneg (fun _ _ ↦ norm_nonneg _) _)
+    have h1 := hgb _ h0
+    have h2 : |z.im - z₀.im| ≤ 1 := by
+      rw [mem_ball, dist_eq_norm] at hz
+      exact (by simpa using Complex.abs_im_le_norm (z - z₀) : |z.im - z₀.im| ≤ ‖z - z₀‖).trans
+        hz.le
+    have hw : w ∈ {w : ℂ | -B ≤ w.im ∧ w.im ≤ B} := by
+      rw [Complex.sub_im] at h1
+      simp only [mem_ofPred_eq, B]
+      rw [abs_le] at h1 h2
+      constructor <;> linarith [neg_abs_le z₀.im, le_abs_self z₀.im]
+    rw [indicator_of_mem hw, norm_mul, mul_comm M]
+    exact mul_le_mul_of_nonneg_left (hgM _) (norm_nonneg _)
+  · exact Filter.Eventually.of_forall fun w ↦
+      continuousAt_const.mul ((hg.comp (continuous_id.sub continuous_const)).continuousAt)
 
 /-- Growth of `k * g` for `g` bounded, supported in a horizontal strip and `g → 0` at `∞`. -/
 theorem tendsto_kerSol_volume {ε : ℝ} (hε : 0 < ε) {g : ℂ → ℂ}
     (hg : AEStronglyMeasurable g volume) {b M : ℝ} (hgM : ∀ z, ‖g z‖ ≤ M)
     (hgb : ∀ z, g z ≠ 0 → |z.im| ≤ b) (hg0 : Tendsto g (cocompact ℂ) (𝓝 0)) :
     Tendsto (fun z ↦ ‖kerSol ε volume g z‖ * Real.exp (-ε * |z.im|)) (cocompact ℂ) (𝓝 0) := by
-  sorry
+  set b' := max b 0
+  have hb' : 0 ≤ b' := le_max_right _ _
+  have hgb' : ∀ z, g z ≠ 0 → |z.im| ≤ b' := fun z hz ↦ (hgb z hz).trans (le_max_left _ _)
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hgM 0)
+  obtain ⟨C, hC⟩ : ∃ C, C = Real.exp (ε * b') * (2 + 24 * b' / (Real.pi * ε)) := ⟨_, rfl⟩
+  have hCpos : 0 < C := by rw [hC]; positivity
+  rw [Metric.tendsto_nhds]
+  intro δ hδ
+  -- `|g| ≤ η` outside a large disc
+  obtain ⟨η, hη, hηC⟩ : ∃ η, 0 < η ∧ η * C = δ / 2 := ⟨δ / 2 / C, by positivity, by field_simp⟩
+  obtain ⟨R, hR⟩ : ∃ R, ∀ ζ : ℂ, R ≤ ‖ζ‖ → ‖g ζ‖ < η := by
+    have h1 : ∀ᶠ ζ in cocompact ℂ, dist (g ζ) 0 < η := Metric.tendsto_nhds.1 hg0 η hη
+    rw [← Metric.cobounded_eq_cocompact, hasBasis_cobounded_norm.eventually_iff] at h1
+    obtain ⟨R, -, hR⟩ := h1
+    exact ⟨R, fun ζ hζ ↦ by simpa using hR hζ⟩
+  -- split `g = g₁ + g₂` with `g₁` compactly supported and `|g₂| ≤ η`
+  set Kc := closedBall (0 : ℂ) R
+  have hKc : MeasurableSet Kc := measurableSet_closedBall
+  have hg₁M : ∀ ζ, ‖Kc.indicator g ζ‖ ≤ M := fun ζ ↦ (norm_indicator_le_norm_self _ _).trans (hgM ζ)
+  have hg₁b : ∀ ζ, Kc.indicator g ζ ≠ 0 → |ζ.im| ≤ b' := fun ζ h ↦
+    hgb' ζ (fun h' ↦ h (by simp [h']))
+  have hg₂η : ∀ ζ, ‖Kcᶜ.indicator g ζ‖ ≤ η := by
+    intro ζ
+    by_cases hζ : ζ ∈ Kc
+    · simp [indicator_of_notMem (notMem_compl_iff.2 hζ), hη.le]
+    · rw [indicator_of_mem hζ]
+      refine (hR ζ ?_).le
+      simp only [Kc, mem_closedBall, dist_zero_right, not_le] at hζ
+      exact hζ.le
+  have hg₂b : ∀ ζ, Kcᶜ.indicator g ζ ≠ 0 → |ζ.im| ≤ b' := fun ζ h ↦
+    hgb' ζ (fun h' ↦ h (by simp [h']))
+  have hsplit : ∀ z, kerSol ε volume g z =
+      kerSol ε (volume.restrict Kc) (Kc.indicator g) z + kerSol ε volume (Kcᶜ.indicator g) z := by
+    intro z
+    rw [← kerSol_volume_eq_restrict ε hKc (fun ζ hζ ↦ indicator_of_notMem hζ _)]
+    simp only [kerSol]
+    rw [← integral_add (integrable_sinKernel_sub_mul hε (hg.indicator hKc) hb' hg₁M hg₁b z)
+      (integrable_sinKernel_sub_mul hε (hg.indicator hKc.compl) hb' hg₂η hg₂b z)]
+    congr 1
+    ext ζ
+    rw [← mul_add, indicator_self_add_compl_apply]
+  -- the compactly supported part
+  have : IsFiniteMeasure (volume.restrict Kc) :=
+    isFiniteMeasure_restrict.2 (measure_closedBall_lt_top (x := (0 : ℂ)) (r := R)).ne
+  have hKc0 : volume.restrict Kc Kcᶜ = 0 := by
+    rw [Measure.restrict_apply hKc.compl, compl_inter_self, measure_empty]
+  have h1 := Metric.tendsto_nhds.1 (tendsto_kerSol hε (isCompact_closedBall 0 R) hKc0
+    ((hg.indicator hKc).restrict) hg₁M) (δ / 2) (half_pos hδ)
+  filter_upwards [h1] with z hz
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hz ⊢
+  -- the part bounded by `η`
+  have h2 : ‖kerSol ε volume (Kcᶜ.indicator g) z‖ * Real.exp (-ε * |z.im|) ≤ η * C := by
+    calc ‖kerSol ε volume (Kcᶜ.indicator g) z‖ * Real.exp (-ε * |z.im|)
+        ≤ η * (Real.exp (ε * (|z.im| + b')) * (2 + 24 * b' / (Real.pi * ε))) *
+            Real.exp (-ε * |z.im|) := by
+          gcongr
+          exact norm_kerSol_volume_le hε hb' hg₂η hg₂b z
+      _ = η * C := by
+          rw [hC, show ε * (|z.im| + b') = ε * b' + ε * |z.im| by ring, Real.exp_add, neg_mul,
+            Real.exp_neg]
+          field_simp
+  calc ‖kerSol ε volume g z‖ * Real.exp (-ε * |z.im|)
+      ≤ (‖kerSol ε (volume.restrict Kc) (Kc.indicator g) z‖ +
+          ‖kerSol ε volume (Kcᶜ.indicator g) z‖) * Real.exp (-ε * |z.im|) := by
+        rw [hsplit]
+        gcongr
+        exact norm_add_le _ _
+    _ = ‖kerSol ε (volume.restrict Kc) (Kc.indicator g) z‖ * Real.exp (-ε * |z.im|) +
+          ‖kerSol ε volume (Kcᶜ.indicator g) z‖ * Real.exp (-ε * |z.im|) := add_mul _ _ _
+    _ < δ / 2 + δ / 2 := add_lt_add_of_lt_of_le hz (h2.trans hηC.le)
+    _ = δ := add_halves δ
 
 end OCS
