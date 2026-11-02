@@ -79,7 +79,7 @@ Standing notation: `0 < τ`, `Λ` interpolating; by M09/M10, `Λ` has an interpo
 
 **Overview of the changes with respect to the paper.**
 1. The per-point quantity `∫_1^A χ(λ ∈ square(x, s)) ds/s` is written in closed form as the **Jensen kernel** `k_A(Re λ − x, |Im λ|)`, `k_A(u, y) = log⁺(A/max(1, |u| + y))`; the square of Fig. 1 is `{|Re z − x| + |Im z| < s}`.
-2. The point removal: always remove the at most one point of `Λ` in `D(x, η/2)` and always add `Q + 2` points (no case distinction; the paper's "closest point" when `dist(x, Λ) < 1` does not work as stated, §3).
+2. The point removal: always remove the at most one point of `Λ` in `D(x, η/2)` and always add `Q + 2` points (no case distinction). The paper's "closest point" removal also works, with a uniform `δ = η/2` by separation (referee rv3); this variant is a simplification.
 3. The averaged kernel is bounded below by `2(A − 1) − 2y log A` for **all** `y ≥ 0` (§1.3); the paper's `S_1` correction term and its use of separation disappear.
 4. The final combination uses subadditivity of `D⁺`; (1) is proved with the explicit constant `C = 1/4`.
 
@@ -417,12 +417,7 @@ end OCS
 
 Checked against NOTEBOOK.md (N-01–N-27): N-12 (Lemmas 1, 2 quoted; real sequences in [B]) is not repeated.
 
-- **p. 404 (E/G), "If the distance from `x` to `Λ` is smaller than 1, we remove the point from `Λ` closest to `x`".** As stated this does not work.
-  - Several points of `Λ` may lie within distance 1 of `x` (separation only gives `η`).
-  - After removing the closest one, the next may still be at distance `< δ` for any prescribed `δ`, so Lemma 2 cannot be applied with a uniform `δ`.
-
-  **Fix.** Remove the (at most one, by `η`-separation) point of `Λ` in `D(x, η/2)`, and always add `Q + 2` points. Points of `Λ` at distance in `[η/2, 1)` are harmless: Jensen's integral starts at `s = 1`, i.e. each point contributes at most `log A` (Lemma 1.4.4). The case distinction at distance `1` is unnecessary.
-- **p. 404 (G), "we may add `Q + 1` real points … at most at distance 1 from `x`, and such that `Λ` plus the new `Q + 1` points constitute an interpolating sequence".** Lemma 2 needs the new points at distance `≥ δ` from `x`, from `Λ` and from each other, with `δ` independent of `x`. This needs a pigeonhole argument (Lemma 1.4.1): `Q + 1 + N₀` equally spaced candidates in `[x + 1/2, x + 1]`, `N₀` bounding `#(Λ ∩ D(x, 2))`. Lemma 1 is applied `Q + 1` (or `Q + 2`) times, each time with Lemma 2 for the current constant: `K_{j+1} = (1 + 2K_j)/C(δ, K_j, τ)`.
+- **p. 404 (S), "we remove the point from `Λ` closest to `x`".** This works as printed: if `λ₀` is the closest point (distance `d₀`), every other point is at distance `≥ max(d₀, η − d₀) ≥ η/2` from `x` (`η` the separation constant), so Lemma 2 applies with a uniform `δ`. (An earlier version of this note claimed a gap; withdrawn after referee rv3.) The formalization removes the at most one point in `D(x, η/2)` and always adds `Q + 2` points, which avoids a case distinction.
 - **p. 404 (G), the Jensen step.** `log|f(x)| = 0`; each added point, at distance `≤ 1`, contributes `≥ log A`; `(1/2π)∫ log|f(x + Ae^{iθ})| dθ ≤ log M + τA(1/2π)∫|sin θ| dθ = log M + 2τA/π` (Phragmén–Lindelöf). So `C = log M`. In the removal case, `(Q + 2) log A − log A = (Q + 1) log A`, the removed point counting at most `log A`.
 - **p. 404 (T, notation).** `n_Λ(x, s)` and `m_Λ(x, s)`: the subscript is `Λ` (not `A`); `m_Λ(x, s)` counts points in the square `{|Re z − x| + |Im z| < s}` inscribed in `D(x, s)` (Fig. 1).
 - **p. 405 (S), the averaged kernel.** The paper's lower bound `∫_1^A 2(1 − |Im z|/s)⁺ ds ≥ 2A − 2(log A + 1)|Im z|` holds only for `|Im z| ≥ 1`; for `|Im z| < 1` it needs `−2`, which is the `S_1(x, R)` term on the right, bounded "because `Λ` is separated". The bound `∫_1^A 2(s − y)⁺ ds/s ≥ 2(A − 1) − 2y log A` holds for all `y ≥ 0` (`(s − y)⁺ ≥ s − y`) and removes both the `S_1` term and this use of separation (Lemma 1.2.5).

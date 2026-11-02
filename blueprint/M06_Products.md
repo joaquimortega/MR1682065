@@ -588,6 +588,19 @@ theorem exists_norm_blaschkeProd_ge_mul_iInf {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
 3. ENNReal bookkeeping in Lemma 1.20 (partition of `Λ` into dyadic annuli; `ENNReal.tsum` over `↥(Λ ∩ ball)` versus `↥Λ`).
 4. Lemma 1.22's counting in a strip needs a packing argument (disjoint discs), not yet in the project (M03 should provide "counting for separated sequences").
 
+## Implementation notes (canonical products)
+
+**Status (2026-11-02):** `Products/Canonical.lean` is complete: 0 `sorry`, all 22 frozen statements proved unchanged, axioms `propext`, `Classical.choice`, `Quot.sound` only; 489 lines (≈ 330 of proof, against the 470 estimated for §1.1–§1.4).
+
+**Helper declarations** (all in `Canonical.lean`): `IsGenusOneData.ne_zero`, `genusOneFactor_eq_zero_iff`, `differentiable_genusOneFactor`, `norm_genusOneFactor_sub_one_le`, `norm_log_one_sub_add_le`, `summable_subtype_union`, `genusOneBound`, `IsGenusOneData.summable_genusOneBound`, `.eventually_small`, `.eventually_norm_sub_one_le`, `.eventually_norm_log_le`, `.summable_norm_sub_one`, `.summable_log`, `exp_canonicalLog_of_notMem`, `conjEquivOfSymm` (+ `_apply`), `tendstoLocallyUniformlyOn_canonicalLog`.
+
+**Deviations from §1.**
+- *Lemma 1.2.* Proved in the pointwise form `|f − 1| ≤ 9|w|² + 2|e|` for `w = z/a`, `e = z(c_a − a⁻¹)`, `|w| ≤ 1`, `|e| ≤ 1` (`|e^e| ≤ e < 3`), instead of the factor `e^{R|d|}`. On `closedBall 0 R` this gives the majorant `genusOneBound Z c R a = 9R²|a|⁻² + 2R|c_a − a⁻¹|` for all but finitely many `a` (both smallness conditions hold cofinitely since the two series converge). Everything (local uniform convergence, multipliability, nonvanishing off `Z`) is fed by `∀ᶠ a in cofinite` bounds; no `sup_a |d_a|` is needed.
+- *Lemma 1.6.* `hasSum_log_norm_canonicalProd` goes through the logarithm: `exp_canonicalLog_of_notMem` (`exp(canonicalLog) = P` for every `z ∉ Z`, no slit-plane hypothesis, from `HasSum.cexp` and `Complex.exp_log`), then real parts (`Complex.hasSum_re`, `Complex.log_re`, `Complex.norm_exp`). No `Real.rexp_tsum_eq_tprod`.
+- *Lemma 1.11(2).* `differentiableOn_tsum_of_summable_norm` needs a bound for *every* term; instead the partial sums of `canonicalLog` converge locally uniformly on all of `ℂ` (`tendstoUniformlyOn_tsum_of_cofinite_eventually`, which accepts cofinite bounds), and `TendstoLocallyUniformlyOn.differentiableOn` on `Ω` uses the slit-plane hypothesis only for holomorphy of the finite partial sums (`DifferentiableAt.clog`).
+- *Lemma 1.5.* `canonicalProd_eq_mul` uses `Multipliable.tprod_union_disjoint` for `Z = {a} ∪ (Z ∖ {a})`, not `tprod_eq_mul_tprod_ite`.
+- `canonicalLog_conj` does not use its hypothesis `h` (`Complex.conj_tsum` holds unconditionally); silenced with `have _ := h` (I-02).
+
 ## Implementation notes (Blaschke products)
 
 **Status (2026-11-02):** `Products/Blaschke.lean` and `Products/BlaschkeCarleson.lean` are sorry-free and axiom-clean (`propext`, `Classical.choice`, `Quot.sound`); no frozen statement changed. Helper file `Products/BlaschkeAux.lean` (Carleson tools on top of M03). Size: `Blaschke.lean` 767 lines, `BlaschkeCarleson.lean` 320, `BlaschkeAux.lean` 144 (≈ 1230 in total, against the 1000 estimated for §1.5–§1.9).

@@ -482,3 +482,31 @@ theorem theoremOCS : TheoremOCS
 3. *The comparator statements* `lemma4`, `theoremOCS` are fixed. Both follow from `lemma4_strong` without further analysis.
 
 Total estimate for M05: 1500–1800 lines.
+
+### Implementation record (M05b: `Upper.lean`, `Main.lean`, `WeakAux.lean`)
+
+Done; no `sorry` in these three files (1073 lines: `Upper` 571, `Main` 324, `WeakAux` 178). `theoremOCS` depends on `sorryAx` only through M03, M04 and `Kernel.lean` declarations.
+
+- **I-a (`WeakAux.lean`).** `Weak.lean` belongs to M05a. The facts used by the assembly are proved in `Lemma4/WeakAux.lean` with the same statements and the suffix `_aux`: `continuousOn_reflectFun_aux`, `tendsto_reflectFun_aux`, `dbar_reflectFun_aux`, `IsWeakDbarSolMeasure.reflect_aux`, `.add_aux`, `.differentiableOn_aux`, plus `measurable_reflectFun_aux`. Once `Weak.lean` is proved, delete `WeakAux.lean` and revert these names in `Main.lean`. All helper names in `WeakAux.lean` carry the suffix `_aux`, to avoid clashes with M05a. The two helpers `norm_reflectFun_le_one_aux` and `integrable_testFun_mul_aux` would then move to `Main.lean` or `Weak.lean`.
+- **I-b (risk 2 resolved).** `Complex.conjLIE.measurePreserving` is accepted as `MeasurePreserving (starRingEnd ℂ) volume volume`. `MeasurableEmbedding (starRingEnd ℂ)` comes from `Complex.conjLIE.toHomeomorph.measurableEmbedding`. `reflect` needs no integrability: `integral_conj`, `MeasurePreserving.integral_comp`, `MeasurableEmbedding.integral_map`. Local integrability of `reflectFun u` uses `locallyIntegrable_iff` and `MeasurePreserving.integrableOn_comp_preimage`.
+- **I-c (`exists_norm_dbar_cutoff_le`).** Proved by real-translation invariance instead of computing `χ'`: `dbar_comp_sub` gives `∂̄φ(z) = ∂̄φ(i Im z)`. Then `∂̄φ` is continuous on the compact segment `i[1, 2]` and vanishes elsewhere.
+- **I-d (factored lemmas).** `upperG_decay` (`|g| ≤ D/|z|²` for `|z| ≥ R`, with `D ≥ 0`, `R ≥ 1`) and `upperG_bounded` (via `norm_upperG_le` with `K = ρ(ℂ)`) are each used three times: integrability, growth, continuity. `integrableOn_strip_inv_one_add_sq` is the Poisson bound for `vol|_{1 ≤ Im ≤ 2}` (`s = 0`, `t = 1`).
+- **I-e (lower piece).** The compact set for `conj_*(ν|_{Im ≤ −10})` is the preimage `conj⁻¹(L ∩ {Im ≤ −10})` rather than the image, so `Measure.map_apply` applies directly. Compactness: `Set.image_eq_preimage_of_inverse`.
+- **I-f (constant).** `lemma4Sol_real_le` uses `C = max(e^{10ε}/π, (6e^{10ε}/(πε))·e^{10ε}K + 2C₊)`. This is §1.5's constant (`e^{20ε}` written as a product).
+- **I-g (unused hypotheses, frozen statements).** `integral_upperTheta` does not use `hε, hL, hσ, hσ1, hβ`. The pointwise identity on `L` suffices. `ae_ten_le_im_expImMeasure` and `integral_upperTheta` carry an auto-included, unused `[IsFiniteMeasure ν]`. These are linter warnings only.
+- **I-h (Lean technique).** In `upperSol_isWeakDbarSolMeasure` the pointwise identity `(u₂ − u₃)∂̄α = v₁∂̄β − gα − u₃∂̄α` is stated with the explicit test function `β = fun w ↦ φ(w) e^{−iεw} α(w)`, not with `set` abbreviations. This keeps the `ring` atoms syntactic. `∂̄β` is `dbar_upperTest`.
+- **Mathlib v4.35 renames met.** `Set.mem_setOf_eq` is deprecated (use `Set.mem_ofPred_eq`). `ofReal_norm_eq_enorm` became `ofReal_norm`. `push_neg` became `push Not`. `mul_le_mul_left'` and `ContinuousAt.continuousOn` are absent (use `gcongr` and `continuousOn_of_forall_continuousAt`).
+
+### 4.1 Implementation status: `Kernel.lean`, `Weak.lean` (M05a, branch `impl/impl-m05a`)
+
+All declarations of `Lemma4/Kernel.lean` and `Lemma4/Weak.lean` are proved (no `sorry`; 743 + 169 lines). `#print axioms`: only `propext`, `Classical.choice`, `Quot.sound`, except that `enorm_kerSol_real_le`, `continuous_kerSol_volume` and `tendsto_kerSol_volume` inherit `sorryAx` from M03 (`IsCarlesonLarge.lintegral_tail_le`, `isCarlesonWith_volume_strip`) until M03 is merged.
+
+Helper lemmas (public, namespace `OCS`):
+- `Kernel.lean`: `norm_csin_le_exp`, `norm_ccos_le_exp`, `norm_csin_le_mul_exp` (`|sin a| ≤ e^{|Im a|}`, `|cos a| ≤ e^{|Im a|}`, `|sin a| ≤ |a|e^{|Im a|}`; named so as not to clash with M02's `norm_sin_le_exp_abs_im`), `norm_sinKernel_eq`, `abs_im_ofReal_mul`, `enorm_sinKernel_le_inv`, `enorm_sinKernel_le_inv_sq` (the two kernel bounds in `ℝ≥0∞` form), `continuousAt_sinKernel` (`w ≠ 0`), `lintegral_sinKernel_sub_le` (uniform local bound `C_Q`), `aestronglyMeasurable_sinKernel_prod`, `lintegral_lintegral_sinKernel_le` (Tonelli bound `∫_Q∫|kθ| ≤ C_Q‖θ‖₁`), `ofReal_inv_norm_le`, `enorm_le_coe_of_norm_le`, `measurableSet_strip`, `lintegral_sinKernel_strip_le` (`∫_{a≤Im w≤a'} |k| ≤ e^{εB}(2 + 12(a'−a)/(πε))`), `lintegral_sinKernel_sub_strip_le` (translated version, `≤ e^{ε(|Im z|+b)}(2 + 24b/(πε))`), `lintegral_enorm_sinKernel_sub_mul_le`, `integrable_sinKernel_sub_mul`, `norm_kerSol_volume_le` (uniform bound for `kerSol ε volume θ`, `|θ| ≤ M` carried by `|Im| ≤ b`).
+- `Weak.lean`: `tendsto_starRingEnd_cocompact`, `volume_preserving_conj` (`Complex.conjLIE.measurePreserving` works directly: risk 2 did not materialise), `measurableEmbedding_starRingEnd`, `reflectFun_locallyIntegrable`. (Names chosen to avoid clashing with the stopgap copies in M05b's `WeakAux.lean`, which can be deleted after the merge.)
+
+Deviations from §1:
+- 1.2.3 (`continuousOn_kerSol`): the radius is taken from `Metric.isOpen_iff` on `Lᶜ` instead of `dist(z₀, L)/2` (no `L.Nonempty` needed).
+- 1.2.6 (`continuous_kerSol_volume`): as planned (`integral_sub_left_eq_self`, dominated by `M|k|1_{|Im w|≤B}`); the strip integral is `lintegral_sinKernel_strip_le` with `a = −B`, `a' = B`.
+- 1.2.7 (`tendsto_kerSol_volume`): instead of the explicit bound `M·πR²·4/(πε|z|²)` for the compact part, split `g = 1_{D̄(0,R)} g + 1_{D̄(0,R)ᶜ} g`; the first part is `kerSol ε (vol|_{D̄(0,R)}) (1_{D̄(0,R)} g)` (by `kerSol_volume_eq_restrict`) and `tendsto_kerSol` applies to it; the second is `≤ η e^{εb}(2 + 24b/(πε))` uniformly by `norm_kerSol_volume_le`. A negative `b` is replaced by `max b 0`.
+- `tendsto_kerSol` does not use its hypothesis `hθ` (the bound `‖∫f dν‖ ≤ C ν(ℂ)` needs no measurability), and `kerSol_volume_eq_restrict` does not use `hS` (`setIntegral_eq_integral_of_forall_compl_eq_zero` needs no measurability); both are harmless (unused-variable linter warnings on frozen statements).
