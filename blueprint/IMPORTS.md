@@ -52,6 +52,7 @@ instances; `sorry` counts the `sorry` tokens outside comments.
 | M13 | `Sufficiency/HADensity.lean` | 2 | 0 | `Sufficiency/HAAux` |
 | M13 | `Sufficiency/HAPerturb.lean` | 2 | 0 | `Sufficiency/HAAux` |
 | M14 | `Sufficiency/Theorem1.lean` | 26 | 0 | `Sufficiency/HA`, `Lemma4/Main`, `Bernstein/NormalFamily`, `Foundations/Weyl`, `Foundations/HoloKernel`, `Interpolation/Basic` |
+| M16 | `Beurling/WeakLimits.lean` | 34 | 0 | `Necessity/SepCarleson`, `Bernstein/NormalFamily`, `Carleson/Sequences` |
 | Main | `Main.lean` | 1 | 0 | `Necessity/Density`, `Sufficiency/Theorem1`, `Lemma3/Main`, `Lemma4/Main`, `Sampling/Density`, `Interpolation/Basic` |
 
 ## Modules
@@ -73,9 +74,10 @@ instances; `sorry` counts the `sorry` tokens outside comments.
 | M12 | Potentials | 2 | 121 | 0 | M07 |
 | M13 | The function H | 4 | 29 | 0 | M12 |
 | M14 | Sufficiency | 1 | 26 | 0 | M05, M09, M13 |
+| M16 | Weak limits | 1 | 34 | 0 | M10 |
 | Main | Theorem 1 assembly | 1 | 1 | 0 | M11, M14 |
 
-Total: 45 files, 1022 declarations, 0 `sorry`.
+Total: 46 files, 1056 declarations, 0 `sorry`.
 
 ## Dependency graph (transitive reduction)
 
@@ -95,6 +97,7 @@ M11   ← M10
 M12   ← M07
 M13   ← M12
 M14   ← M05, M09, M13
+M16   ← M10
 Main  ← M11, M14
 ```
 
@@ -116,5 +119,6 @@ M11   ← M00, M01, M02, M03, M06, M08, M09, M10
 M12   ← M00, M01, M03, M06, M07
 M13   ← M00, M01, M03, M06, M07, M12
 M14   ← M00, M01, M02, M03, M04, M05, M06, M07, M09, M12, M13
+M16   ← M00, M01, M02, M03, M06, M08, M09, M10
 Main  ← M00, M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14
 ```

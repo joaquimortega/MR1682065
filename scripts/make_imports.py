@@ -24,6 +24,7 @@ MODULES = [  # (module, title, file prefixes relative to OrtegaCerdaSeip/)
     ("M12", "Potentials", ["Sufficiency/Potentials", "Sufficiency/PoissonIntegrals"]),
     ("M13", "The function H", ["Sufficiency/HA", "Sufficiency/HAAux", "Sufficiency/HADensity", "Sufficiency/HAPerturb"]),
     ("M14", "Sufficiency", ["Sufficiency/Theorem1"]),
+    ("M16", "Weak limits", ["Beurling/WeakLimits"]),
     ("Main", "Theorem 1 assembly", ["Main"]),
 ]
 

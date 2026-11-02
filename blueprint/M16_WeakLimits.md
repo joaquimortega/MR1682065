@@ -176,4 +176,103 @@ theorem encard_inter_rect_le_ulimSet (hs : 0 < s) (hsep : ∀ i, IsESep (Λ i) s
 
 ## 6. Implementation notes
 
-(To be filled in by the implementer.)
+File `OrtegaCerdaSeip/Beurling/WeakLimits.lean` (≈640 lines, no `sorry`; `#print axioms` gives only
+`propext`, `Classical.choice`, `Quot.sound`). Imports `Necessity/SepCarleson` (M10),
+`Bernstein/NormalFamily` (M02) and `Carleson/Sequences` (M03, for `encard_inter_ball_le`). Added to
+`OrtegaCerdaSeip.lean`, and as module `M16` to `scripts/make_imports.py` (`blueprint/IMPORTS.md`
+regenerated).
+
+**Variables.** Throughout §§2–5: `{ι : Type*} {𝒰 : Ultrafilter ι} {Λ : ι → Set ℂ}` (implicit, in
+this order, before the other arguments); §1: `{Λ : Set ℂ} {s : ℝ}`. Every signature of the
+blueprint is kept **verbatim** (argument order and names), except where noted below.
+
+### Declarations
+
+§1 Euclidean separation
+- `def IsESep (Λ : Set ℂ) (s : ℝ) : Prop := ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → s ≤ ‖a - b‖` — unfolds to the
+  hypothesis of `encard_inter_ball_le`, `encard_inter_rect_le` (M03), `card_inter_ball_two_le` (M11).
+- `sigmaDist_le_norm_sub (z ζ : ℂ) : sigmaDist z ζ ≤ ‖z - ζ‖`
+- `IsSeparated.exists_isESep (h : IsSeparated Λ) : ∃ s > 0, IsESep Λ s`
+- `IsESep.mono (h : IsESep Λ s) {s'} (hs' : s' ≤ s) : IsESep Λ s'` *(new)*
+- `IsESep.subset (h : IsESep Λ s) {Λ'} (hsub : Λ' ⊆ Λ) : IsESep Λ' s` *(new)*
+- `IsESep.eq_of_norm_sub_lt (h : IsESep Λ s) {a b z} (ha : a ∈ Λ) (hb : b ∈ Λ) (haz : ‖a - z‖ < s / 2)
+  (hbz : ‖b - z‖ < s / 2) : a = b` *(new; the uniqueness step of 2.4, 4.1, 5.1; apply it to
+  `ulimSet` with `isESep_ulimSet` to see that distinct limit points have distinct partners)*
+- `IsESep.translate (h : IsESep Λ s) (t : ℝ) : IsESep ((· - (t : ℂ)) '' Λ) s`
+- `IsInterpolatingWithConst.isESep {τ K} (hτ : 0 ≤ τ) (h : IsInterpolatingWithConst τ Λ K) :
+  IsESep Λ (1 / (4 * K * Real.exp (2 * τ)))`
+- `IsESep.finite_inter_ball (h : IsESep Λ s) (hs : 0 < s) (c : ℂ) (R : ℝ) : (Λ ∩ closedBall c R).Finite`
+- `IsESep.countable (h : IsESep Λ s) (hs : 0 < s) : Λ.Countable`
+
+§2 Limit sets
+- `def ulimSet {ι} (𝒰 : Ultrafilter ι) (Λ : ι → Set ℂ) : Set ℂ :=
+  {z | ∀ ε > 0, ∀ᶠ i in (𝒰 : Filter ι), ∃ w ∈ Λ i, ‖w - z‖ < ε}`
+- W1 `eventually_exists_near_of_mem_ulimSet {z} (hz : z ∈ ulimSet 𝒰 Λ) {ε} (hε : 0 < ε) :
+  ∀ᶠ i in (𝒰 : Filter ι), ∃ w ∈ Λ i, ‖w - z‖ < ε` (it is `hz ε hε`)
+- W2 `eventually_forall_exists_ulimSet (R : ℝ) {ε} (hε : 0 < ε) :
+  ∀ᶠ i in (𝒰 : Filter ι), ∀ w ∈ Λ i, ‖w‖ ≤ R → ∃ z ∈ ulimSet 𝒰 Λ, ‖w - z‖ < ε`
+- 2.3 `isESep_ulimSet (_hs : 0 < s) (h : ∀ i, IsESep (Λ i) s) : IsESep (ulimSet 𝒰 Λ) s`
+- 2.4 `exists_partner (hs : 0 < s) (hsep : ∀ i, IsESep (Λ i) s) {z} (hz : z ∈ ulimSet 𝒰 Λ) :
+  ∃ p : ι → ℂ, Tendsto p (𝒰 : Filter ι) (𝓝 z) ∧ ∀ᶠ i in (𝒰 : Filter ι), p i ∈ Λ i ∧
+  ‖p i - z‖ < s / 2 ∧ ∀ w ∈ Λ i, ‖w - z‖ < s / 2 → w = p i`
+- 2.4 `eventually_existsUnique_near_of_mem_ulimSet (hsep : ∀ i, IsESep (Λ i) s) {z}
+  (hz : z ∈ ulimSet 𝒰 Λ) {ε} (hε : 0 < ε) (hεs : ε ≤ s / 2) :
+  ∀ᶠ i in (𝒰 : Filter ι), ∃! w, w ∈ Λ i ∧ ‖w - z‖ < ε`
+- 2.5 `le_norm_sub_of_mem_ulimSet {c : ℂ} {δ : ℝ} (h : ∀ i, ∀ w ∈ Λ i, δ ≤ ‖w - c‖) :
+  ∀ z ∈ ulimSet 𝒰 Λ, δ ≤ ‖z - c‖`
+- 2.6 (closedness) is not formalized (not needed).
+
+§3 Limits of functions
+- 3.1 `eq_zero_on_ulimSet_of_tendsto {τ M} (hτ : 0 ≤ τ) {F : ι → ℂ → ℂ} {f}
+  (hF : ∀ i, MemBernstein τ (F i)) (hM : ∀ i, ∀ x : ℝ, ‖F i x‖ ≤ M)
+  (hlim : ∀ z ∈ ulimSet 𝒰 Λ, Tendsto (fun i ↦ F i z) (𝒰 : Filter ι) (𝓝 (f z)))
+  (hsmall : ∀ η > 0, ∀ᶠ i in (𝒰 : Filter ι), ∀ w ∈ Λ i, ‖F i w‖ * Real.exp (-τ * |w.im|) ≤ η) :
+  ∀ z ∈ ulimSet 𝒰 Λ, f z = 0`
+- 3.2 `exists_memBernstein_eq_zero_on_ulimSet` — verbatim as in §3. For the fixed type (M19) use
+  `(τi := fun _ ↦ τ) (T := τ) (fun _ ↦ ⟨le_rfl, le_rfl⟩) tendsto_const_nhds` (checked to elaborate).
+- 3.1′ *(new, for M18 §2 Step 4)* `eventually_norm_mul_exp_le_of_eq_zero_on_ulimSet {τ L}
+  (hτ : 0 ≤ τ) {g} (hg : MemBernstein τ g) (hL : ∀ x : ℝ, ‖g x‖ ≤ L)
+  (h0 : ∀ z ∈ ulimSet 𝒰 Λ, g z = 0) (R : ℝ) {η} (hη : 0 < η) :
+  ∀ᶠ i in (𝒰 : Filter ι), ∀ w ∈ Λ i, ‖w‖ ≤ R → ‖g w‖ * Real.exp (-τ * |w.im|) ≤ η`
+- 3.3 `exists_witness_of_not_isSamplingConst {τ} {Λ : Set ℂ} (hτ : 0 ≤ τ) {C : ℝ≥0} (hC : 0 < C)
+  (h : ¬ IsSamplingConst τ Λ C) : ∃ (f : ℂ → ℂ) (x₀ : ℝ), MemBernstein τ f ∧ (∀ x : ℝ, ‖f x‖ ≤ 1) ∧
+  1 / 2 ≤ ‖f x₀‖ ∧ ∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ 2 / C` (the binder types of `f`, `x₀`
+  are explicit: `∃ f x₀` would make `x₀ : ℂ`; `2 / C` is `2 / (C : ℝ)`; the proof gives `1/C`).
+- 3.3, translated *(new)*: `exists_witness_zero_of_not_isSamplingConst` — same hypotheses, conclusion
+  `∃ (f : ℂ → ℂ) (x₀ : ℝ), MemBernstein τ f ∧ (∀ x : ℝ, ‖f x‖ ≤ 1) ∧ 1 / 2 ≤ ‖f 0‖ ∧
+  ∀ w ∈ (· - (x₀ : ℂ)) '' Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ 2 / C`. This is the form M17 §4 and
+  M19 §2 use (`F_m = f_m(· + x_m)`, `Λ_m = Λ − x_m`).
+- Translation invariance (all for real `t`, with the image `(· - (t : ℂ)) '' Λ`):
+  `IsSamplingConst.translate (h : IsSamplingConst τ Λ C) (t : ℝ)`,
+  `IsInterpolatingWithConst.translate (h : IsInterpolatingWithConst τ Λ K) (t : ℝ)`,
+  `encard_translate_inter_rect (Λ) (x t r A : ℝ) :
+  ((· - (x : ℂ)) '' Λ ∩ rect t r A).encard = (Λ ∩ rect (t + x) r A).encard`,
+  `nMinus_translate (Λ) (x A r : ℝ)`, `nPlus_translate`, `lowerDensity_translate (Λ) (x : ℝ)`,
+  `upperDensity_translate`; helpers `rect_subset_rect (ht : t' ≤ t) (hr : t + r ≤ t' + r')
+  (hA : A ≤ A') : rect t r A ⊆ rect t' r' A'` and `mem_rect_sub_ofReal_iff :
+  z - (x : ℂ) ∈ rect t r A ↔ z ∈ rect (t + x) r A`.
+
+§4 `isInterpolatingWithConst_ulimSet` — verbatim.
+
+§5
+- 5.1 `encard_inter_rect_le_ulimSet (_hs : 0 < s) …` — verbatim otherwise.
+- 5.2 `ofReal_mul_le_encard_inter_rect_ulimSet (hs : 0 < s) (hsep : ∀ i, IsESep (Λ i) s)
+  {A d r₀ : ℝ} (hd : 0 ≤ d)
+  (hcount : ∀ i, ∀ t : ℝ, ∀ r ≥ r₀, ENNReal.ofReal (d * r) ≤ (Λ i ∩ rect t r A).encard) :
+  ∀ t : ℝ, ∀ r ≥ r₀ + 1, ENNReal.ofReal (d * (r - 1)) ≤ (ulimSet 𝒰 Λ ∩ rect t r (A + 1)).encard`
+  (the counting form of M19's `eq_zero_of_dense_zeros`; `d ≥ 0` instead of `d > 0`).
+
+### Deviations from the sketch, and proof notes
+
+- `isESep_ulimSet` and `encard_inter_rect_le_ulimSet`: the hypothesis `0 < s` is not needed (it
+  follows from `η ≤ s/2`, resp. is irrelevant). It is kept, as `_hs`, so that positional calls in the
+  style of the blueprint work.
+- Lemma 3.2 is proved at type `T` throughout, not with the "weights within a factor `e^T`" argument:
+  `e^{-T|Im w|} ≤ e^{-τ_i|Im w|}` turns the smallness hypothesis into the one of Lemma 3.1 at type
+  `T`, and the bound `|g(z)| ≤ e^{τ|Im z|}` comes from `‖F i z‖ ≤ e^{τ_i|Im z|}` in the limit.
+- Lemma 3.1 asks for pointwise convergence only on the limit set.
+- Lemma 4.1: the datum `a_i` of the sketch does not depend on `i`; it is one function `b` on `ℂ`
+  (choice of the unique nearby limit point via `Exists.choose`). The identity `f(z) = a(z)` uses
+  `TendstoLocallyUniformly.tendsto_comp` at the partners `p_i → z` (no derivative bound needed).
+- Lemma 2.6 (closedness) is omitted.
+
