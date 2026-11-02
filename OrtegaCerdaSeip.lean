@@ -46,4 +46,5 @@ import OrtegaCerdaSeip.Sufficiency.Theorem1
 import OrtegaCerdaSeip.Beurling.Representation
 import OrtegaCerdaSeip.Beurling.WeakLimits
 import OrtegaCerdaSeip.Beurling.Stability
+import OrtegaCerdaSeip.Beurling.Lemma2
 import OrtegaCerdaSeip.Main

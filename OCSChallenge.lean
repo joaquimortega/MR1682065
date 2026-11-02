@@ -184,10 +184,15 @@ def TheoremOCS : Prop :=
 /-! ## Main results -/
 
 /-- **Theorem 1** (p. 401). A sequence `Λ` is interpolating for `𝓑_τ` if and only if it is
-separated, satisfies the two-sided Carleson condition, and `D⁺(Λ) < τ/π`.  The necessity of the
-density condition uses Beurling's Lemma 2, which the paper quotes without proof; it is an explicit
-hypothesis. -/
-theorem theorem1 (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
+separated, satisfies the two-sided Carleson condition, and `D⁺(Λ) < τ/π`. -/
+theorem theorem1 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
+    IsInterpolating τ Λ ↔
+      IsSeparated Λ ∧ IsTwoSidedCarlesonSeq Λ ∧ upperDensity Λ < ENNReal.ofReal (τ / Real.pi) := by
+  sorry
+
+/-- **Theorem 1** along the paper's route: the necessity of the density condition from Beurling's
+Lemma 2, taken as a hypothesis (it is proved: `beurling_lemma2`). -/
+theorem theorem1_of_beurlingLemma2 (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
     IsInterpolating τ Λ ↔
       IsSeparated Λ ∧ IsTwoSidedCarlesonSeq Λ ∧ upperDensity Λ < ENNReal.ofReal (τ / Real.pi) := by
   sorry
@@ -203,10 +208,15 @@ theorem theorem1_necessity_separated_carleson {τ : ℝ} (hτ : 0 < τ) (Λ : Se
     (h : IsInterpolating τ Λ) : IsSeparated Λ ∧ IsTwoSidedCarlesonSeq Λ := by
   sorry
 
-/-- **Theorem 1, necessity of the density condition** (§2, pp. 403–405), assuming Beurling's
-Lemma 2. -/
-theorem theorem1_necessity_density (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ)
+/-- **Theorem 1, necessity of the density condition** (§2, pp. 403–405). -/
+theorem theorem1_necessity_density {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ)
     (h : IsInterpolating τ Λ) : upperDensity Λ < ENNReal.ofReal (τ / Real.pi) := by
+  sorry
+
+/-- **Theorem 1, necessity of the density condition**, the paper's proof (§2, pp. 403–405), from
+Beurling's Lemma 2 taken as a hypothesis. -/
+theorem theorem1_necessity_density_of_beurlingLemma2 (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ)
+    (Λ : Set ℂ) (h : IsInterpolating τ Λ) : upperDensity Λ < ENNReal.ofReal (τ / Real.pi) := by
   sorry
 
 /-- **Lemma 3** (the multiplier lemma, p. 405).  `m ≃ 1` is written `a ≤ m ≤ b` with `a > 0`;
@@ -262,11 +272,40 @@ theorem theorem2_necessity_le {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSa
     ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ ENNReal.ofReal (τ / Real.pi) ≤ lowerDensity Λ' := by
   sorry
 
-/-- **Theorem 2, necessity** (§6), as printed (`D⁻(Λ') > τ/π`), assuming Beurling's stability
-theorem [B, Thm 4], which the paper quotes. -/
-theorem theorem2_necessity (hB : BeurlingStability) {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ)
-    (h : IsSampling τ Λ) :
+/-- **Theorem 2, necessity** (§6), as printed: `D⁻(Λ') > τ/π`. -/
+theorem theorem2_necessity {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampling τ Λ) :
     ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ' := by
+  sorry
+
+/-- **Theorem 2, necessity**, the paper's proof (§6), from Beurling's stability theorem
+[B, Thm 4] taken as a hypothesis (it is proved: `beurling_stability`). -/
+theorem theorem2_necessity_of_beurlingStability (hB : BeurlingStability) {τ : ℝ} (hτ : 0 < τ)
+    (Λ : Set ℂ) (h : IsSampling τ Λ) :
+    ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ' := by
+  sorry
+
+/-- **Theorem 2, sufficiency** (p. 413; the paper omits the proof, "in essence identical to
+Beurling's"): a sequence containing a separated subsequence with `D⁻(Λ') > τ/π` is sampling. -/
+theorem theorem2_sufficiency {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) {Λ' : Set ℂ} (hsub : Λ' ⊆ Λ)
+    (hsep : IsSeparated Λ') (hd : ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ') :
+    IsSampling τ Λ := by
+  sorry
+
+/-- **Theorem 2** (p. 413). `Λ` is sampling for `𝓑_τ` if and only if it contains a separated
+subsequence `Λ'` with `D⁻(Λ') > τ/π`. -/
+theorem theorem2 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
+    IsSampling τ Λ ↔
+      ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ' := by
+  sorry
+
+/-- **Beurling's Lemma 2** ([B, p. 353], Beurling's Lemma 5; paper, p. 403) for complex
+sequences, quoted without proof in the paper. -/
+theorem beurling_lemma2 : BeurlingLemma2 := by
+  sorry
+
+/-- **Beurling's stability theorem** ([B, Theorem 4, p. 345]; paper, p. 413) for complex
+sequences, quoted without proof in the paper. -/
+theorem beurling_stability : BeurlingStability := by
   sorry
 
 end OCS

@@ -56,7 +56,8 @@ instances; `sorry` counts the `sorry` tokens outside comments.
 | M16 | `Beurling/WeakLimits.lean` | 34 | 0 | `Necessity/SepCarleson`, `Bernstein/NormalFamily`, `Carleson/Sequences` |
 | M17 | `Beurling/Representation.lean` | 17 | 0 | `Bernstein/Sinc`, `Interpolation/Basic`, `Sampling/Lemma5` |
 | M17 | `Beurling/Stability.lean` | 14 | 0 | `Beurling/Representation`, `Beurling/WeakLimits`, `Sampling/Density` |
-| Main | `Main.lean` | 1 | 0 | `Necessity/Density`, `Sufficiency/Theorem1`, `Lemma3/Main`, `Lemma4/Main`, `Sampling/Density`, `Interpolation/Basic` |
+| M18 | `Beurling/Lemma2.lean` | 6 | 0 | `Beurling/Stability`, `Necessity/Density` |
+| Main | `Main.lean` | 3 | 0 | `Necessity/Density`, `Sufficiency/Theorem1`, `Lemma3/Main`, `Lemma4/Main`, `Sampling/Density`, `Interpolation/Basic`, `Beurling/Lemma2`, `Sampling/Sufficiency` |
 
 ## Modules
 
@@ -80,10 +81,10 @@ instances; `sorry` counts the `sorry` tokens outside comments.
 | M14 | Sufficiency | 1 | 26 | 0 | M05, M09, M13 |
 | M16 | Weak limits | 1 | 34 | 0 | M10 |
 | M17 | Beurling's stability theorem | 2 | 31 | 0 | M16 |
-| M18 | Beurling's Lemma 2 | 0 | 0 | 0 | Mathlib |
-| Main | Theorem 1 assembly | 1 | 1 | 0 | M11, M14 |
+| M18 | Beurling's Lemma 2 | 1 | 6 | 0 | M11, M17 |
+| Main | Theorem 1 assembly | 1 | 3 | 0 | M14, M18, M19 |
 
-Total: 49 files, 1098 declarations, 0 `sorry`.
+Total: 50 files, 1106 declarations, 0 `sorry`.
 
 ## Dependency graph (transitive reduction)
 
@@ -106,8 +107,8 @@ M13   ← M12
 M14   ← M05, M09, M13
 M16   ← M10
 M17   ← M16
-M18   ← Mathlib
-Main  ← M11, M14
+M18   ← M11, M17
+Main  ← M14, M18, M19
 ```
 
 Full (transitive) dependencies:
@@ -131,6 +132,6 @@ M13   ← M00, M01, M03, M06, M07, M12
 M14   ← M00, M01, M02, M03, M04, M05, M06, M07, M09, M12, M13
 M16   ← M00, M01, M02, M03, M06, M08, M09, M10
 M17   ← M00, M01, M02, M03, M06, M08, M09, M10, M16
-M18   ← 
-Main  ← M00, M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14
+M18   ← M00, M01, M02, M03, M06, M08, M09, M10, M11, M16, M17
+Main  ← M00, M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14, M16, M17, M18, M19
 ```
