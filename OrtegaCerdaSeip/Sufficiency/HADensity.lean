@@ -21,7 +21,7 @@ noncomputable section
 namespace OCS
 
 /-- `∫⁻_T g d(Σ c_λ δ_λ) = Σ_λ c_λ 1_T(λ) g(λ)`. -/
-theorem lintegral_diracSum_restrict (Λ : Set ℂ) (c : ℂ → ℝ≥0∞) {T : Set ℂ}
+private theorem lintegral_diracSum_restrict (Λ : Set ℂ) (c : ℂ → ℝ≥0∞) {T : Set ℂ}
     (hT : MeasurableSet T) (g : ℂ → ℝ≥0∞) :
     ∫⁻ w in T, g w ∂(diracSum Λ c) = ∑' w : Λ, c w * T.indicator g w := by
   rw [← lintegral_indicator hT, diracSum, lintegral_sum_measure]
@@ -29,12 +29,12 @@ theorem lintegral_diracSum_restrict (Λ : Set ℂ) (c : ℂ → ℝ≥0∞) {T :
   rw [lintegral_smul_measure, lintegral_dirac, smul_eq_mul]
 
 /-- Sums over `Λ ∩ T` as sums over `Λ` of indicators. -/
-theorem tsum_inter_eq_tsum_indicator (Λ T : Set ℂ) (f : ℂ → ℝ≥0∞) :
+private theorem tsum_inter_eq_tsum_indicator (Λ T : Set ℂ) (f : ℂ → ℝ≥0∞) :
     ∑' w : ↥(Λ ∩ T), f w = ∑' w : Λ, T.indicator f w := by
   rw [tsum_subtype (Λ ∩ T) f, tsum_subtype Λ (T.indicator f), indicator_indicator]
 
 /-- `P_{|η|}(t − ξ) = (1/π) |η| / |t − λ|²`. -/
-theorem poissonKer_abs_im_eq (w : ℂ) (t : ℝ) :
+private theorem poissonKer_abs_im_eq (w : ℂ) (t : ℝ) :
     poissonKer |w.im| w.re t = 1 / Real.pi * (|w.im| * (1 / ‖(t : ℂ) - w‖ ^ 2)) := by
   have h : ‖(t : ℂ) - w‖ ^ 2 = (t - w.re) ^ 2 + |w.im| ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_apply, sq_abs]
@@ -90,12 +90,12 @@ theorem ennreal_tsum_poissonKer_high_le {Λ : Set ℂ} (hC : IsTwoSidedCarlesonS
 /-! ## The density step -/
 
 /-- Counting: `Σ_{w ∈ S} c 1_T(w) = #(S ∩ T) c`. -/
-theorem tsum_indicator_const_eq (S T : Set ℂ) (c : ℝ≥0∞) :
+private theorem tsum_indicator_const_eq (S T : Set ℂ) (c : ℝ≥0∞) :
     ∑' w : S, T.indicator (fun _ ↦ c) w = ((S ∩ T).encard : ℝ≥0∞) * c := by
   rw [← tsum_inter_eq_tsum_indicator S T (fun _ ↦ c), ENNReal.tsum_set_const]
 
 /-- From `D⁺(Λ) < d`: `#(Λ ∩ rect s r A) ≤ d r` for `r ≥ r₀`. -/
-theorem exists_encard_inter_rect_le {Λ : Set ℂ} {A d : ℝ}
+private theorem exists_encard_inter_rect_le {Λ : Set ℂ} {A d : ℝ}
     (hd : upperDensity Λ < ENNReal.ofReal d) :
     ∃ r₀ : ℝ, 0 < r₀ ∧ ∀ r : ℝ, r₀ ≤ r → ∀ s : ℝ,
       ((Λ ∩ rect s r A).encard : ℝ≥0∞) ≤ ENNReal.ofReal (d * r) := by
@@ -113,11 +113,11 @@ theorem exists_encard_inter_rect_le {Λ : Set ℂ} {A d : ℝ}
     _ = ENNReal.ofReal (d * r) := (ENNReal.ofReal_mul' hr0.le).symm
 
 /-- The block index `n(w) = ⌊|Re w − t|/L⌋₊`. -/
-def densBlock (t L : ℝ) (w : ℂ) : ℕ :=
+private def densBlock (t L : ℝ) (w : ℂ) : ℕ :=
   ⌊|w.re - t| / L⌋₊
 
 /-- A block meets two rectangles of length `L + 1`. -/
-theorem encard_inter_densBlock_le {Λ : Set ℂ} {A d L t : ℝ} (hL : 0 < L) (r₀ : ℝ)
+private theorem encard_inter_densBlock_le {Λ : Set ℂ} {A d L t : ℝ} (hL : 0 < L) (r₀ : ℝ)
     (hr₀ : r₀ ≤ L + 1)
     (hcount : ∀ r : ℝ, r₀ ≤ r → ∀ s : ℝ,
       ((Λ ∩ rect s r A).encard : ℝ≥0∞) ≤ ENNReal.ofReal (d * r)) (n : ℕ) :
@@ -145,7 +145,7 @@ theorem encard_inter_densBlock_le {Λ : Set ℂ} {A d L t : ℝ} (hL : 0 < L) (r
     _ ≤ _ := add_le_add (hcount _ hr₀ _) (hcount _ hr₀ _)
 
 /-- The pointwise bound `P_{|η|+R}(t − ξ) ≤ (1 + A/R) R/(π((nL)² + R²))`, `n = n(w)`. -/
-theorem poissonKer_le_densBlock {A R L t : ℝ} (hR : 0 < R) (hL : 0 < L) {w : ℂ}
+private theorem poissonKer_le_densBlock {A R L t : ℝ} (hR : 0 < R) (hL : 0 < L) {w : ℂ}
     (hw : |w.im| < A) :
     poissonKer (|w.im| + R) w.re t ≤
       (1 + A / R) * R / (Real.pi * (((densBlock t L w : ℝ) * L) ^ 2 + R ^ 2)) := by
@@ -166,7 +166,7 @@ theorem poissonKer_le_densBlock {A R L t : ℝ} (hR : 0 < R) (hL : 0 < L) {w : �
   nlinarith
 
 /-- The lattice sum `Σ_n (1 + A/R) R/(π((nL)² + R²)) ≤ (1 + A/R)(1/(πR) + 1/(2L))`. -/
-theorem summable_tsum_densBlock_le {A R L : ℝ} (hA : 0 < A) (hR : 0 < R) (hL : 0 < L) :
+private theorem summable_tsum_densBlock_le {A R L : ℝ} (hA : 0 < A) (hR : 0 < R) (hL : 0 < L) :
     Summable (fun n : ℕ ↦ (1 + A / R) * R / (Real.pi * (((n : ℝ) * L) ^ 2 + R ^ 2))) ∧
       ∑' n : ℕ, (1 + A / R) * R / (Real.pi * (((n : ℝ) * L) ^ 2 + R ^ 2)) ≤
         (1 + A / R) * (1 / (Real.pi * R) + 1 / (2 * L)) := by
@@ -198,7 +198,7 @@ theorem summable_tsum_densBlock_le {A R L : ℝ} (hA : 0 < A) (hR : 0 < R) (hL :
   linarith
 
 /-- The final choice of `L` and `R` (real arithmetic). -/
-theorem densBlock_arith {A d e L R : ℝ} (hA : 0 < A) (hd : 0 < d) (he : 0 < e) (hL1 : 1 ≤ L)
+private theorem densBlock_arith {A d e L R : ℝ} (hA : 0 < A) (hd : 0 < d) (he : 0 < e) (hL1 : 1 ≤ L)
     (hLd : 2 * d / e ≤ L) (hRB : max A L ≤ R) (hRe : max A L * (3 * (2 * d + e) / e) ≤ R) :
     (1 + A / R) * (1 / (Real.pi * R) + 1 / (2 * L)) * (2 * (d * (L + 1))) ≤ d + e := by
   have hπ := Real.pi_gt_three

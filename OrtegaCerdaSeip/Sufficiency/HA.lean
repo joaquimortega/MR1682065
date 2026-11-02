@@ -262,46 +262,44 @@ theorem exists_perturbation (Γ : Set ℝ) {Λ : Set ℂ} (hsep : IsSeparated Λ
 
 /-! ### Indexing `Γ` and `Γ̃` by `ℤ` -/
 
-/-- `γ̃_j = γ_j + iδ(γ_j)`, `γ_j = multBary m j`. -/
-def pertPt (m δ : ℝ → ℝ) (j : ℤ) : ℂ :=
-  (multBary m j : ℂ) + (δ (multBary m j) : ℂ) * I
+-- `pertPt m δ j = γ_j + iδ(γ_j)` (`γ_j = multBary m j`) is defined in `HAPerturb.lean`.
 
-theorem pertPt_re (m δ : ℝ → ℝ) (j : ℤ) : (pertPt m δ j).re = multBary m j := by
+private theorem pertPt_re (m δ : ℝ → ℝ) (j : ℤ) : (pertPt m δ j).re = multBary m j := by
   simp [pertPt]
 
-theorem perturbedGammaC_eq_range (m δ : ℝ → ℝ) :
+private theorem perturbedGammaC_eq_range (m δ : ℝ → ℝ) :
     perturbedGammaC m δ = range (pertPt m δ) := by
   simp only [perturbedGammaC, multGamma, ← range_comp]
   rfl
 
-theorem multGammaC_eq_range (m : ℝ → ℝ) :
+private theorem multGammaC_eq_range (m : ℝ → ℝ) :
     multGammaC m = range fun j : ℤ ↦ (multBary m j : ℂ) := by
   simp only [multGammaC, multGamma, ← range_comp]
   rfl
 
-theorem injective_pertPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (δ : ℝ → ℝ) :
+private theorem injective_pertPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (δ : ℝ → ℝ) :
     Function.Injective (pertPt m δ) := fun j k h ↦ by
   have := congrArg Complex.re h
   rw [pertPt_re, pertPt_re] at this
   exact (strictMono_multBary hw).injective this
 
-theorem injective_ofReal_multBary {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+private theorem injective_ofReal_multBary {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     Function.Injective fun j : ℤ ↦ (multBary m j : ℂ) := fun _ _ h ↦
   (strictMono_multBary hw).injective (Complex.ofReal_injective h)
 
-theorem multBary_ne_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+private theorem multBary_ne_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     multBary m j ≠ 0 := fun h ↦ zero_notMem_multGamma hw ⟨j, h⟩
 
-theorem pertPt_ne_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (δ : ℝ → ℝ) (j : ℤ) :
+private theorem pertPt_ne_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (δ : ℝ → ℝ) (j : ℤ) :
     pertPt m δ j ≠ 0 := fun h ↦ multBary_ne_zero hw j (by rw [← pertPt_re m δ, h, zero_re])
 
-theorem abs_multBary_le_norm_pertPt (m δ : ℝ → ℝ) (j : ℤ) :
+private theorem abs_multBary_le_norm_pertPt (m δ : ℝ → ℝ) (j : ℤ) :
     |multBary m j| ≤ ‖pertPt m δ j‖ := by
   rw [← pertPt_re m δ j]
   exact Complex.abs_re_le_norm _
 
 /-- `log|γ̃_j| − log|γ_j| ≤ δ²/(2γ_j²) ≤ γ_j⁻²/8`, and it is `≥ 0`. -/
-theorem log_norm_pertPt_sub_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+private theorem log_norm_pertPt_sub_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (j : ℤ) :
     0 ≤ Real.log ‖pertPt m δ j‖ - Real.log ‖(multBary m j : ℂ)‖ ∧
       Real.log ‖pertPt m δ j‖ - Real.log ‖(multBary m j : ℂ)‖ ≤ 1 / 8 * (multBary m j)⁻¹ ^ 2 := by
@@ -381,7 +379,7 @@ theorem differentiable_perturbedF {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeig
   fun_prop
 
 /-- Reindexing a canonical product over `range f` by `ℤ`. -/
-theorem hasProd_canonicalProd_range {f : ℤ → ℂ} (hf : Function.Injective f) {c : ℂ → ℂ}
+private theorem hasProd_canonicalProd_range {f : ℤ → ℂ} (hf : Function.Injective f) {c : ℂ → ℂ}
     (h : IsGenusOneData (range f) c) (z : ℂ) :
     HasProd (fun j ↦ genusOneFactor (f j) (c (f j)) z) (canonicalProd (range f) c z) := by
   have := (multipliable_genusOneFactor h z).hasProd
@@ -389,7 +387,7 @@ theorem hasProd_canonicalProd_range {f : ℤ → ℂ} (hf : Function.Injective f
   exact this
 
 /-- Reindexing `log|P(z)|` over `range f` by `ℤ`. -/
-theorem hasSum_log_norm_canonicalProd_range {f : ℤ → ℂ} (hf : Function.Injective f)
+private theorem hasSum_log_norm_canonicalProd_range {f : ℤ → ℂ} (hf : Function.Injective f)
     {c : ℂ → ℂ} (h : IsGenusOneData (range f) c) {z : ℂ} (hz : z ∉ range f) :
     HasSum (fun j ↦ Real.log ‖1 - z / f j‖ + (z * c (f j)).re)
       (Real.log ‖canonicalProd (range f) c z‖) := by
@@ -399,7 +397,7 @@ theorem hasSum_log_norm_canonicalProd_range {f : ℤ → ℂ} (hf : Function.Inj
 
 /-- `(1 − z/γ̃)/(1 − z/γ) − 1 = z(γ̃ − γ)/(γ̃(γ − z))`, of modulus `≤ |z| γ⁻²` once
 `|γ| > 2|z| + 1`. -/
-theorem norm_pert_ratio_sub_one_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+private theorem norm_pert_ratio_sub_one_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) {z : ℂ} {j : ℤ}
     (hj : 2 * ‖z‖ + 1 < |multBary m j|) :
     ‖(1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)) - 1‖ ≤
@@ -445,7 +443,7 @@ theorem norm_pert_ratio_sub_one_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWei
   nlinarith [abs_nonneg (δ (multBary m j))]
 
 /-- The ratios `(1 − z/γ̃_j)/(1 − z/γ_j)` form an absolutely convergent product. -/
-theorem multipliable_pert_ratio {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+private theorem multipliable_pert_ratio {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (z : ℂ) :
     Multipliable fun j : ℤ ↦ (1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)) := by
   have hsum := summable_multBary_inv_sq hw
@@ -505,7 +503,7 @@ theorem perturbedF_eq_mul_tprod {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight
 
 /-- **Lemma 3's estimates (2) and (3) in one formula** (blueprint Lemma 1.5):
 `log|F(z)| − U(z) = log min(1, dist(z, Γ)) + O(1)` off `Γ`. -/
-theorem exists_abs_log_norm_multF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+private theorem exists_abs_log_norm_multF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     (C : ℝ) :
     ∃ K : ℝ, ∀ z : ℂ, z ∉ multGammaC m →
       |Real.log ‖multF m C z‖ - multU m C z - Real.log (min 1 (infDist z (multGammaC m)))| ≤
