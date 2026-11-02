@@ -366,3 +366,24 @@ Low to moderate.
 - The only nontrivial analysis is the closedness of `bernsteinWeighted` (locally uniform limits), which Mathlib supports directly, and Phragmén–Lindelöf (M02, still `sorry` there).
 - The open mapping step is bookkeeping with `lp`, `Submodule` coercions and `LinearMap.mkContinuous`; the risk is elaboration friction, not mathematics.
 - **Doubts about the main statements.** `beurling_lemma1` (comparator statement) is true as stated: no hypothesis `x ∉ Λ` is needed, `0 ≤ K` is assumed (it is also automatic), and `Λ = ∅` is consistent with the junk value `K(∅) = 0` (§1.2).
+
+### 4.4 Implementation record (branch `impl/impl-m09`, 2026-11-02)
+
+All 15 `sorry`s of `Interpolation/{Basic,OpenMapping}.lean` are proved (11 + 4). No frozen statement was changed: `scripts/check_statements.py reviewed-m09-m11 .` prints `OK`. Axioms of `beurling_lemma1` and `exists_isInterpolatingWithConst`: `propext`, `Classical.choice`, `Quot.sound` only. Size: 450 lines in the two files (265 inserted), against the estimate of ≈ 435.
+
+**Reused.** Referee rv3's scratch proofs, essentially verbatim: `T1.lean` for `beurling_lemma1` (`hc1 : c ≤ 1` moved into the `hKM` step) and `T2.lean` for `exists_isInterpolatingWithConst` (`dif_pos` → `↓reduceDIte`, `haveI` → `have`).
+
+**Helpers added** (in `OCS`, `Basic.lean`):
+- `norm_mul_exp_le_of_add_ofReal_mul_I`. It is the weight bound under a vertical shift, `|c| e^{−τ|Im(w + ia)|} ≤ M ⇒ |c| e^{−τ|Im w|} ≤ M e^{τ|a|}` (`abs_add_le`, `nlinarith`), and is shared by Lemmas 1.4.1 and 1.4.2.
+- `isInterpolatingWithConst_empty_iff : IsInterpolatingWithConst τ ∅ K ↔ K = 0`. This is the "only with `0`" of §1.1, from referee rv3's `T1.lean` (`M = −1`).
+
+**Deviations from §1 / §4.1.**
+- §1.5.1–1.5.2 (half-planes): both are proved directly with the data `c(w) e^{∓iτw}` (`if a < Im w`), not through reflection. The weight bound is `e^{τ Im w} e^{−τ|Im w|} ≤ 1` (`Real.exp_le_one_iff`, `le_abs_self` / `neg_abs_le`). The final bounds are M02 `norm_mul_cexp_le_of_le_im` / `norm_mul_cexp_le_of_im_le`.
+- §1.6.2 (closedness): direct route. We use `isClosed_of_closure_subset` and `mem_closure_iff_seq_limit`, then `choose` the `f_n`. On a compact `L`, `IsCompact.isBounded.exists_norm_le` gives `|Im z| ≤ ‖z‖ ≤ R`, and `Metric.tendstoUniformlyOn_iff` with `BoundedContinuousFunction.dist_coe_le_dist` gives `|f_n(z) − F(z)| ≤ dist(u_n, g) e^{τR}`. Then come `tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_univ` and `TendstoLocallyUniformlyOn.differentiableOn`. Membership is M02 `memBernstein_of_norm_le` with the bound `‖g‖`. M02's `exists_tendsto_of_cauchy` is not used.
+- §1.6.3: `have := isClosed_bernsteinWeighted hτ; exact IsClosed.completeSpace_coe`. No `inferInstanceAs` is needed (the `Submodule` and `Set` coercions agree up to instance unification).
+- §1.6.1: `BoundedContinuousFunction.ofNormedAddCommGroup`; continuity by `fun_prop` once `hf.1.continuous` is in context.
+
+**Mathlib v4.35 pitfalls met.**
+- `if_pos` / `dif_pos` are deprecated (in favour of `ite_eq_left` / `dite_eq_left`). Inside `simp only`, use `hw, ↓reduceIte` / `hw, ↓reduceDIte`.
+- `intro x - h` is not accepted (the `-` pattern needs `rintro`).
+- The style linter `linter.style.haveILetI` flags `haveI` for a `Prop`. A plain `have` of an `IsClosed`/`CompleteSpace` hypothesis is picked up by instance search afterwards.
