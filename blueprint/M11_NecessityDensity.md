@@ -472,3 +472,32 @@ Moderate.
 - **Placement (1.4.1):** combinatorics, easy but fiddly.
 - **External hypothesis.** `BeurlingLemma2` is used as is (M00): with `δ = min(h, η/2)` for the final function and `δ = h` in the iteration, and the constants `k` produced by the iteration.
 - **Doubts about the main statement.** None found. `theorem1_necessity_density (hB : BeurlingLemma2)` is exactly the comparator statement; the proof uses `BeurlingLemma2` only through Lemmas 1.4.2–1.4.3, for complex `Λ` (as the paper does; cf. N-12 on [B] treating real sequences).
+
+### 4.5 Implementation record (branch `impl/impl-m11`, 2026-11-02)
+
+All 21 `sorry`s of `Necessity/Density.lean` are proved, including `theorem1_necessity_density`. No frozen statement was changed: `scripts/check_statements.py reviewed-m09-m11 .` prints `OK`. After merging `main` (M09 proved), every declaration up to and including `exists_sum_jensenKernel_le` and `sum_le_of_forall_sum_jensenKernel_le` depends only on `propext`, `Classical.choice` and `Quot.sound`. `exists_encard_inter_rect_le`, `exists_upperDensity_inter_strip_le` and `theorem1_necessity_density` also depend on `sorryAx`, only through M10 `theorem1_necessity_separated_carleson` (`Necessity/SepCarleson.lean`, still being proved in parallel). Size: 907 lines (724 inserted), against the estimate of ≈ 745.
+
+**Helpers added** (namespace `OCS`, all in `Density.lean`):
+- `intervalIntegrable_jensenKernel`, `integral_jensenKernel_zero` (`∫₀^A k_A(v, 0) dv = A − 1`), `integral_jensenKernel_zero_ge` (`∫₀^A k_A(u, y) du ≥ A − 1 − y log A`);
+- `circleMap_ofReal_im`, `integral_abs_sin_two_pi` (`∫₀^{2π} |sin| = 4`), `one_le_divisor_of_eq_zero` (the divisor of an entire `f ≢ 0` is `≥ 1` at a zero);
+- `card_inter_ball_two_le` (an `η`-separated set has at most `⌈(4/η + 1)²⌉₊` points in a disc of radius 2; M03 `encard_inter_ball_le`), `norm_ofReal_sub_ofReal`;
+- `sum_abs_im_le_of_subset_rect` (`Σ_F |Im λ| ≤ C(r/2 + A)` for a finite `F ⊆ Λ ∩ rect t r A`), `density_bound_le` (the real inequality `β_A ≤ τ/π − (log A)/(4A)` of 1.5.3).
+
+**Deviations from §1 / §4.2.**
+- 1.2.4: `continuous_jensenKernel` has no hypothesis on `A`. For `A = 0` the kernel is the constant `0`; for `A ≠ 0`, `Continuous.log`.
+- 1.2.5: neither the layer-cake route nor the three-case direct route. For `u, y ≥ 0`, `k_A(u, y) = k_A(u + y, 0)`, so `∫₀^A k_A(·, y) = ∫_y^{A+y} k_A(·, 0) ≥ ∫₀^A k_A(·, 0) − y log A` (nonnegativity, `k_A ≤ log A`), and `∫₀^A k_A(v, 0) dv = log A + ∫_1^A (log A − log v) dv = A − 1` (`integral_log`). No case split on `y`. Evenness by `intervalIntegral.integral_comp_neg`; the interval `[a, b]` is handled by `intervalIntegral.integral_comp_sub_left` and `integral_mono_interval`.
+- 1.3.3: the right side is computed with `Real.circleAverage_fun_add`, `Real.circleAverage_const`, `Real.circleAverage_fun_smul`; integrability by `ContinuousOn.circleIntegrable'` and `MeromorphicOn.circleIntegrable_log_norm`.
+- 1.4.1: `m = N + N₀ + 1` candidates (the `+ 1` keeps `m ≥ 1` when `N = N₀ = 0`), `h = 1/(4m)`. The bad candidates inject into `Λ ∩ D(x, 2)` through a `choose`n witness (`Finset.card_le_card_of_injOn`); `Finset.le_card_sdiff`, `Finset.exists_subset_card_eq`.
+- 1.4.3: `f = φ(x)⁻¹ φ`, `M = 1/C` (`inv_anti₀`).
+- 1.4.4: `Λ' = Λ ∩ {w : η/2 ≤ |x − w|}` (the same set as `Λ ∖ D(x, η/2)`). The zero set is `F' ∪ P`, with `F'` the points of `F` with `η/2 ≤ |x − w| ≤ A`. The points of `F` with `|x − w| < η/2` form a filter of card `≤ 1` (`Finset.card_le_one`).
+- 1.5.2: no integer `Q`: `N = ⌈C⌉₊ + 2` with `C : ℝ≥0` the Carleson constant of the definition (`IsTwoSidedCarlesonSeq` is used directly, not through `ofReal_mul_encard_le`). The Carleson sum is compared with the finite sum by `tsum_subtype` and `ENNReal.sum_le_tsum`.
+- 1.5.4: `A = max A₀ (max (exp(2K_C + 1)) (K_C/(τ/π) + 1))`. The combination step is referee rv3's `T1.lean`, verbatim except `Set.inter_union_diff` → `Set.inter_union_sdiff`.
+
+**Mathlib v4.35 pitfalls met.**
+- `le_add_of_forall_lt` needs an `AddCommGroup`, so it does not apply to `ℝ≥0∞`; `ennreal_limsup_add_le` uses `ENNReal.le_of_forall_pos_le_add` and `ENNReal.lt_add_right` instead.
+- The divisor lemmas are `MeromorphicOn.AnalyticOnNhd.divisor_apply` and `MeromorphicOn.AnalyticOnNhd.divisor_nonneg`. The order is finite by `AnalyticOnNhd.analyticOrderAt_ne_top_of_isPreconnected` (on `univ`).
+- `ContinuousOn.circleIntegrable'` asks for continuity on `sphere c |R|` (no sign condition on `R`); the circle-average lemmas live in namespace `Real`.
+- `rw [Finset.sum_filter]` rewrites the *first* filtered sum of the goal; pass the predicate explicitly.
+- `Finset.card_nsmul_le_sum _ _ _ h` gets stuck on `AddLeftMono ?m`; give `s`, `f`, `n` explicitly.
+- `exact_mod_cast encard_le_encard fun z hz ↦ ⟨…⟩` fails (the anonymous constructor has no expected type); state the inclusion as a `have` first.
+- `Set.inter_union_diff` is deprecated in favour of `Set.inter_union_sdiff`.
