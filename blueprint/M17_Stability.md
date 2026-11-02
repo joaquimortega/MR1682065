@@ -1,0 +1,190 @@
+# M17 — Beurling's stability theorem for complex sequences
+
+**Lean files** (namespace `OCS`):
+- `OrtegaCerdaSeip/Beurling/Representation.lean`: decaying approximants and the Hahn–Banach representation of point evaluations (§§1–2);
+- `OrtegaCerdaSeip/Beurling/Stability.lean`: the sampling constant passes to weak limits, **`beurling_stability : BeurlingStability`**, removing a point, and the unconditional `theorem2_necessity` (§§3–6).
+
+**Source.** Beurling, *Collected Works* vol. 2, Ch. IV §1 (pp. 341–345):
+- Lemma 1: weak* limits of representing measures;
+- Theorem 1: `K(E, Λ) ≤ liminf K(E, Λ_n)`;
+- Lemma 2: `k ≤ K ≤ k`, sampling ⟺ balayage;
+- Theorem 3: `K < ∞` ⟺ every weak limit is a uniqueness set;
+- **Theorem 4**: `K(E, Λ) < ∞ ⇒ K(E_ε, Λ) < ∞`, the stability theorem.
+
+The paper (p. 413) quotes the complex-sequence form of Theorem 4 without proof. It is the `Prop` `BeurlingStability` of `Defs.lean`.
+
+**The new idea (record in NOTEBOOK).** Beurling's duality goes through Fourier–Stieltjes transforms: balayage of measures onto `Λ`, with conditions (α) and (β) (spectral synthesis for an interval). Neither is available in Mathlib, and for complex `Λ` the "measures" would be Poisson-type kernels. What the proof of Theorem 4 actually needs is weaker:
+
+  *a sampling sequence with constant `C` represents each point evaluation `f ↦ f(x₀)` on the **decaying** functions of `𝓑_τ` by an `ℓ¹(Λ)` vector of norm `≤ C`.*
+
+This follows from Hahn–Banach on `ℓ^∞(Λ)`, with no Fourier analysis. Decaying functions are dense in `𝓑_τ` in the sense of bounded pointwise convergence (§1), so the representation passes to weak limits by dominated convergence (§3).
+
+**Depends on:** M16 (all of it), M02 (`MemBernstein.norm_le`, `MemBernstein.norm_mul_exp_le`, `MemBernstein.iSup_eq`, `MemBernstein.abs_sub_le`, `IsExpTypeLE.comp_const_mul`, `MemBernstein.mul`), `Bernstein/Sinc.lean` (`csinc`, `norm_csinc_le_exp_abs_im`, `norm_csinc_le_div`, `memBernstein_csinc`, `differentiable_csinc`), M08 (`IsSamplingConst`, `IsSamplingConst.norm_mul_exp_le`, `theorem2_necessity` to be renamed, see §6). Mathlib: `exists_extension_norm_eq` (Hahn–Banach, `Analysis/Normed/Module/HahnBanach` or `Analysis/NormedSpace/HahnBanach/Extension.lean`), `lp`, `lp.single`, `ContinuousLinearMap.le_opNorm`, `LinearMap.mkContinuous`, `Summable.of_norm_bounded`, `tendsto_tsum_of_dominated_convergence`, `Finset.sum_le_sum`.
+
+**Exported to:** M18 (`beurling_stability`, `IsSamplingConst.diff_singleton`), M19 (`theorem2_necessity`).
+
+---
+
+## 1. Decaying functions and approximants
+
+`f ∈ 𝓑_τ` is **decaying** if `|f(z)| e^{-τ|Im z|} → 0` as `z → ∞`.
+
+```lean
+def IsDecaying (τ : ℝ) (f : ℂ → ℂ) : Prop :=
+  Tendsto (fun z ↦ ‖f z‖ * Real.exp (-τ * |z.im|)) (cocompact ℂ) (𝓝 0)
+```
+
+**Lemma 1.1 (approximants).** Let `τ > 0`, `f ∈ 𝓑_τ`, `|f| ≤ M` on `ℝ`. For `j ≥ 1` (natural) put
+
+  `f_j(z) = f((1 − 1/j) z) · csinc(τ z/(2j))²`.
+
+1. `f_j ∈ 𝓑_τ`, with type `(1 − 1/j)τ + 2·τ/(2j) = τ` (`IsExpTypeLE.comp_const_mul`, `memBernstein_csinc`, `MemBernstein.mul`).
+2. `|f_j(z)| e^{-τ|Im z|} ≤ M` for all `z`, by Phragmén–Lindelöf for `f` at type `(1−1/j)τ` and `|csinc w| ≤ e^{|Im w|}`.
+3. `|f_j(z)| e^{-τ|Im z|} ≤ M · (2j/(τ|z|))²` for `z ≠ 0`, by `norm_csinc_le_div`. So `f_j` is decaying.
+4. `f_j(z) → f(z)` for every `z` as `j → ∞` (continuity of `f` and of `csinc` at `0`, `csinc 0 = 1`).
+
+```lean
+def decayApprox (τ : ℝ) (f : ℂ → ℂ) (j : ℕ) (z : ℂ) : ℂ :=
+  f ((1 - 1 / ((j : ℝ) + 1) : ℝ) * z) * csinc ((τ / (2 * ((j : ℝ) + 1)) : ℝ) * z) ^ 2
+theorem memBernstein_decayApprox (hτ : 0 < τ) (hf : MemBernstein τ f) (j : ℕ) :
+    MemBernstein τ (decayApprox τ f j)
+theorem norm_decayApprox_mul_exp_le (hτ : 0 < τ) (hf : MemBernstein τ f) {M : ℝ}
+    (hM : ∀ x : ℝ, ‖f x‖ ≤ M) (j : ℕ) (z : ℂ) :
+    ‖decayApprox τ f j z‖ * Real.exp (-τ * |z.im|) ≤ M
+theorem isDecaying_decayApprox (hτ : 0 < τ) (hf : MemBernstein τ f) (j : ℕ) :
+    IsDecaying τ (decayApprox τ f j)
+theorem tendsto_decayApprox (hf : MemBernstein τ f) (z : ℂ) :
+    Tendsto (fun j ↦ decayApprox τ f j z) atTop (𝓝 (f z))
+```
+
+(Indexing by `j + 1` avoids division by zero. Any sequence of types `τ_j ↑ τ`, plus a `csinc²` factor of type `τ − τ_j`, works.)
+
+## 2. Representation of point evaluations (Hahn–Banach)
+
+**Lemma 2.1.** Let `τ > 0`, `Λ` with `IsESep Λ s` (`s > 0`), `IsSamplingConst τ Λ C`, and `x₀ ∈ ℂ`. There is `a : ℂ → ℂ`, zero off `Λ`, with:
+- (i) `∑_{λ∈F} |a(λ)| ≤ C` for every finite `F ⊆ Λ`, so `a` is summable on `Λ` with `∑ |a| ≤ C`;
+- (ii) for every **decaying** `f ∈ 𝓑_τ`: `f(x₀) e^{-τ|Im x₀|} = ∑'_{λ ∈ Λ} a(λ) f(λ) e^{-τ|Im λ|}`.
+
+Only real `x₀` is needed (then the left weight is `1`).
+
+*Proof.*
+- **The space.** `E = ℓ^∞(Λ)` = `lp (fun _ : Λ ↦ ℂ) ∞`. For `f ∈ 𝓑_τ`, `R f := (f(λ) e^{-τ|Im λ|})_{λ∈Λ} ∈ E`, bounded by `sup_ℝ |f|` (`MemBernstein.norm_mul_exp_le`).
+- **The subspace.** `V := {R f : f ∈ 𝓑_τ decaying}`, a `ℂ`-submodule. Decaying functions in `𝓑_τ` form a submodule: sums and scalar multiples; `memBernstein_zero`.
+- **The functional.** `L(R f) := f(x₀)`. It is well defined and bounded: `|f(x₀)| ≤ sup_ℂ |f| e^{-τ|Im|} ≤ C ‖R f‖_∞` by `IsSamplingConst.norm_mul_exp_le` (with `B = ‖Rf‖_∞`). So `R f = R g ⇒ f(x₀) = g(x₀)`, and `‖L‖ ≤ C`. Lean construction: define `L` on `V` through `LinearMap` on the domain submodule of decaying functions, factored through `R`. Or prove the general lemma *"if `|φ x| ≤ C ‖T x‖` for linear `T : X → E`, `φ : X → ℂ`, then there is `ψ : E →L[ℂ] ℂ` with `‖ψ‖ ≤ C` and `φ = ψ ∘ T`"*: apply Hahn–Banach on `LinearMap.range T`, with `φ` descended via `LinearMap.quotKerEquivRange` or by choice of preimages (linearity from the bound, since `T x = 0 ⇒ φ x = 0`).
+- **Hahn–Banach** (`exists_extension_norm_eq`) gives `ψ : E →L[ℂ] ℂ`, `‖ψ‖ ≤ C`, `ψ = L` on `V`.
+- **Coefficients.** `a(λ) := ψ(e_λ)`, where `e_λ = lp.single ∞ λ 1`.
+  - (i) For finite `F`, `v := ∑_{λ∈F} conj(sgn a(λ)) e_λ` has `‖v‖_∞ ≤ 1`, so `∑_F |a(λ)| = ψ(v) ≤ C`.
+  - (ii) Let `f` be decaying and `ε > 0`. The set `F_ε := {λ ∈ Λ : |(R f)_λ| ≥ ε}` is finite, being bounded (decay) and separated (`IsESep.finite_inter_ball`). The truncation `v_F := ∑_{λ∈F} (Rf)_λ e_λ` satisfies `‖Rf − v_F‖_∞ ≤ ε` for every finite `F ⊇ F_ε`. So `|f(x₀) − ∑_F a(λ)(Rf)_λ| = |ψ(Rf − v_F)| ≤ C ε`. Hence the finite sums converge to `f(x₀)` along `Finset` filters, which is `HasSum`. ∎
+
+```lean
+theorem IsSamplingConst.exists_representation (hτ : 0 < τ) {Λ : Set ℂ} {s : ℝ} (hs : 0 < s)
+    (hsep : IsESep Λ s) {C : ℝ≥0} (hC : IsSamplingConst τ Λ C) (x₀ : ℝ) :
+    ∃ a : Λ → ℂ, (∀ F : Finset Λ, ∑ w ∈ F, ‖a w‖ ≤ C) ∧
+      ∀ f, MemBernstein τ f → IsDecaying τ f →
+        HasSum (fun w : Λ ↦ a w * (f w * Real.exp (-τ * |(w : ℂ).im|))) (f x₀)
+```
+
+(The weight `Real.exp (-τ * |w.im|)` is a real number cast to `ℂ`. The implementer may prefer `(f w) * ((Real.exp _ : ℝ) : ℂ)`.)
+
+## 3. The sampling constant passes to weak limits (Beurling Ch. IV, Theorem 1 via Lemma 2)
+
+**Theorem 3.1.** Let `τ > 0`, `C ≥ 0`, `s > 0`, `Λ : ι → Set ℂ` with `IsESep (Λ i) s` and `IsSamplingConst τ (Λ i) C` for all `i`, and `𝒰` an ultrafilter on `ι`. Then `IsSamplingConst τ (ulimSet 𝒰 Λ) C`.
+
+Only the following consequence is used, and it may be stated instead: *if `g ∈ 𝓑_τ` vanishes on `ulimSet 𝒰 Λ` then `g = 0`.*
+
+*Proof.* Write `Λ* = ulimSet 𝒰 Λ` and `e(z) = e^{-τ|Im z|}`. Fix `x₀ ∈ ℝ`. By Lemma 2.1, for each `i` there are coefficients `a_i` on `Λ i`, with `∑|a_i| ≤ C`, representing evaluation at `x₀` on decaying functions.
+
+**Step 1 (limit coefficients).** For `z ∈ Λ*` let `b_i(z) := a_i(p_i(z))` if `z` has a partner `p_i(z) ∈ Λ i` within `s/2` (unique, M16 Lemma 2.4), and `0` otherwise. `|b_i(z)| ≤ C`, so `b(z) := lim_𝒰 b_i(z)` exists (compact disc). For finite `F ⊆ Λ*`, `∑_F |b| ≤ C`: for `𝒰`-many `i`, all `z ∈ F` have distinct partners, so `∑_F |b_i| ≤ C`; then pass to the limit.
+
+**Step 2 (representation on `Λ*` for decaying `f`).** Let `f ∈ 𝓑_τ` be decaying, `ε > 0`. Choose `R` with `|f(z)| e(z) ≤ ε` for `‖z‖ ≥ R − 1`. The set `F := Λ* ∩ closedBall 0 R` is finite. For `𝒰`-many `i`:
+- (a) every `z ∈ F` has a partner `p_i(z)` with `‖p_i(z) − z‖ < η` (`η ≤ min(s/2, 1)` to be chosen);
+- (b) every `λ ∈ Λ i` with `‖λ‖ ≤ R − 1` lies within `η` of some `z ∈ Λ*` (W2). That `z` has `‖z‖ < R`, so `z ∈ F` and `λ = p_i(z)`.
+
+Hence
+
+  `f(x₀) = ∑_{z∈F} b_i(z) f(p_i(z)) e(p_i(z)) + (∑ over λ ∈ Λ i that are not partners of points of F)`,
+
+and every term of the second sum has `‖λ‖ > R − 1`. So the second sum is `≤ C ε`. Let `i → 𝒰`: `f(p_i(z)) e(p_i(z)) → f(z) e(z)` (continuity) and `b_i(z) → b(z)`. Since `F` is finite,
+
+  `|f(x₀) − ∑_{z∈F} b(z) f(z) e(z)| ≤ C ε`.
+
+Every finite `F' ⊇ F` adds terms with `|f e| ≤ ε` and total `|b|`-mass `≤ C`, so `|f(x₀) − ∑_{F'} b f e| ≤ 2Cε`. Hence `HasSum (b · f e) f(x₀)` over `Λ*`.
+
+**Step 3 (all of `𝓑_τ`).** Let `f ∈ 𝓑_τ`, `|f| ≤ M` on `ℝ`, and `f_j` the approximants of Lemma 1.1. By Step 2, `f_j(x₀) = ∑_{z∈Λ*} b(z) f_j(z) e(z)`. As `j → ∞`:
+- `f_j(x₀) → f(x₀)`;
+- the series converges to `∑ b(z) f(z) e(z)` by dominated convergence for series (`tendsto_tsum_of_dominated_convergence`, domination `|b(z)| M`, summable).
+
+Hence `f(x₀) = ∑_{z ∈ Λ*} b(z) f(z) e(z)` and `|f(x₀)| ≤ C · sup_{Λ*} |f| e`. This holds for every real `x₀`, and `sup_ℂ |f| e = sup_ℝ |f|` (`MemBernstein.iSup_eq`), so `IsSamplingConst τ Λ* C`. ∎
+
+Note the order of limits: `i → 𝒰` first, with `j` fixed, then `j → ∞` *with fixed coefficients `b`*. This order is why the representation (a linear object) is needed. A direct attempt with suprema fails, because `f_j` and `f` differ on `Λ*` at distance `≈ j`. Record this in the NOTEBOOK.
+
+```lean
+theorem isSamplingConst_ulimSet (hτ : 0 < τ) {s : ℝ} (hs : 0 < s) {C : ℝ≥0}
+    (hsep : ∀ i, IsESep (Λ i) s) (hS : ∀ i, IsSamplingConst τ (Λ i) C) :
+    IsSamplingConst τ (ulimSet 𝒰 Λ) C
+theorem IsSamplingConst.eq_zero_of_eq_zero_on (hS : IsSamplingConst τ Λ C) (hτ : 0 ≤ τ)
+    (hg : MemBernstein τ g) (h0 : ∀ w ∈ Λ, g w = 0) : ∀ z, g z = 0
+```
+
+## 4. The stability theorem (Beurling Ch. IV, Theorem 4)
+
+**Theorem 4.1.** `BeurlingStability`: if `τ > 0`, `Λ` is separated and `IsSampling τ Λ`, then `IsSampling (τ + δ) Λ` for some `δ > 0`.
+
+*Proof.* Let `C` be a sampling constant (`C > 0`, since `Λ ≠ ∅`: a sampling set is nonempty because `f = 1` is in `𝓑_τ`), and `s > 0` a Euclidean separation constant (M16 §1). Suppose the theorem fails. Then for every `m ∈ ℕ`, `Λ` is not sampling for `𝓑_{τ + 1/(m+1)}` with constant `m + 1`. By M16 Lemma 3.3 there are `f_m ∈ 𝓑_{τ_m}` (`τ_m = τ + 1/(m+1)`) and `x_m ∈ ℝ` with `sup_ℝ |f_m| ≤ 1`, `|f_m(x_m)| ≥ 1/2` and `sup_Λ |f_m| e^{-τ_m|Im|} ≤ 2/(m+1)`.
+
+Put `F_m(z) = f_m(z + x_m)` and `Λ_m = Λ − x_m`. Then `|F_m(0)| ≥ 1/2` and `sup_{Λ_m} |F_m| e^{-τ_m|Im|} ≤ 2/(m+1)`.
+
+Take a free ultrafilter `𝒰 ≥ atTop` on `ℕ` (`Ultrafilter.exists_le`). Then `τ_m → τ` and `2/(m+1) → 0` along `𝒰`. M16 Lemma 3.2 gives `g ∈ 𝓑_τ` with `|g(0)| ≥ 1/2` and `g = 0` on `Λ* = ulimSet 𝒰 Λ_m`.
+
+Each `Λ_m` is `s`-separated and sampling for `𝓑_τ` with constant `C` (translation invariance, M16 §3). By Theorem 3.1, `Λ*` is sampling for `𝓑_τ`, so `g ≡ 0`. This contradicts `|g(0)| ≥ 1/2`. ∎
+
+```lean
+theorem beurling_stability : BeurlingStability
+```
+
+## 5. Removing a point
+
+**Lemma 5.1.** Let `τ, δ > 0`, `IsSamplingConst (τ + δ) Λ C`, `w₁ ∈ ℂ`. Then `Λ \ {w₁}` is sampling for `𝓑_τ`.
+
+*Proof.* Let `f ∈ 𝓑_τ`, `S := sup_ℝ |f| > 0`. Choose `x₀ ∈ ℝ` with `|f(x₀)| ≥ S/2`, and put `η := 1/(4τ)`. By the Lipschitz bound (`MemBernstein.abs_sub_le` on `ℝ`, constant `e^{2τ} S`; or `MemBernstein.norm_deriv_le`), `|f(x)| ≥ S/4` for `|x − x₀| ≤ η e^{-2τ}`. One of `x₀ ± η e^{-2τ}`, call it `x₁`, has `|x₁ − Re w₁| ≥ η e^{-2τ} =: η'`, hence `|x₁ − w₁| ≥ η'`. Put
+
+  `T(z) = csinc(δ (z − x₁)) · (z − w₁)/(x₁ − w₁)`.
+
+Then:
+- `T ∈ 𝓑_δ`: the type of `csinc(δ·)` is `δ`; multiplying by a linear polynomial keeps the type (`IsExpTypeLE.mul` with type `0` for the polynomial, via `IsExpTypeLE.of_bound` / an `ε`-argument);
+- on `ℝ`, `|T(x)| ≤ |csinc(δ(x−x₁))| (|x − x₁| + |x₁ − w₁|)/|x₁ − w₁| ≤ 1/(δη') + 1`, using `|csinc(w)|·|w| = |sin w| ≤ 1` for real `w`;
+- `T(x₁) = 1` and `T(w₁) = 0`.
+
+So `h := f T ∈ 𝓑_{τ+δ}`, `h(x₁) = f(x₁)`, and `h(w₁) = 0`. By sampling for `𝓑_{τ+δ}`,
+
+  `S/4 ≤ |h(x₁)| ≤ C sup_{λ∈Λ} |h(λ)| e^{-(τ+δ)|Im λ|} = C sup_{λ∈Λ∖{w₁}} |f(λ)| e^{-τ|Im λ|} · |T(λ)| e^{-δ|Im λ|}`,
+
+and `|T(λ)| e^{-δ|Im λ|} ≤ sup_ℝ |T|` (`MemBernstein.norm_mul_exp_le`). Hence `IsSamplingConst τ (Λ∖{w₁}) (4 C (1 + 1/(δη')))`. ∎
+
+```lean
+theorem IsSamplingConst.diff_singleton (hτ : 0 < τ) (hδ : 0 < δ) {C : ℝ≥0}
+    (h : IsSamplingConst (τ + δ) Λ C) (w₁ : ℂ) : IsSampling τ (Λ \ {w₁})
+/-- With `beurling_stability`: removing one point from a separated sampling set keeps it sampling. -/
+theorem IsSampling.diff_singleton (hτ : 0 < τ) (hsep : IsSeparated Λ) (h : IsSampling τ Λ)
+    (w₁ : ℂ) : IsSampling τ (Λ \ {w₁})
+```
+
+## 6. Unconditional Theorem 2, necessity
+
+Rename the conditional theorem in `Sampling/Density.lean`:
+- `theorem2_necessity (hB : BeurlingStability) …` becomes **`theorem2_necessity_of_beurlingStability`** (statement otherwise unchanged; it records the paper's route).
+
+Add in `Stability.lean`:
+
+```lean
+/-- **Theorem 2, necessity** (§6), as printed: `D⁻(Λ') > τ/π`. -/
+theorem theorem2_necessity {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampling τ Λ) :
+    ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ' :=
+  theorem2_necessity_of_beurlingStability beurling_stability hτ Λ h
+```
+
+`comparator/statements.lean` changes accordingly (see `blueprint/PHASE2.md` §4).
+
+## 7. Implementation notes
+
+(To be filled in by the implementer.)
