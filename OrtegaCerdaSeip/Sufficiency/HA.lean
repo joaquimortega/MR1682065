@@ -10,10 +10,12 @@ For `Λ` separated, two-sided Carleson, with `D⁺(Λ) < τ/π` and `Λ ∩ ℝ 
 shift, M14), we construct an entire `H` vanishing on `Λ` with
 `|H(z)| ≤ C e^{(τ−ε)|Im z|}` and `|H'(λ)| ≥ c e^{(τ−ε)|Im λ|}/(1 + |Im λ|)` (`exists_HA`).
 
-1. **Parameters** (`exists_suffParams`): `ε > 0` with `D⁺ < (τ − 4ε)/π`; `A` with
+1. **Parameters** (`exists_suffParams`): `ε = (τ − πD⁺)/4`, so `D⁺ = (τ − 4ε)/π`; `A` with
    `δ_A = Σ_{|η| ≥ A} P_{|η|}(· − ξ) ≤ ε/π` (Carleson, `exists_tsum_poissonKer_high_le`); `R` with
-   `Σ_{|η| < A} P_{|η|+R}(· − ξ) ≤ (τ − 3ε)/π` (density, `exists_tsum_poissonKer_low_le`).  Then
-   `m = suffWeight τ ε A R Λ` satisfies `ε/π ≤ m ≤ (τ − ε)/π` (`isMultWeight_suffWeight`).
+   `Σ_{|η| < A} P_{|η|+R}(· − ξ) ≤ D⁺ + ε/(2π) = (τ − 3.5ε)/π` (density,
+   `exists_tsum_poissonKer_low_le`).  Then `m = suffWeight τ ε A R Λ` satisfies
+   `ε/π ≤ m ≤ (τ − ε)/π` (`isMultWeight_suffWeight`).  Both Poisson bounds are proved in `ℝ≥0∞`
+   (`HADensity.lean`), which also gives the summability needed to split the sum.
 2. **Lemma 3** for `U = U_m` (M07: `multF m 0`, zero set `Γ = multGamma m`).
 3. **Perturbation of `Γ`** (p. 408): `γ ↦ γ + iδ_γ`, `|δ_γ| ≤ 1/2`, at distance `≥ d` from `Λ`
    (`exists_perturbation`); `F̃ = e^{−κz+β} ∏ (1 − z/(γ + iδ_γ)) e^{z/γ}` (`perturbedF`), which is
@@ -594,7 +596,7 @@ theorem exists_abs_log_norm_multF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsM
 
 /-- **Estimate (2)–(3) for `F̃`**: `log|F̃(z)| − U(z) = log min(1, dist(z, Γ̃)) + O(1)` off
 `Γ ∪ Γ̃` (from `multF_estimate_two`, `log_norm_multF_sub_multU_eq_multG`, `norm_multG_le` and a
-second-order estimate of `log|F̃/F|`). -/
+first-order estimate of `log|F̃/F|`, `HAPerturb.lean`). -/
 theorem exists_abs_log_norm_perturbedF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (C : ℝ) :
     ∃ K : ℝ, ∀ z : ℂ, z ∉ multGammaC m → z ∉ perturbedGammaC m δ →

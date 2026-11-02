@@ -326,3 +326,21 @@ theorem exists_HA {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ} (hsep : IsSeparated �
 2. Lemma 1.2 needs `ℝ≥0∞` manipulations of `limsup` and the layer-cake formula for a counting measure.
 3. Lemma 1.11 transfers M06 to the lower half-plane by reflection; M06's lower-half-plane API is partial (only holomorphy, `|B| ≤ 1`, zeros), so the reflection is done by hand (`blaschkeProd_image_conj` is not needed: only `ρ(λ̄₀, λ̄) = ρ(λ₀, λ)` and reindexing along `conj`).
 4. Everything depends on sorry'd M06/M07/M12 lemmas.
+
+### 4.1 Implementation (branch `impl/impl-m13`)
+
+**Files.**
+- `Sufficiency/HAAux.lean`: `sum_range_mul_div_sq_add_sq_le` (`Σ_{n=1}^{N} cs/(c²n² + s²) ≤ π/2`, by telescoping `arctan` and the mean value theorem) and its `tsum` form; `summable_and_tsum_le_of_ennreal` (a bound on `Σ' ofReal f` in `ℝ≥0∞` gives summability and the real bound).
+- `Sufficiency/HADensity.lean`: Lemmas 1.1 and 1.2 in `ℝ≥0∞` (`ennreal_tsum_poissonKer_high_le`, `ennreal_tsum_poissonKer_low_le`).
+- `Sufficiency/HAPerturb.lean`: the geometric core of Lemma 1.9 (`exists_abs_tsum_log_norm_sub_le`), stated for `γ_j = multBary m j` and `γ̃_j = γ_j + iδ(γ_j)` indexed by `ℤ`.
+- `Sufficiency/HA.lean`: everything else. All 17 frozen statements are proved there.
+
+**Deviations from §1.**
+- *Lemma 1.2 without layer cake.* The points with `|Im λ| < A` are grouped in blocks `nL ≤ |Re λ − t| < (n + 1)L`. Each block lies in two rectangles of length `L + 1`, so it has at most `2d(L + 1)` points once `L + 1 ≥ r₀`. On block `n`, `P_{|η|+R}(t − ξ) ≤ (1 + A/R) P_R(nL)`, and `Σ_n P_R(nL) ≤ 1/(πR) + 1/(2L)` by the `arctan` bound. The total is `≤ d(1 + 1/L)(1 + A/R)(1 + 2L/(πR))`, which is `≤ d'` for `L` and then `R` large. No integral is computed.
+- *Lemmas 1.1–1.2 in `ℝ≥0∞`.* Lemma 1.3 splits `Σ_{λ∈Λ}` with `ENNReal.tsum_union_le` and recovers summability and the real bound with `summable_and_tsum_le_of_ennreal`. Constants: `ε = (τ − πD)/4`, `d = D + ε/(4π)`, `d' = D + ε/(2π)`, giving `m ≥ 1.5ε/π`.
+- *Lemma 1.6 by rounding.* `N = ⌊(2/δ_E + 1)²⌋` bounds `#(Λ ∩ D(γ, 1))` (M03 `encard_inter_ball_le`). The candidate heights are `s_j = −½ + j/(N + 1)`, `0 ≤ j ≤ N`. The point `λ` excludes only `j = round((Im λ + ½)(N + 1))`, and some `j` is not excluded (`Finset.exists_mem_notMem_of_card_lt_card`). `d = 1/(4(N + 1))`, and `δ` is chosen for every real `t` (`choose`).
+- *Indexing by `ℤ`.* `pertPt m δ j = γ_j + iδ(γ_j)`. `perturbedGammaC m δ = range (pertPt m δ)` and `multGammaC m = range (γ_j)`. Products and sums are moved to `ℤ` with `Equiv.ofInjective` (`hasProd_canonicalProd_range`, `hasSum_log_norm_canonicalProd_range`).
+- *Lemma 1.8* via `HasProd.unique`. The ratio product converges because `‖(1 − z/γ̃)/(1 − z/γ) − 1‖ ≤ |z|γ⁻²` once `|γ| > 2|z| + 1` (`norm_pert_ratio_sub_one_le`), which holds for cofinitely many `j` (`Summable.tendsto_cofinite_zero`).
+- *Lemma 1.9.* `log|F̃(z)| − log|F(z)| = Σ_j (e_j − c_j)`, where `e_j = log|z − γ̃_j| − log|z − γ_j|` (HAPerturb) and `c_j = log|γ̃_j| − log|γ_j| ∈ [0, γ_j⁻²/8]` (`log_norm_pertPt_sub_bounds`). Lemma 1.5 (`exists_abs_log_norm_multF_sub_le`) gets `dist(z, Γ) > 0` from the upper half of (2) and `F(z) ≠ 0`, so it never needs `Γ` to be closed.
+- *Lemma 1.11.* The lower half-plane is handled by reflecting `Λ ∩ ℂ⁻` and reindexing the sum along `conj` (`tsum_image`, `Set.image_sdiff`). It uses `ρ(λ̄₀, λ̄) = ρ(λ₀, λ)`.
+- *Lemma 1.13.* The countable exceptional set is `Λ ∪ Γ`. Points of `Γ̃` need no exception, because `F̃ = 0` there. Density of the complement comes from `Set.Countable.dense_compl ℝ`.
