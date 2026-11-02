@@ -23,7 +23,7 @@ This follows the workflow of the companion projects:
 6. `comparator` check of the main results against the self-contained `OCSChallenge.lean`.
 7. `formalization.yaml` and `NOTEBOOK.md`.
 
-**Status (2026-11-01):** blueprint in progress.
+**Status (2026-11-02):** all modules M01–M15 are proved; the repository contains no `sorry`, `axiom` or `native_decide`. The eleven main results depend only on `propext`, `Classical.choice` and `Quot.sound` and are checked by comparator (`comparator/README.md`). The statements were frozen after four independent referee reviews (`reviews/rv1`–`rv4`; git tags `reviewed-wave1`, `reviewed-m09-m11`, `reviewed-m12-m14`) and did not change during the implementation (`scripts/check_statements.py`). Where the formal proofs deviate from the blueprint, the module docs record it in their "Implementation notes" sections.
 
 ## 1. What is formalized
 

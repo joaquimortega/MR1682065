@@ -125,7 +125,7 @@ This needs a split into the interval containing `Re z`, its neighbours, and the 
 - "A strip of width one / width 2" means half-width: the cut-off `φ` is 0 for `|Im z| ≤ 1` and 1 for `|Im z| ≥ 2`.
 - The correction `u₃` integrates over non-compact strips. Since the kernel `sin(εw)/(πεw²)` is integrable over horizontal strips, a bounded `∂̄u₂` already gives the weak equation and `limsup < ∞`; only the refinement `limsup = 0` (N-08) uses `∂̄u₂ → 0`. So there is no gap here (referee rv1).
 
-### N-28 (T, open) — p. 409, Lemma 4: "the Carleson constant of `μ`"
+### N-28 (T, found by referee rv1) — p. 409, Lemma 4: "the Carleson constant of `μ`"
 "`C` depends only on `ε` and on the Carleson constant of `μ`" should read "of `e^{−ε|Im z|} dμ`": the hypothesis is that `e^{−ε|Im z|} dμ` is a two-sided Carleson measure, and `μ` itself need not be one.
 
 ## §6: sampling
@@ -140,7 +140,7 @@ With `σ(z, w) = |z−w|/(1+|z−w̄|)` the restriction is unnecessary. The ineq
 
 Confirmed by referee rv2, who also gives a proof with constant `3e^{2τ}` using only the Cauchy estimate on discs of radius `1 + Im ζ` and the mean value inequality. (An earlier version of this entry called the condition vacuous. That rested on a misreading of `σ` from a low-resolution render: the denominator is `1 + |z − ζ̄|`, not `1 + |z − ζ|`.)
 
-### N-11 (G, open) — p. 413: sufficiency in Theorem 2 is omitted
+### N-11 (G, remark: outside the scope of the formalization) — p. 413: sufficiency in Theorem 2 is omitted
 "We omit this part of the proof because it is in essence identical to Beurling's proof for real sequences." Not formalized.
 
 ### N-13 (T, confirmed by referee rv2) — p. 412: the sampling inequality
@@ -316,4 +316,14 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
   - `(Equiv.subRight k).tsum_eq` on concrete real expressions hits the heartbeat limit; prove the lemma for an abstract constant and instantiate it.
   - `field_simp` may close the goal by itself.
 - **Merge note.** A `private` helper `multGammaC_eq_range` in M13 clashed with the public lemma of the same name in M07; `private` does not shield against imported names (I-12). The M13 copy was removed.
+
+### I-17 — M12 (potentials): techniques and pitfalls
+- **The semigroup law of the Poisson kernel** is proved with real partial fractions and one explicit primitive; the degenerate case is handled by continuity.
+- **The principal value `c(s, ξ)`.** On `(0, 1]` the symmetrised integrand equals `4sξ/(π((t−ξ)²+s²)((t+ξ)²+s²))`, which has a smooth primitive. No limit is needed, and the bound has constant `8/π` (the frozen statement has 11).
+- **The Poisson identity** `∫ log|z − t| P_s(t − ξ) dt = log|x + i|y| − ξ + is|` uses Fubini and dominated convergence as the height tends to `∞`. Mathlib's `cauchyPDFReal` gives `∫ P = 1`.
+- **The one-sided estimates** use a single Carleson measure `Σ(1 + |Im λ|) δ_λ` and the Poisson bound at heights `1` and `|η₀| + 1`, uniformly in `λ₀`.
+- **Pitfalls.**
+  - `linarith` fails on atoms containing `1 ^ 2`.
+  - `gcongr` can split `a + b ≤ (a + b) + c` wrongly.
+  - `field_simp`, `nlinarith` and `ring` time out with many `set` variables in scope; use `clear_value` or move the inequality to a lemma.
 

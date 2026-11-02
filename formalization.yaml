@@ -1,0 +1,557 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+
+version: "v0.4"
+
+project:
+  name: "Multipliers for entire functions and an interpolation problem of Beurling (Ortega-Cerdà–Seip 1999)"
+  description: >-
+    A Lean 4 / Mathlib formalization of J. Ortega-Cerdà and K. Seip, "Multipliers for entire
+    functions and an interpolation problem of Beurling", J. Funct. Anal. 162 (1999), 400–415.
+
+    The Bernstein space 𝓑_τ consists of the entire functions of exponential type at most τ that
+    are bounded on ℝ. A set Λ ⊂ ℂ is interpolating for 𝓑_τ if every sequence of values with
+    sup |a_λ| e^{−τ|Im λ|} < ∞ is attained on Λ by some f ∈ 𝓑_τ. It is sampling if
+    sup_ℂ |f| e^{−τ|Im z|} ≲ sup_Λ |f| e^{−τ|Im λ|} for all f ∈ 𝓑_τ.
+
+    Interpolation (Theorem 1). Λ is interpolating if and only if it is separated, satisfies the
+    two-sided Carleson condition, and has upper uniform density D⁺(Λ) < τ/π. This extends
+    Beurling's theorem for real sequences.
+      - Sufficiency, and necessity of separation and of the Carleson condition: proved
+        unconditionally.
+      - Necessity of D⁺(Λ) < τ/π: proved from Beurling's Lemma 2 (complex form), which the paper
+        quotes without proof. It enters as an explicit Prop hypothesis.
+
+    The method. Lemma 3 (the multiplier lemma) builds entire functions with real separated zeros
+    whose modulus behaves like e^U, for U subharmonic with Laplacian comparable to Lebesgue measure
+    on ℝ. Lemma 4 solves ∂̄u = μ with uniform bounds on ℝ, using Jones' explicit solution of ∂̄ in
+    a half-plane. Both lemmas are proved, and so are the properties of Jones' solution that the
+    paper quotes.
+
+    Sampling (Theorem 2, necessity). A sampling sequence contains a separated sampling
+    subsequence (Lemma 5) with D⁻ ≥ τ/π (proved unconditionally) and D⁻ > τ/π (proved from
+    Beurling's stability theorem, as in the paper). The sufficiency half, whose proof the paper
+    omits, is not formalized.
+
+    Lemma 4 is also proved in the form quoted in Ortega-Cerdà (2002) (OCS.theoremOCS). This makes
+    Theorem 3 of the companion formalization MR1949832 unconditional.
+
+    The formalization was directed by the first author of the paper.
+  authors:
+    - "Claude Opus 5.5 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Multipliers for entire functions and an interpolation problem of Beurling"
+    authors:
+      - "Joaquim Ortega-Cerdà"
+      - "Kristian Seip"
+    id: "J. Funct. Anal. 162 (1999), 400–415; doi:10.1006/jfan.1998.3357; MR1682065"
+    type: "article"
+    location: "Theorem 1, Lemmas 1, 3, 4 and 5, necessity in Theorem 2 (Sections 2–4 and 6)"
+    relationship: "formalizes"
+    note: >-
+      Statements of the published version; page references are to the journal pagination.
+      Errata, gaps and simplifications found in the source (N-01–N-39, checked against 300-dpi
+      renders of the publisher's PDF) are recorded in NOTEBOOK.md. None of them makes a main
+      statement false; several proof steps are repaired (see fidelity.divergences). Not
+      formalized: the sufficiency half of Theorem 2 (omitted in the paper) and Section 5 (a
+      second proof of sufficiency via Earl's theorem).
+    author_endorsement: "participated"
+  - title: "The Collected Works of Arne Beurling, Vol. 2 (Harmonic Analysis)"
+    authors:
+      - "Arne Beurling"
+    id: "Birkhäuser, Boston, 1989 (cited as [B] in the article)"
+    type: "book"
+    location: "Lemmas 1 and 2 (p. 353), quoted on p. 403 of the article; Theorem 4 (p. 345), used on p. 413"
+    relationship: "background"
+    note: >-
+      Lemma 1 is not assumed: it is proved (OCS.beurling_lemma1). Lemma 2 is not proved. It is
+      the explicit Prop OCS.BeurlingLemma2, a hypothesis of OCS.theorem1 and
+      OCS.theorem1_necessity_density only, and is implied by Lemma 2 as quoted on p. 403. Caveat
+      (NOTEBOOK N-12, referee rv3): [B] states the lemma for real sequences, while the paper and
+      the Prop use it for complex Λ. Nothing in this project shows the complex version true; if
+      it were false, the two results that assume it would hold vacuously. Theorem 4 enters as the
+      Prop OCS.BeurlingStability, a hypothesis of OCS.theorem2_necessity only. For complex
+      separated Λ this is the paper's own extension of [B, Thm 4] ("we may apply the same
+      arguments", p. 413), not a quotation. It follows from Theorem 2 of the article itself, so
+      it is consistent with the paper, but it is not proved independently.
+    author_endorsement: "n/a"
+  - title: "L^∞ estimates for the ∂̄ problem in a half-plane"
+    authors:
+      - "Peter W. Jones"
+    id: "Acta Math. 150 (1983), 137–152 (cited as [J] in the article)"
+    type: "article"
+    location: "The explicit solution of ∂̄v = σ in the upper half-plane and its estimates, quoted on pp. 409–410 of the article"
+    relationship: "background"
+    note: >-
+      Not assumed: the properties of Jones' solution that the article quotes are proved (blueprint
+      M04): the weak equation, the bound (3/π)e^{12K} on the strip 0 ≤ Im z ≤ 2, and decay
+      O(|z|⁻²). The key estimate reduces to the layer-cake inequality ∫ e^{−F} dm ≤ 1 for
+      F(t) = m((−∞, t]) (NOTEBOOK N-07).
+    author_endorsement: "n/a"
+  - title: "An interpolation problem for bounded analytic functions"
+    authors:
+      - "Lennart Carleson"
+    id: "Amer. J. Math. 80 (1958), 921–930 (cited as [C]; quoted on p. 403 from Garnett, Bounded Analytic Functions, p. 287 [G])"
+    type: "article"
+    location: "Carleson's interpolation theorem, used on p. 403 of the article"
+    relationship: "background"
+    note: >-
+      Not assumed. Only the easy half is needed: an interpolating sequence for H^∞ of a half-plane
+      is uniformly separated, hence satisfies the Carleson condition. It is proved directly with
+      finite Blaschke products and a stopping-time argument on boxes (blueprint M10, NOTEBOOK
+      N-30).
+    author_endorsement: "n/a"
+  - title: "Extension de fonctions holomorphes et courants"
+    authors:
+      - "Éric Amar"
+    id: "Bull. Sci. Math. (2) 107 (1983), 25–48 (cited as [A] in the article)"
+    type: "article"
+    location: "The extension argument used on p. 410 of the article"
+    relationship: "background"
+    note: >-
+      Not assumed. The article spells out the argument (interpolate on finite subsets as H_Λ·u
+      with ∂̄u a discrete measure, then pass to a limit); it is formalized from that description
+      (blueprint M14).
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - name: "Ortega-Cerdà (2002), Lean formalization"
+    id: "https://github.com/joaquimortega/MR1949832"
+    relationship: "other"
+    note: >-
+      Both directions, without a circular dependency. (1) MR1949832 assumed Lemma 4 of this paper
+      as the hypothesis OC.TheoremOCS; OCS.TheoremOCS here is a verbatim copy, and
+      OCS.theoremOCS proves it. MR1949832 vendors the sorry-free import closure of
+      OrtegaCerdaSeip.Lemma4.Main (18 files, commit 3f164843606d8fc2e0fd8271fe033e8225905103) and
+      sets OC.theoremOCS_holds := OCS.theoremOCS, which makes its Theorem 3 unconditional.
+      (2) The foundation files here (Wirtinger calculus, polar coordinates, Pompeiu formula and
+      Cauchy transform, Weyl's lemma for ∂̄, local estimates, holomorphic kernels) are copied,
+      not imported, from MR1949832 (commit 4aa833e), with provenance notes. This project depends
+      only on Mathlib.
+  - name: "Berndtsson–Ortega-Cerdà (1995), Lean formalization"
+    id: "https://github.com/joaquimortega/MR1340337"
+    relationship: "other"
+    note: >-
+      Same author, toolchain and conventions. The foundation files originate there (MR1949832
+      copied them from MR1340337, commit 22104d9). There is no dependency in either direction.
+
+classification:
+  arxiv: ["math.CV", "math.FA"]
+  msc2020: ["30E05", "30D15", "30H05", "32W05", "94A20"]
+
+status:
+  scope: >-
+    Sections 2–4 and 6 of the article.
+      - Proved unconditionally: Theorem 1, sufficiency (OCS.theorem1_sufficiency); Theorem 1,
+        necessity of separation and of the two-sided Carleson condition
+        (OCS.theorem1_necessity_separated_carleson); Lemma 3 (OCS.lemma3); Lemma 4 as printed
+        (OCS.lemma4) and in the form quoted in MR1949832 (OCS.theoremOCS); Beurling's Lemma 1
+        (OCS.beurling_lemma1); Lemma 5 (OCS.lemma5); Theorem 2, necessity with D⁻ ≥ τ/π
+        (OCS.theorem2_necessity_le).
+      - Proved from explicit Prop hypotheses for the results the paper quotes from Beurling [B]:
+        Theorem 1 (OCS.theorem1) and the necessity of D⁺ < τ/π (OCS.theorem1_necessity_density)
+        from OCS.BeurlingLemma2; Theorem 2, necessity with D⁻ > τ/π as printed
+        (OCS.theorem2_necessity) from OCS.BeurlingStability. Never axioms.
+      - Results the paper quotes that are proved here: Jones' solution of ∂̄ in a half-plane and
+        its estimates [J] (M04); the easy half of Carleson's interpolation theorem (M10);
+        Beurling's Lemma 1 (M09); the interpolation constant via the open mapping theorem (M09).
+        Jensen's formula is Mathlib's.
+      - Not formalized: the sufficiency half of Theorem 2 (omitted in the paper, "in essence
+        identical to Beurling's proof", p. 413); Section 5 (an alternative proof of sufficiency
+        via Earl's interpolating Blaschke products [E]); Beurling's Lemma 2 and stability theorem.
+      - Size: about 18,000 lines of Lean in 45 files under OrtegaCerdaSeip/ (estimate including
+        M12; 16,287 lines in 44 files on main before its merge).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "OCS.theorem1"
+      file: "OrtegaCerdaSeip/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "Beurling's Lemma 2 [B, p. 353] in the complex-sequence form used on p. 404 (if Λ is interpolating with constant k and x ∈ ℝ has distance ≥ δ from Λ, some φ ∈ 𝓑_τ vanishing on Λ with |φ| ≤ 1 on ℝ has |φ(x)| ≥ C(τ, δ, k) > 0); formalized as the hypothesis OCS.BeurlingLemma2. Used only for the necessity of D⁺(Λ) < τ/π. Caveat: [B] proves it for real sequences (NOTEBOOK N-12)."
+          source: "The Collected Works of Arne Beurling, Vol. 2 (Harmonic Analysis)"
+    - declaration: "OCS.theorem1_sufficiency"
+      file: "OrtegaCerdaSeip/Sufficiency/Theorem1.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theorem1_necessity_separated_carleson"
+      file: "OrtegaCerdaSeip/Necessity/SepCarleson.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theorem1_necessity_density"
+      file: "OrtegaCerdaSeip/Necessity/Density.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "Beurling's Lemma 2 [B, p. 353] in the complex-sequence form used on p. 404; formalized as the hypothesis OCS.BeurlingLemma2. Caveat: [B] proves it for real sequences (NOTEBOOK N-12)."
+          source: "The Collected Works of Arne Beurling, Vol. 2 (Harmonic Analysis)"
+    - declaration: "OCS.lemma3"
+      file: "OrtegaCerdaSeip/Lemma3/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.lemma4"
+      file: "OrtegaCerdaSeip/Lemma4/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theoremOCS"
+      file: "OrtegaCerdaSeip/Lemma4/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.beurling_lemma1"
+      file: "OrtegaCerdaSeip/Interpolation/Basic.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.lemma5"
+      file: "OrtegaCerdaSeip/Sampling/Lemma5.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theorem2_necessity_le"
+      file: "OrtegaCerdaSeip/Sampling/Density.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theorem2_necessity"
+      file: "OrtegaCerdaSeip/Sampling/Density.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies:
+        - statement: "Beurling's stability theorem in the form used on p. 413: a separated sampling sequence for 𝓑_τ is sampling for 𝓑_{τ+δ} for some δ > 0; formalized as the hypothesis OCS.BeurlingStability. For complex Λ this is the paper's own extension of [B, Theorem 4, p. 345]; it is implied by Theorem 2 of the article."
+          source: "The Collected Works of Arne Beurling, Vol. 2 (Harmonic Analysis)"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        A coordinating Claude Code session delegated work to background subagents: 5 blueprint
+        and scaffold agents (one relaunched), 4 referee agents, 1 documentation-fix agent and 15
+        implementation agents, which themselves spawned 4 forks (M11, M13). That is about 30 in
+        total, with up to 13 running at a time. All had full shell access to Lean/Lake and the
+        Mathlib sources.
+
+        Isolation. Each implementation subagent worked on its own git branch, in a separate git
+        worktree sharing the prebuilt Mathlib packages through a symlink. The coordinator merged
+        the branches into main after building and running scripts/check_statements.py, which
+        verifies that no statement changed since the reviewed scaffold (tags reviewed-wave1,
+        reviewed-m09-m11, reviewed-m12-m14).
+
+        No Lean-specific plugins or retrieval tools were used: Mathlib was searched with grep, and
+        exact?/apply?/simp? were used inside proofs.
+
+        Verification. leanprover/comparator with comparator/config.json: the 11 main theorems,
+        permitted axioms propext, Quot.sound and Classical.choice. The challenge module
+        OCSChallenge.lean imports only Mathlib; scripts/make_challenge.py generates it from a
+        verbatim copy of OrtegaCerdaSeip/Defs.lean and comparator/statements.lean. The solution
+        module OCSSolution.lean imports the library.
+      cost:
+        wall_time: "about 4.5 hours of activity: 2026-11-01 18:42–19:01 CET (plan), 21:31–00:48 CET (blueprint, scaffold, reviews, first implementation wave), and 2026-11-02 05:13–06:20 CET (rest of the implementation, comparator, documentation); two pauses for usage limits"
+        hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
+      prompting_notes: >-
+        The user's prompt asked for:
+          - a blueprint/scaffold separated into modules, one file per module explaining the
+            proof in detail, with the Lean statements and explicit dependencies;
+          - a git repository;
+          - revision of the modules by independent agents;
+          - the implementation;
+          - a self-contained comparator file with the main results;
+          - this file, explaining the techniques;
+          - a notebook of mistakes, clarifications and possible simplifications found in the
+            source.
+        Follow-up instructions asked to make the companion project MR1949832 unconditional once
+        TheoremOCS was proved, and to describe the mathematics in the README files.
+
+        Workflow (blueprint/README.md §0):
+          1. The coordinator wrote Defs.lean, the main statements, the blueprint index and the
+             modules M00–M01 (foundations copied from MR1949832).
+          2. Five agents wrote the module blueprints M02–M14 with compiling scaffolds (all
+             statements, proofs sorry), in two waves.
+          3. Four independent referee agents reviewed the blueprints and every statement against
+             the page images; their findings were applied before implementation.
+          4. Statements were frozen (git tags); implementation agents received one module each,
+             with the instruction to replace every sorry and never change a statement, leaving a
+             statement marked FALSE? with a counterexample if it was false.
+          5. The coordinator merged each branch after the build, #print axioms and the freeze
+             check, and transferred the agents' implementation notes to NOTEBOOK.md (I-01–I-16).
+  spend_usd: "not tracked (subscription usage)"
+  notes: >-
+    Problems caught by the process:
+      - A misreading of the distance σ(z, ζ) = |z − ζ|/(1 + |z − ζ̄|) from a 110-dpi render (the
+        conjugation bar was missed) was corrected before the reviews. sigmaDist and the dependent
+        statements were fixed, and the notebook entries based on the misreading were withdrawn.
+        All claims about the printed text were then re-checked at 300–400 dpi.
+      - The referees refuted two errata claimed in the blueprints (N-21, N-31: the paper is right)
+        and confirmed the others. Referee rv3 pointed out that the complex form of Beurling's
+        Lemma 2 might be false, which would make the results assuming it vacuous (N-12).
+      - The blueprint stage found where the paper's sufficiency proof needs repair (N-04, N-20,
+        N-35, N-36); the repairs are internal to the proofs and do not change the main statements.
+      - No frozen statement changed during implementation: every merge passed
+        scripts/check_statements.py. Unused hypotheses of frozen statements were kept (NOTEBOOK
+        I-02).
+    Per-module techniques (blueprint/M02–M14, implementation records):
+      - M02 (𝓑_τ): Phragmén–Lindelöf from Mathlib's half-plane lemma
+        (PhragmenLindelof.right_half_plane_of_bounded_on_real) by rotation, with the ε-trick
+        e^{i(τ+ε)z}; the Bernstein-type inequality with the paper's σ via Cauchy estimates on
+        discs of radius 1 + Im ζ and the mean value inequality (constant 3e^{2τ}, stated as
+        8e^{2τ}); csinc via dslope; periodic sine products; normal families in 𝓑_τ via an
+        ultrafilter cluster-point lemma.
+      - M03 (Carleson measures): the layer-cake formula for Poisson integrals; packing arguments
+        (disjoint discs) to count points of separated sets in discs and rectangles; vertical
+        shifts.
+      - M04 (Jones' formula): the layer-cake lemma ∫ e^{−F} dm ≤ 1 via inner regularity and
+        Tonelli; the residue computation for the weak equation; Fubini for local integrability.
+      - M05 (Lemma 4): the kernel sin(εw)/(πεw²) with ∂̄k = δ₀ through Mathlib's dslope and the
+        copied Cauchy-kernel lemma; weak ∂̄ equations for measures via Pompeiu's formula and
+        Fubini; the upper/lower split by reflection (conj is measure preserving); a smooth
+        cut-off whose ∂̄ is handled by translation invariance; all estimates use only discs of
+        radius ≥ 1 (lemma4_strong).
+      - M06 (products): genus-one canonical products via Mathlib's locally uniform products
+        (HasProdLocallyUniformlyOn) with cofinite majorants; half-plane Blaschke products; a
+        Schwarz lemma in ℂ⁺ via a Möbius map and Complex.dist_le_div_mul_dist_of_mapsTo_ball,
+        then division by finite Blaschke products by induction (no maximum principle on
+        rectangles); the triangle inequality for the pseudo-hyperbolic distance by a disc
+        identity.
+      - M07 (Lemma 3): the Peano-kernel identity (4) without differentiating H (m is only
+        measurable): Taylor's formula with integral remainder and Fubini on a triangle; the
+        normalising constant c₀ identified by a limit z = iε → 0⁺ with dominated convergence;
+        near/far splitting for estimate (2); reindexing the zeros by ℤ.
+      - M08 (sampling): Zorn's lemma for a maximal η-separated subset; a quantitative counting
+        bound in rectangles with test functions built from sine products and csinc.
+      - M09 (interpolation basics): the interpolation constant by the open mapping theorem, with
+        𝓑_τ modelled isometrically as a closed subspace of bounded continuous functions and
+        target ℓ^∞(Λ); Beurling's Lemma 1 by adding a multiple of φ.
+      - M10 (necessity, separation and Carleson): finite Blaschke products, a stopping-time
+        argument over boxes on finite sums, and reflection for the lower half-plane.
+      - M11 (necessity, density): Jensen's formula from Mathlib (AnalyticOnNhd.circleAverage_log_norm)
+        with the divisor API; an averaged Jensen kernel bounded by a shift identity and
+        integral_log; the iteration of Beurling's Lemmas 1 and 2 after placing new real points
+        by pigeonhole.
+      - M12 (potentials): the Poisson semigroup law (an explicit primitive, then continuity); the
+        Poisson identity ∫ log|z − t| P_s(t − ξ) dt = log|Re z − ξ + i(|Im z| + s)| (Tonelli in
+        the height, then the limit at infinite height); U_1 = π|Im z|; superposition of
+        potentials; the corrected "h = constant" proved pointwise as a convergent series, without
+        Liouville.
+      - M13 (the function H_Λ): density bounds by blocks and a telescoping arctan sum; the
+        perturbation of Γ by rounding; near/far bookkeeping for the perturbed zeros; product
+        identities by HasProd.unique.
+      - M14 (sufficiency): finite interpolation via lemma4_strong with integrals against finite
+        sums of Dirac masses (integral_sum_dirac); holomorphy of H u at the nodes by Weyl's lemma
+        and dslope; exponential type from a bound off a compact set; normal-family limit over the
+        directed set of finite subsets; vertical shifts to avoid real points.
+
+fidelity:
+  divergences: >-
+    1. Conventions.
+       - Sequences are sets Λ ⊆ ℂ and data are functions a : ℂ → ℂ; the paper never uses the
+         enumeration.
+       - Sums, counts and suprema that may be infinite are ℝ≥0∞-valued. ∂̄ = ½(∂_x + i∂_y).
+         Exponential type ≤ τ means |f(z)| ≤ C_ε e^{(τ+ε)|z|} for every ε > 0. Complex measures
+         are written μ = σν with ν = |μ| and |σ| = 1.
+       - The densities are D⁺ = ⨆_A limsup_r n⁺_A(r)/r and D⁻ = ⨆_A liminf_r n⁻_A(r)/r, in place
+         of lim_A lim_r. The two agree whenever the inner limits exist, e.g. for separated Λ.
+       - σ(z, ζ) = |z − ζ|/(1 + |z − ζ̄|), as printed (the bar is easy to miss in low-resolution
+         scans).
+    2. Lemma 3. m ≃ 1 is written a ≤ m ≤ b with a > 0, and π‖1/m‖_∞ becomes π/a. F must be
+       normalised by a constant factor for (3) to hold (N-01), and identity (4) has the opposite
+       sign (N-23). The statement is unaffected, since Lemma 3 asserts the existence of F.
+    3. Lemma 4 is stated as printed (lemma4) and in the form quoted in MR1949832 (theoremOCS:
+       limsup = 0 and u holomorphic off the support, N-08). Both follow from lemma4_strong, which
+       assumes the Carleson condition only on discs of radius ≥ 1 and |σ| ≤ 1. The interpolation
+       argument needs this large-scale version: the interpolation measure violates the printed
+       hypothesis at small scales when points of Λ approach ℝ (N-20). With the paper's
+       normalisation ∂̄(1/(πz)) = δ₀, one must solve ∂̄u = π Σ (a_k/H'(λ_k)) δ_{λ_k} (the factor
+       π, N-20).
+    4. Sufficiency (Section 3), proof-level corrections:
+       - The convergence factors of F_Λ are e^{z c_λ} with c_λ = ∫(1 − χ_{[−1,1]}(t))
+         P_{|η|}(t − ξ) dt/t, instead of e^{z Re(1/λ)}. With the printed factors
+         h(z) = κ Re z with κ ≠ 0 in general, so h is not bounded on ℝ (N-04).
+       - m = (τ − ε)/π − w_A − δ_A (N-02), and the averages use 1/(2R) (N-03).
+       - Estimate (5) and |U_m − U_{m_R}| ≲ 1 fail when Λ approaches ℝ (N-35, N-36). They are
+         replaced by one-sided estimates: Ψ ≤ C everywhere and Ψ(λ) ≥ log min(1, 2|Im λ|) − C on
+         Λ, which suffice; |H'(λ)| is computed from the product (N-37).
+       - The box averages w_{A,R} are replaced by a Poisson lift: points with |Im λ| < A are
+         raised by R, which is P_R ∗ w_A by the semigroup law; δ_A is not averaged (N-39).
+       - The estimate for |H_Λ| refers to its actual zero set Λ ∪ Γ̃ (N-05). The perturbation of
+         Γ uses |δ_k| ≤ 1/2, chosen by rounding.
+       - The steps the paper leaves implicit on p. 410 are proved: holomorphy of f = H u, the
+         bound near the zeros, the exponential type, and the normal-family limit (N-38).
+    5. Necessity in Theorem 1 (Section 2): Carleson's theorem is replaced by a direct proof of its
+       easy half, and the interpolation constant comes from the open mapping theorem (N-30).
+       Beurling's Lemma 1 is proved. The averaged-kernel bound avoids the extra term over S_1 and
+       its use of separation (N-33). The at most one point of Λ in D(x, η/2) is removed and a fixed
+       number of real points is always added (a simplification, N-31, N-32).
+    6. Sampling (Section 6): Lemma 5 holds without the restriction σ(z, w) < 1 (N-10); the
+       separated subsequence is a maximal η-separated subset (Zorn, N-14); D⁻ ≥ τ/π is proved for
+       every sampling Λ, without separation (N-16); the normalisation τ/π on pp. 413–414 is
+       corrected (N-09).
+    7. External results: BeurlingLemma2 is the complex-sequence form of [B, Lemma 2] (caveat
+       N-12); BeurlingStability is stated for separated Λ, which is all that the proof needs.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude agent (referee rv1: M03–M05, Carleson measures, Jones' formula, Lemma 4)"
+    - "Independent Claude agent (referee rv2: M02, M06–M08, Bernstein space, products, Lemma 3, sampling)"
+    - "Independent Claude agent (referee rv3: M09–M11, interpolation basics and necessity in Theorem 1)"
+    - "Independent Claude agent (referee rv4: M12–M14, potentials, H_Λ, sufficiency in Theorem 1)"
+  notes: >-
+    Before implementation, four referee agents read the 300-dpi page images and the blueprints and
+    checked every Lean statement of their modules for falsity, vacuity, quantifier order and junk
+    values. Full reports are in reviews/.
+      - No Lean statement was found false, and no blocker was reported.
+      - Each main statement was compared textually with comparator/statements.lean. rv1 checked
+        that OCS.TheoremOCS coincides with MR1949832's OC.TheoremOCS (Iff.rfl).
+      - Machine checks: scratch Lean files (rv2, rv3), including complete proofs of
+        beurling_lemma1 and of the open-mapping step that were reused in M09; numerical checks of
+        the sign in (4), of the Bernstein constant and of the averaged Jensen kernel (rv2, rv3);
+        high-precision numerics for M12–M14 (rv4).
+      - The referees withdrew two of the blueprint's claimed errata (N-21, N-31), confirmed the
+        rest, and flagged the possible vacuity of BeurlingLemma2 (N-12).
+
+    After implementation: #print axioms of every main result gives propext, Classical.choice and
+    Quot.sound only; the 11 main results are checked by comparator (comparator/config.json); a
+    script confirms that no reviewed statement changed.
+
+    The first author of the paper directed the work. A human line-by-line review of the
+    statements in OCSChallenge.lean, and in particular of the two Beurling Props, is recommended
+    before the formalization is cited.
+
+alignment:
+  namespace: "OCS"
+  statements:
+    - source: "Definitions: ∂̄, weak ∂̄ for measures, σ, separated, two-sided Carleson (pp. 401, 409), exponential type, 𝓑_τ, interpolating (with constant), sampling, n^±_A(r), D^± (pp. 401, 403, 412–413), U of Lemma 3 (p. 405)"
+      lean: "OCS.dbar, OCS.IsWeakDbarSolMeasure, OCS.sigmaDist, OCS.IsSeparated, OCS.IsTwoSidedCarleson, OCS.IsTwoSidedCarlesonSeq, OCS.IsExpTypeLE, OCS.MemBernstein, OCS.IsInterpolating, OCS.IsInterpolatingWithConst, OCS.IsSampling, OCS.rect, OCS.nPlus, OCS.nMinus, OCS.upperDensity, OCS.lowerDensity, OCS.multU"
+      module: "OrtegaCerdaSeip/Defs.lean"
+      status: "proved"
+      note: "definitions; imports only Mathlib and is copied verbatim into OCSChallenge.lean"
+    - source: "Beurling's Lemma 2 [B, p. 353] (p. 403) and stability theorem [B, Thm 4, p. 345] (p. 413)"
+      lean: "OCS.BeurlingLemma2, OCS.BeurlingStability"
+      module: "OrtegaCerdaSeip/Defs.lean"
+      status: "literature-dependency"
+      note: "explicit Prop hypotheses of theorem1, theorem1_necessity_density (BeurlingLemma2) and theorem2_necessity (BeurlingStability); never axioms; caveat NOTEBOOK N-12"
+    - source: "Theorem 1 (p. 401)"
+      lean: "OCS.theorem1"
+      module: "OrtegaCerdaSeip/Main.lean"
+      status: "proved"
+      note: "assumes BeurlingLemma2 (for the necessity of D⁺ < τ/π only)"
+    - source: "Theorem 1, sufficiency (Sections 3–4, pp. 405–410)"
+      lean: "OCS.theorem1_sufficiency"
+      module: "OrtegaCerdaSeip/Sufficiency/Theorem1.lean"
+      status: "proved"
+      note: "unconditional; uses lemma3, lemma4_strong and OCS.exists_HA"
+    - source: "Theorem 1, necessity of separation and of the Carleson condition (Section 2, p. 403)"
+      lean: "OCS.theorem1_necessity_separated_carleson"
+      module: "OrtegaCerdaSeip/Necessity/SepCarleson.lean"
+      status: "proved"
+      note: "easy half of Carleson's theorem proved (finite Blaschke products, stopping time)"
+    - source: "Theorem 1, necessity of D⁺(Λ) < τ/π; estimate (1) (Section 2, pp. 403–405)"
+      lean: "OCS.theorem1_necessity_density"
+      module: "OrtegaCerdaSeip/Necessity/Density.lean"
+      status: "proved"
+      note: "assumes BeurlingLemma2; Jensen's formula from Mathlib"
+    - source: "Beurling's Lemma 1 (p. 403); the interpolation constant via the open mapping theorem (p. 403)"
+      lean: "OCS.beurling_lemma1, OCS.exists_isInterpolatingWithConst, OCS.isInterpolating_iff_exists_isInterpolatingWithConst"
+      module: "OrtegaCerdaSeip/Interpolation/Basic.lean, OrtegaCerdaSeip/Interpolation/OpenMapping.lean"
+      status: "proved"
+      note: "quoted without proof in the paper"
+    - source: "Lemma 3, the multiplier lemma (p. 405)"
+      lean: "OCS.lemma3"
+      module: "OrtegaCerdaSeip/Lemma3/Main.lean"
+      status: "proved"
+      note: "normalisation of F (N-01, N-23) internal to the proof"
+    - source: "Lemma 4 (p. 409)"
+      lean: "OCS.lemma4, OCS.lemma4_strong"
+      module: "OrtegaCerdaSeip/Lemma4/Main.lean"
+      status: "proved"
+      note: "lemma4_strong: large-scale Carleson hypothesis, limsup = 0, holomorphic off the support (N-08, N-20)"
+    - source: "Lemma 4 in the form quoted in Ortega-Cerdà (2002), p. 375"
+      lean: "OCS.TheoremOCS, OCS.theoremOCS"
+      module: "OrtegaCerdaSeip/Defs.lean, OrtegaCerdaSeip/Lemma4/Main.lean"
+      status: "proved"
+      note: "verbatim copy of OC.TheoremOCS; used by MR1949832"
+    - source: "Jones' solution of ∂̄ in a half-plane [J] (pp. 409–410)"
+      lean: "OCS.jonesSol, OCS.jonesSol_isWeakDbarSol, OCS.norm_jonesSol_le_strip, OCS.jonesSol_decay, OCS.lintegral_exp_neg_measure_le_le_one"
+      module: "OrtegaCerdaSeip/Jones/"
+      status: "proved"
+      note: "quoted from [J] in the paper; layer-cake inequality ∫ e^{−F} dm ≤ 1"
+    - source: "The Bernstein space: Phragmén–Lindelöf, Bernstein-type estimates, completeness, normal families (pp. 401, 403, 413)"
+      lean: "OCS.norm_le_mul_exp_abs_im, OCS.MemBernstein.norm_le, OCS.MemBernstein.abs_sub_le_sigmaDist, OCS.MemBernstein.exists_clusterPt, OCS.MemBernstein.exists_tendsto_of_cauchy"
+      module: "OrtegaCerdaSeip/Bernstein/"
+      status: "proved"
+      note: "standard facts used without comment (N-17)"
+    - source: "Carleson measures and sequences, counting for separated sequences (pp. 401, 407, 409)"
+      lean: "OCS.IsCarlesonLarge, OCS.diracSum, OCS.encard_inter_ball_le, OCS.encard_inter_rect_le, OCS.isCarlesonLarge_diracSum"
+      module: "OrtegaCerdaSeip/Carleson/"
+      status: "proved"
+    - source: "Canonical products F_Λ and half-plane Blaschke products B^± (pp. 406–408)"
+      lean: "OCS.canonicalProd, OCS.hasSum_log_norm_canonicalProd, OCS.blaschkeProd, OCS.norm_blaschkeProd_ge_of_carleson, OCS.exists_uniformSep"
+      module: "OrtegaCerdaSeip/Products/"
+      status: "proved"
+    - source: "Potentials: U_1 = π|Im z|, Poisson identities, Φ + U_m (pp. 407–408)"
+      lean: "OCS.integral_poissonKer_mul_poissonKer, OCS.integral_log_norm_sub_mul_poissonKer, OCS.multU_one, OCS.hasSum_suffPsi, OCS.suffPsi_le, OCS.suffPsi_ge"
+      module: "OrtegaCerdaSeip/Sufficiency/Potentials.lean, OrtegaCerdaSeip/Sufficiency/PoissonIntegrals.lean"
+      status: "proved"
+      note: "corrected convergence factors (N-04) and one-sided estimates replacing (5) (N-35, N-36); Poisson lift (N-39)"
+    - source: "The function H_Λ (p. 408)"
+      lean: "OCS.suffH, OCS.exists_HA"
+      module: "OrtegaCerdaSeip/Sufficiency/HA.lean (with HAAux, HADensity, HAPerturb)"
+      status: "proved"
+      note: "zero set Λ ∪ Γ̃ (N-05); |H'(λ)| from the product (N-37)"
+    - source: "Lemma 5 (p. 413)"
+      lean: "OCS.lemma5"
+      module: "OrtegaCerdaSeip/Sampling/Lemma5.lean"
+      status: "proved"
+      note: "maximal η-separated subset by Zorn (N-14)"
+    - source: "Theorem 2, necessity (Section 6, pp. 413–414)"
+      lean: "OCS.theorem2_necessity_le, OCS.theorem2_necessity"
+      module: "OrtegaCerdaSeip/Sampling/Density.lean"
+      status: "proved"
+      note: "D⁻ ≥ τ/π unconditional (N-16); D⁻ > τ/π as printed, assuming BeurlingStability"
+    - source: "Theorem 2, sufficiency (p. 413)"
+      lean: ""
+      module: ""
+      status: "not-formalized"
+      note: "omitted in the paper (NOTEBOOK N-11)"
+    - source: "Section 5: second proof of sufficiency via Earl's theorem"
+      lean: ""
+      module: ""
+      status: "not-formalized"
+      note: "an alternative to Section 4, relying on Earl's theorem [E]"
+
+acknowledgements: >-
+  Built on Mathlib. Particularly useful were:
+    - the Phragmén–Lindelöf principle in a half-plane and the Cauchy estimates;
+    - locally uniform infinite products (HasProdLocallyUniformlyOn);
+    - Jensen's formula and the divisor API for meromorphic functions;
+    - the Schwarz-lemma estimate Complex.dist_le_div_mul_dist_of_mapsTo_ball;
+    - the open mapping theorem (ContinuousLinearMap.exists_preimage_norm_le) and ℓ^∞;
+    - the layer-cake formula, Tonelli/Fubini and dominated convergence;
+    - zorn_subset and integral_sum_dirac.
+  Foundation files (∂̄ calculus, Pompeiu formula and Cauchy transform, Weyl's lemma for ∂̄, polar
+  coordinates) are copied from the companion formalizations MR1949832 and MR1340337.
+  Verification uses leanprover/comparator.
