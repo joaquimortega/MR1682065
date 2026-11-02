@@ -495,29 +495,216 @@ theorem multErr_decomp {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (
         ∫ t in multPt m j..multPt m (j + 1), multUIntegrand m z t =
       multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j - multErr m (fun t ↦ Real.log |t|) j +
         multLinCoeff m j * z.re := by
-  sorry
+  set x₀ := multPt m j
+  set x₁ := multPt m (j + 1)
+  have hγ0 : multBary m j ≠ 0 := fun h ↦ zero_notMem_multGamma hw ⟨j, h⟩
+  have hγz : ((multBary m j : ℝ) : ℂ) ≠ z := fun h ↦ hz h.symm
+  have i1 : IntervalIntegrable (fun t : ℝ ↦ Real.log ‖(t : ℂ) - z‖ * m t) volume x₀ x₁ :=
+    hw.intervalIntegrable_mul (intervalIntegrable_log_norm_sub z _ _)
+  have i2 : IntervalIntegrable (fun t : ℝ ↦ Real.log ‖(t : ℂ) - 0‖ * m t) volume x₀ x₁ :=
+    hw.intervalIntegrable_mul (intervalIntegrable_log_norm_sub 0 _ _)
+  have i3 : IntervalIntegrable
+      (fun t : ℝ ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹ * m t) volume x₀ x₁ :=
+    hw.intervalIntegrable_mul (intervalIntegrable_one_sub_indicator_mul_inv _ _)
+  have hU : ∫ t in x₀..x₁, multUIntegrand m z t =
+      (∫ t in x₀..x₁, Real.log ‖(t : ℂ) - z‖ * m t) -
+        (∫ t in x₀..x₁, Real.log ‖(t : ℂ) - 0‖ * m t) +
+        z.re * ∫ t in x₀..x₁, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹ * m t := by
+    rw [← intervalIntegral.integral_sub i1 i2, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_add (i1.sub i2) (i3.const_mul _)]
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [multUIntegrand_ae_eq (m := m) z] with t ht _
+    rw [ht]; ring
+  rw [hU, multErr_log_eq m j, multErr, multErr, multLinCoeff,
+    log_norm_one_sub_div z hγ0 hγz, div_eq_mul_inv]
+  ring
 
 /-! ## The function `G` -/
 
+/-! ## The Poisson-type kernel `((t − x)² + y²)⁻¹` -/
+
+theorem integrable_inv_sq_add_sq (z : ℂ) (hz : z.im ≠ 0) :
+    Integrable fun t : ℝ ↦ ((t - z.re) ^ 2 + z.im ^ 2)⁻¹ := by
+  have h := ((integrable_inv_one_add_mul_sq (inv_ne_zero hz)).comp_sub_right z.re).const_mul
+    ((z.im ^ 2)⁻¹)
+  refine h.congr (ae_of_all _ fun t ↦ ?_)
+  simp only
+  field_simp
+  ring
+
+theorem integral_inv_sq_add_sq (z : ℂ) (hz : z.im ≠ 0) :
+    ∫ t : ℝ, ((t - z.re) ^ 2 + z.im ^ 2)⁻¹ = Real.pi / |z.im| := by
+  have e : (fun t : ℝ ↦ ((t - z.re) ^ 2 + z.im ^ 2)⁻¹) =
+      fun t ↦ (z.im ^ 2)⁻¹ * (1 + (z.im⁻¹ * (t - z.re)) ^ 2)⁻¹ := by
+    funext t; field_simp; ring
+  rw [e, integral_const_mul,
+    integral_sub_right_eq_self (fun t ↦ (1 + (z.im⁻¹ * t) ^ 2)⁻¹) z.re,
+    integral_univ_inv_one_add_mul_sq, abs_inv, ← sq_abs z.im]
+  have : 0 < |z.im| := abs_pos.mpr hz
+  field_simp
+
+theorem norm_ofReal_sub_sq (z : ℂ) (t : ℝ) : ‖z - t‖ ^ 2 = (t - z.re) ^ 2 + z.im ^ 2 := by
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  simp only [sub_re, ofReal_re, sub_im, ofReal_im, sub_zero]
+  ring
+
+/-- The integrand of `G`, bounded by `(1/(2a)) ((t − x)² + y²)⁻¹`. -/
+theorem norm_multPeanoH_div_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ)
+    (t : ℝ) : ‖(multPeanoH m t : ℂ) / (z - t) ^ 2‖ ≤
+      1 / (2 * a) * ((t - z.re) ^ 2 + z.im ^ 2)⁻¹ := by
+  rw [norm_div, norm_pow, norm_ofReal_sub_sq, Complex.norm_real, Real.norm_eq_abs, div_eq_mul_inv]
+  exact mul_le_mul_of_nonneg_right (abs_multPeanoH_le hw t) (by positivity)
+
+theorem integrable_multG_integrand {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {z : ℂ}
+    (hz : z.im ≠ 0) : Integrable fun t : ℝ ↦ (multPeanoH m t : ℂ) / (z - t) ^ 2 := by
+  refine ((integrable_inv_sq_add_sq z hz).const_mul (1 / (2 * a))).mono' ?_
+    (ae_of_all _ (norm_multPeanoH_div_le hw z))
+  exact ((Complex.measurable_ofReal.comp (measurable_multPeanoH hw)).div
+    ((measurable_const.sub Complex.measurable_ofReal).pow_const 2)).aestronglyMeasurable
+
+theorem norm_sub_ge_half {z z₀ : ℂ} {t : ℝ} (hz : z ∈ ball z₀ (|z₀.im| / 2)) :
+    ‖z₀ - t‖ / 2 ≤ ‖z - t‖ := by
+  rw [mem_ball, dist_eq_norm] at hz
+  have h1 : ‖z₀ - t‖ ≤ ‖z - t‖ + ‖z - z₀‖ := by
+    calc ‖z₀ - t‖ = ‖(z - t) - (z - z₀)‖ := by ring_nf
+      _ ≤ ‖z - t‖ + ‖z - z₀‖ := norm_sub_le _ _
+  have h2 : |z₀.im| ≤ ‖z₀ - t‖ := by
+    have := Complex.abs_im_le_norm (z₀ - t)
+    simpa using this
+  linarith
+
+theorem hasDerivAt_const_div_sub_sq (c t z : ℂ) (hz : z ≠ t) :
+    HasDerivAt (fun w : ℂ ↦ c / (w - t) ^ 2) (-2 * c / (z - t) ^ 3) z := by
+  have h1 : HasDerivAt (fun w : ℂ ↦ (w - t) ^ 2) (2 * (z - t)) z := by
+    have h := (hasDerivAt_id' z).sub_const t
+    convert h.mul h using 1
+    · funext w; simp only [Pi.mul_apply]; ring
+    · ring
+  have hne : (z - t) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr hz)
+  have h2 := (h1.inv hne).const_mul c
+  convert h2 using 1
+  · funext w; simp [div_eq_mul_inv]
+  · have : z - t ≠ 0 := sub_ne_zero.mpr hz
+    field_simp
+
+theorem measurable_multG_integrand {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (c : ℂ)
+    (n : ℕ) (z : ℂ) : Measurable fun t : ℝ ↦ c * (multPeanoH m t : ℂ) / (z - t) ^ n :=
+  (measurable_const.mul (Complex.measurable_ofReal.comp (measurable_multPeanoH hw))).div
+    ((measurable_const.sub Complex.measurable_ofReal).pow_const n)
+
 theorem differentiableOn_multG {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     DifferentiableOn ℂ (multG m) {z | z.im ≠ 0} := by
-  sorry
+  intro z₀ hz₀
+  have hy : z₀.im ≠ 0 := hz₀
+  have hy0 : 0 < |z₀.im| := abs_pos.mpr hy
+  set r := |z₀.im| / 2 with hr_def
+  have hr : 0 < r := by positivity
+  have ha := hw.pos
+  refine DifferentiableAt.differentiableWithinAt ?_
+  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
+    (F := fun z (t : ℝ) ↦ (multPeanoH m t : ℂ) / (z - t) ^ 2)
+    (F' := fun z (t : ℝ) ↦ -2 * (multPeanoH m t : ℂ) / (z - t) ^ 3) (x₀ := z₀)
+    (s := ball z₀ r)
+    (bound := fun t ↦ 8 / (a * |z₀.im|) * ((t - z₀.re) ^ 2 + z₀.im ^ 2)⁻¹)
+    (ball_mem_nhds z₀ hr)
+    (Eventually.of_forall fun z ↦ by
+      simpa using (measurable_multG_integrand hw 1 2 z).aestronglyMeasurable)
+    (integrable_multG_integrand hw hy)
+    (measurable_multG_integrand hw (-2) 3 z₀).aestronglyMeasurable ?_
+    ((integrable_inv_sq_add_sq z₀ hy).const_mul _) ?_
+  · exact key.2.differentiableAt
+  · refine ae_of_all _ fun t z hz ↦ ?_
+    have h1 := norm_sub_ge_half (t := t) hz
+    have h2 : |z₀.im| ≤ ‖z₀ - t‖ := by
+      have := Complex.abs_im_le_norm (z₀ - t)
+      simpa using this
+    have h3 : 0 < ‖z₀ - t‖ := hy0.trans_le h2
+    have hq : ‖z₀ - t‖ ^ 2 = (t - z₀.re) ^ 2 + z₀.im ^ 2 := norm_ofReal_sub_sq z₀ t
+    rw [← hq, norm_div, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, norm_neg,
+      Complex.norm_ofNat]
+    have hH := abs_multPeanoH_le hw t
+    have h4 : 0 < ‖z - t‖ := by linarith
+    rw [div_le_iff₀ (pow_pos h4 3)]
+    have h5 : ‖z₀ - t‖ ^ 3 / 8 ≤ ‖z - t‖ ^ 3 := by
+      have := pow_le_pow_left₀ (by positivity) h1 3
+      linarith [show (‖z₀ - t‖ / 2) ^ 3 = ‖z₀ - t‖ ^ 3 / 8 by ring]
+    have h6 : 2 * |multPeanoH m t| ≤ 1 / a := by
+      have : 2 * (1 / (2 * a)) = 1 / a := by field_simp
+      linarith
+    calc 2 * |multPeanoH m t| ≤ 1 / a := h6
+      _ = 8 / (a * |z₀.im|) * (‖z₀ - t‖ ^ 2)⁻¹ * (‖z₀ - t‖ ^ 3 / 8) *
+            (|z₀.im|⁻¹ * ‖z₀ - t‖)⁻¹ := by field_simp
+      _ ≤ 8 / (a * |z₀.im|) * (‖z₀ - t‖ ^ 2)⁻¹ * (‖z₀ - t‖ ^ 3 / 8) * 1 := by
+          gcongr
+          rw [inv_le_one₀ (by positivity), le_inv_mul_iff₀ hy0, mul_one]
+          exact h2
+      _ ≤ 8 / (a * |z₀.im|) * (‖z₀ - t‖ ^ 2)⁻¹ * ‖z - t‖ ^ 3 := by
+          rw [mul_one]; gcongr
+  · refine ae_of_all _ fun t z hz ↦ ?_
+    have h1 := norm_sub_ge_half (t := t) hz
+    have h2 : |z₀.im| ≤ ‖z₀ - t‖ := by
+      have := Complex.abs_im_le_norm (z₀ - t)
+      simpa using this
+    have h4 : 0 < ‖z - t‖ := by linarith
+    exact hasDerivAt_const_div_sub_sq _ _ _ (sub_ne_zero.mp (norm_pos_iff.mp h4))
 
 /-- `|G(z)| ≤ ‖H‖_∞ ∫ dt/|z − t|² ≤ π/(2a|Im z|)`. -/
 theorem norm_multG_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {z : ℂ} (hz : z.im ≠ 0) :
     ‖multG m z‖ ≤ Real.pi / (2 * a) / |z.im| := by
-  sorry
+  unfold multG
+  refine (norm_integral_le_of_norm_le ((integrable_inv_sq_add_sq z hz).const_mul (1 / (2 * a)))
+    (ae_of_all _ (norm_multPeanoH_div_le hw z))).trans_eq ?_
+  rw [integral_const_mul, integral_inv_sq_add_sq z hz]
+  ring
 
 /-- `G(z̄) = conj G(z)` (no hypothesis: `H` is real and `integral_conj`). -/
 theorem multG_conj (m : ℝ → ℝ) (z : ℂ) : multG m (conj z) = conj (multG m z) := by
-  sorry
+  unfold multG
+  rw [← integral_conj]
+  congr 1
+  funext t
+  rw [map_div₀, map_pow, map_sub, Complex.conj_ofReal, Complex.conj_ofReal]
 
 /-- **The paper's (4), summed** (sign corrected): for `z ∉ ℝ`,
 `∑_j E_j(log|· − z|) = −Re ∫ H(t)/(z − t)² dt`. -/
 theorem hasSum_multErr_logDist {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {z : ℂ}
     (hz : z.im ≠ 0) :
     HasSum (fun j : ℤ ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j) (-(multG m z).re) := by
-  sorry
+  set φ : ℝ → ℝ := fun t ↦ multPeanoH m t *
+    ((z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2) with hφ_def
+  have hq : ∀ t : ℝ, (t - z.re) ^ 2 + z.im ^ 2 ≠ 0 := fun t ↦ by positivity
+  have hφ : ∀ t, φ t = -((multPeanoH m t : ℂ) / (z - t) ^ 2).re := by
+    intro t
+    have h1 : ((z - t) ^ 2).re = (t - z.re) ^ 2 - z.im ^ 2 := by
+      simp only [pow_two, mul_re, sub_re, sub_im, ofReal_re, ofReal_im, sub_zero]; ring
+    have h2 : Complex.normSq ((z - t) ^ 2) = ((t - z.re) ^ 2 + z.im ^ 2) ^ 2 := by
+      rw [map_pow, Complex.normSq_apply]
+      simp only [sub_re, sub_im, ofReal_re, ofReal_im, sub_zero]; ring
+    rw [hφ_def, Complex.div_re, h1, h2]
+    simp only [ofReal_re, ofReal_im, zero_mul, zero_div, add_zero]
+    ring
+  have hint : Integrable φ :=
+    (integrable_multG_integrand hw hz).re.neg.congr (ae_of_all _ fun t ↦ (hφ t).symm)
+  have hsum := hasSum_integral_multPt hw hint
+  have htot : ∫ t, φ t = -(multG m z).re := by
+    simp_rw [hφ]
+    rw [integral_neg]
+    congr 1
+    exact integral_re (integrable_multG_integrand hw hz)
+  rw [htot] at hsum
+  convert hsum using 1
+  funext j
+  have hx : multPt m j ≤ multPt m (j + 1) := (multPt_lt_succ hw j).le
+  have hcont : Continuous fun t : ℝ ↦
+      (z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2 :=
+    Continuous.div (by fun_prop) (by fun_prop) fun t ↦ pow_ne_zero 2 (hq t)
+  rw [multErr_eq_integral_peano hw j (g' := fun t ↦ (t - z.re) / ((t - z.re) ^ 2 + z.im ^ 2))
+    (fun t _ ↦ hasDerivAt_logDist z (hq t)) (fun t _ ↦ hasDerivAt_logDist_deriv z (hq t))
+    (hcont.intervalIntegrable _ _)]
+  refine intervalIntegral.integral_congr fun t ht ↦ ?_
+  rw [uIcc_of_le hx] at ht
+  simp only [hφ_def]
+  rw [multPeanoH_eq hw ht]
 
 /-- The constant: `∑_j E_j(log|·|) = −∫ H(t)/t² dt` (documentation of README §4; not needed for
 `lemma3`). -/
