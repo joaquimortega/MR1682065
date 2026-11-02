@@ -280,7 +280,7 @@ theorem exists_tsum_poisson_le {Λ : Set ℂ} (hsep : IsSeparated Λ)
         rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_coe_nnreal]
         norm_num
 
-theorem norm_sub_ofReal_sq (w : ℂ) (t : ℝ) : ‖w - t‖ ^ 2 = (t - w.re) ^ 2 + w.im ^ 2 := by
+theorem norm_sub_ofReal_sq_eq_re (w : ℂ) (t : ℝ) : ‖w - t‖ ^ 2 = (t - w.re) ^ 2 + w.im ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]
   simp only [Complex.sub_re, Complex.ofReal_re, Complex.sub_im, Complex.ofReal_im, sub_zero]
   ring
@@ -291,7 +291,7 @@ theorem poissonKer_liftHeight_le {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (w : ℂ)
       (1 + 1 / A ^ 2 + (A + R) * (1 + (A ^ 2 + 1) / R ^ 2)) *
         ((1 + |w.im|) * (1 / (‖w - t‖ ^ 2 + 1 ^ 2))) := by
   unfold poissonKer liftHeight
-  rw [norm_sub_ofReal_sq]
+  rw [norm_sub_ofReal_sq_eq_re]
   have hη2 : w.im ^ 2 = |w.im| ^ 2 := (sq_abs _).symm
   rw [hη2]
   set u := (t - w.re) ^ 2 with hu
@@ -979,7 +979,7 @@ theorem neg_liftTerm_le_poisson {A R δ : ℝ} (hA : 0 ≤ A) (hR : 0 ≤ R) (h�
       _ = R * (2 * s₀ + 2 * A + R) / (2 * D) := by rw [div_div, mul_comm D 2]
   -- Step B: `Q ≤ M D`
   have hQ : ‖w - (w₀.re : ℂ)‖ ^ 2 + T ^ 2 ≤ M * D := by
-    rw [norm_sub_ofReal_sq, ← hu, show w.im ^ 2 = s ^ 2 from (sq_abs _).symm]
+    rw [norm_sub_ofReal_sq_eq_re, ← hu, show w.im ^ 2 = s ^ 2 from (sq_abs _).symm]
     have hDδ : δ ^ 2 ≤ D := by
       have h1 : δ ^ 2 ≤ ‖w₀ - w‖ ^ 2 := pow_le_pow_left₀ hδ.le hsep 2
       rw [norm_sub_sq_eq] at h1

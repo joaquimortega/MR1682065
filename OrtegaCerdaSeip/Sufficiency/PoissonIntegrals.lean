@@ -409,7 +409,7 @@ theorem integrable_logPot_integrand {s : ℝ} (hs : 0 < s) (ξ a b : ℝ) :
   rw [log_norm_sub_ofReal]
   simp [sq_abs]
 
-theorem ae_ne_real (a : ℝ) : ∀ᵐ t : ℝ, t ≠ a := by
+theorem ae_ne_pt_real (a : ℝ) : ∀ᵐ t : ℝ, t ≠ a := by
   simp [ae_iff]
 
 /-- FTC in the height: `∫_c^b β/((t − a)² + β²) dβ = ½ log((t−a)² + b²) − ½ log((t−a)² + c²)`. -/
@@ -469,7 +469,7 @@ theorem logPot_sub {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {c b : ℝ} (hc : 0 ≤ c
     rw [logPot, logPot, ← integral_sub (integrable_logPot_integrand hs ξ a b)
       (integrable_logPot_integrand hs ξ a c)]
     refine integral_congr_ae ?_
-    filter_upwards [ae_ne_real a] with t ht
+    filter_upwards [ae_ne_pt_real a] with t ht
     simp only [hF]
     rw [intervalIntegral.integral_mul_const, integral_height_deriv ht]
     ring
@@ -861,7 +861,7 @@ theorem integral_multU_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
       (z / t).re) * pker s ξ t = Real.log ‖z - t‖ * pker s ξ t -
         Real.log ‖(0 : ℂ) - t‖ * pker s ξ t +
         z.re * ((1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * pker s ξ t)) := by
-    filter_upwards [ae_ne_real 0, ae_ne_real z.re] with t ht0 htz
+    filter_upwards [ae_ne_pt_real 0, ae_ne_pt_real z.re] with t ht0 htz
     have hzt : z - t ≠ 0 := by
       intro h
       have := congrArg Complex.re h
