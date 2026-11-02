@@ -94,10 +94,6 @@ theorem IsMultWeight.intervalIntegrable_mul {m : ℝ → ℝ} {a b : ℝ} (hw : 
   ⟨hg.1.mul_bdd hw.measurable.aestronglyMeasurable (ae_of_all _ hw.norm_le),
     hg.2.mul_bdd hw.measurable.aestronglyMeasurable (ae_of_all _ hw.norm_le)⟩
 
-theorem IsMultWeight.integrable_mul {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
-    {g : ℝ → ℝ} {μ : Measure ℝ} (hg : Integrable g μ) : Integrable (fun t ↦ g t * m t) μ :=
-  hg.mul_bdd hw.measurable.aestronglyMeasurable (ae_of_all _ hw.norm_le)
-
 theorem multPrim_zero (m : ℝ → ℝ) : multPrim m 0 = 0 :=
   intervalIntegral.integral_same
 

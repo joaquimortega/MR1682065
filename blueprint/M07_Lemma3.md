@@ -633,7 +633,7 @@ theorem lemma3 {m : ℝ → ℝ} (hm : Measurable m) {a b : ℝ} (ha : 0 < a) (h
 
 ### 4.1 Implementation record (branch `impl/impl-m07`, 2026-11-02)
 
-All 54 `sorry`s of `Lemma3/{Partition,Potential,Main}.lean` are proved, including the documentation lemma `multLogConst_eq`. No frozen statement was changed (`scripts/check_statements.py reviewed-wave1 .` prints `OK`). `#print axioms OCS.lemma3`: `propext`, `Classical.choice`, `Quot.sound` (with M06a's proved `Canonical.lean` merged from `main`). Size: 2293 lines in the three files (781 + 933 + 579; 1871 inserted), against the estimate of ≈ 1750.
+All 54 `sorry`s of `Lemma3/{Partition,Potential,Main}.lean` are proved, including the documentation lemma `multLogConst_eq`. No frozen statement was changed (`scripts/check_statements.py reviewed-wave1 .` prints `OK`). `#print axioms OCS.lemma3`: `propext`, `Classical.choice`, `Quot.sound` (with M06a's proved `Canonical.lean` merged from `main`). Size: 2285 lines in the three files (778 + 930 + 577), against the estimate of ≈ 1750.
 
 **Deviations from §1 / §4.**
 - *Lemma 1.8* is proved from the two closed forms `H_j = (x − γ_j)⁺ − A(x) = (γ_j − x)⁺ − B(x)` (`multPeanoLoc_eq_right`), with `0 ≤ A ≤ x − x_j`, `0 ≤ B ≤ x_{j+1} − x` (`multPeanoLoc_bounds`). `h_j` is never introduced. Measurability of `H`: `continuous_multPeanoLoc` and `measurable_from_prod_countable_left` composed with `x ↦ (x, j(x))`.

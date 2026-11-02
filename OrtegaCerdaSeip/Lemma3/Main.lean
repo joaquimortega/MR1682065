@@ -80,9 +80,6 @@ theorem notMem_multGammaC_of_im_ne_zero {m : ℝ → ℝ} {z : ℂ} (hz : z.im �
 theorem conj_mem_multGammaC {m : ℝ → ℝ} : ∀ a ∈ multGammaC m, conj a ∈ multGammaC m := by
   rintro _ ⟨γ, hγ, rfl⟩; exact ⟨γ, hγ, by simp⟩
 
-theorem inv_conj_eq : ∀ a ∈ (univ : Set ℂ), (conj a)⁻¹ = conj a⁻¹ := fun a _ ↦ by
-  rw [map_inv₀]
-
 theorem isGenusOneData_multGammaC {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     IsGenusOneData (multGammaC m) (fun w ↦ w⁻¹) := by
   refine ⟨?_, ?_, ?_⟩

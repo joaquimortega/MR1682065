@@ -379,9 +379,6 @@ theorem multErr_log_eq (m : ℝ → ℝ) (j : ℤ) :
     funext t; rw [sub_zero, Complex.norm_real, Real.norm_eq_abs]
   rw [this]
 
-theorem multIdx_zero (m : ℝ → ℝ) : multIdx m 0 = 0 := by
-  rw [multIdx, multPrim_zero, Int.floor_zero]
-
 /-- The intervals away from `[−1, 1]`: for `b < j` or `j + 1 < −b`, `|t| > 1` on `Ī_j`. -/
 theorem one_lt_abs_of_far {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j : ℤ}
     (hj : b < j ∨ (j : ℝ) + 1 < -b) {t : ℝ} (ht : t ∈ Icc (multPt m j) (multPt m (j + 1))) :
