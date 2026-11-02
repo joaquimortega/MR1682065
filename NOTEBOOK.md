@@ -283,3 +283,13 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
   - `Finset.card_nsmul_le_sum` needs explicit arguments.
   - `Set.inter_union_diff` is deprecated in favour of `Set.inter_union_sdiff`.
 
+### I-14 — M14 (Theorem 1 sufficiency): techniques and pitfalls
+- **Integrals against the finite interpolation measure** use Mathlib's `integral_sum_dirac`, which has no integrability side conditions. The Cauchy kernel is written `c_λ/(π(z − λ))`, so the copied `integral_holo_mul_dbar_div` applies verbatim; this is the factor `π` of N-20.
+- **The type of `f = H u`** comes from a bound off a compact set (`mem_cocompact`) plus `IsCompact.exists_bound_of_continuousOn`; no explicit radius is needed.
+- **Pitfalls.**
+  - `rw` sees through local definitions made with `set`; give the pattern explicitly.
+  - `gcongr` on `a*b*c ≤ d*e*f` pairs factors by syntactic shape; use `mul_le_mul` when the grouping differs.
+  - After `tsum_fintype`, use `Finset.tsum_subtype'` for sums over `↥(↑s : Set ℂ)`.
+  - `LocallyIntegrable.smul` concludes about the function `c • f`.
+  - With `open scoped Classical`, `simp only [h, ↓reduceIte]` needs the hypothesis literally in the form of the `if`.
+
