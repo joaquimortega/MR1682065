@@ -15,6 +15,7 @@ See `blueprint/M12_Potentials.md`, §1.1–§1.4.  Everything here is stated for
 -/
 
 open MeasureTheory Set Filter Topology
+open scoped Interval
 
 noncomputable section
 
@@ -226,5 +227,611 @@ theorem integral_pker_mul_pker {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (a ξ : ℝ
     (continuous_integral_pker_mul_pker hb hs ξ) hR
     (fun a ha ↦ integral_pker_mul_pker_of_ne hb hs ha)
   exact congrFun h a
+
+/-! ## Integrability of `log|z − t| P_s(t − ξ)` -/
+
+theorem norm_sub_ofReal_eq (z : ℂ) (t : ℝ) : ‖z - t‖ = √((t - z.re) ^ 2 + |z.im| ^ 2) := by
+  rw [Complex.norm_def, Complex.normSq_apply]
+  simp only [Complex.sub_re, Complex.ofReal_re, Complex.sub_im, Complex.ofReal_im, sub_zero,
+    sq_abs]
+  congr 1
+  ring
+
+theorem log_norm_sub_ofReal (z : ℂ) (t : ℝ) :
+    Real.log ‖z - t‖ = Real.log ((t - z.re) ^ 2 + |z.im| ^ 2) / 2 := by
+  rw [norm_sub_ofReal_eq, Real.log_sqrt (by positivity)]
+
+/-- `P_s(v) ≤ C/(1 + |v|)²`. -/
+theorem pker_le_div_one_add_abs_sq {s : ℝ} (hs : 0 < s) (v : ℝ) :
+    pker s 0 v ≤ 2 * (s + 1 / s) / Real.pi / (1 + |v|) ^ 2 := by
+  have hpi := Real.pi_pos
+  rw [pker, sub_zero, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+  have h1 : (1 + |v|) ^ 2 ≤ 2 * (1 + v ^ 2) := by
+    nlinarith [sq_abs v, sq_nonneg (1 - |v|)]
+  have h2 : s * (2 * (1 + v ^ 2)) ≤ 2 * (s + 1 / s) * (v ^ 2 + s ^ 2) := by
+    have : 0 ≤ v ^ 2 / s := by positivity
+    have e : 2 * (s + 1 / s) * (v ^ 2 + s ^ 2) = s * (2 * (1 + v ^ 2)) + 2 * s ^ 3 +
+        2 * (v ^ 2 / s) := by
+      field_simp
+      ring
+    rw [e]
+    have : 0 ≤ s ^ 3 := by positivity
+    linarith
+  calc s * (Real.pi * (1 + |v|) ^ 2) = Real.pi * (s * (1 + |v|) ^ 2) := by ring
+    _ ≤ Real.pi * (s * (2 * (1 + v ^ 2))) := by gcongr
+    _ ≤ Real.pi * (2 * (s + 1 / s) * (v ^ 2 + s ^ 2)) := by gcongr
+    _ = 2 * (s + 1 / s) * (Real.pi * (v ^ 2 + s ^ 2)) := by ring
+
+theorem integrable_log_one_add_abs_mul_pker_zero {s : ℝ} (hs : 0 < s) :
+    Integrable fun v : ℝ ↦ Real.log (1 + |v|) * pker s 0 v := by
+  set C := 2 * (s + 1 / s) / Real.pi
+  have hC : 0 ≤ C := by positivity
+  have hint : Integrable fun v : ℝ ↦ 2 * C * (1 + ‖v‖) ^ (-(3 / 2 : ℝ)) :=
+    (integrable_one_add_norm (by simp; norm_num)).const_mul _
+  refine hint.mono' ?_ (ae_of_all _ fun v ↦ ?_)
+  · exact ((Real.measurable_log.comp (by fun_prop)).mul
+      (continuous_pker hs 0).measurable).aestronglyMeasurable
+  have hw : 1 ≤ 1 + |v| := by linarith [abs_nonneg v]
+  have hw0 : 0 < 1 + |v| := by linarith
+  have hlog0 : 0 ≤ Real.log (1 + |v|) := Real.log_nonneg hw
+  have hlog : Real.log (1 + |v|) ≤ 2 * (1 + |v|) ^ (1 / 2 : ℝ) := by
+    have := Real.log_le_rpow_div hw0.le (by norm_num : (0 : ℝ) < 1 / 2)
+    linarith
+  have hrpow : (1 + |v|) ^ (-(3 / 2 : ℝ)) = (1 + |v|) ^ (1 / 2 : ℝ) / (1 + |v|) ^ 2 := by
+    rw [show (-(3 / 2 : ℝ)) = 1 / 2 - 2 by norm_num, Real.rpow_sub hw0, Real.rpow_two]
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, hrpow,
+    abs_of_nonneg (mul_nonneg hlog0 (pker_nonneg hs.le _ _))]
+  calc Real.log (1 + |v|) * pker s 0 v ≤ (2 * (1 + |v|) ^ (1 / 2 : ℝ)) * (C / (1 + |v|) ^ 2) :=
+        mul_le_mul hlog (pker_le_div_one_add_abs_sq hs v) (pker_nonneg hs.le _ _)
+          (by positivity)
+    _ = 2 * C * ((1 + |v|) ^ (1 / 2 : ℝ) / (1 + |v|) ^ 2) := by ring
+
+theorem integrable_log_one_add_abs_mul_pker {s : ℝ} (hs : 0 < s) (c ξ : ℝ) :
+    Integrable fun t : ℝ ↦ Real.log (1 + |t - c|) * pker s ξ t := by
+  have h1 : Integrable fun t : ℝ ↦ Real.log (1 + |t - ξ|) * pker s ξ t := by
+    have := (integrable_log_one_add_abs_mul_pker_zero hs).comp_sub_right ξ
+    refine this.congr (ae_of_all _ fun t ↦ ?_)
+    simp [pker]
+  have h2 : Integrable fun t : ℝ ↦
+      (Real.log (1 + |t - ξ|) + Real.log (1 + |c - ξ|)) * pker s ξ t := by
+    simp_rw [add_mul]
+    exact h1.add ((integrable_pker hs ξ).const_mul _)
+  refine h2.mono' ?_ (ae_of_all _ fun t ↦ ?_)
+  · exact ((Real.measurable_log.comp (by fun_prop)).mul
+      (continuous_pker hs ξ).measurable).aestronglyMeasurable
+  have hP := pker_nonneg hs.le ξ t
+  have hl0 : 0 ≤ Real.log (1 + |t - c|) := Real.log_nonneg (by linarith [abs_nonneg (t - c)])
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hl0 hP)]
+  refine mul_le_mul_of_nonneg_right ?_ hP
+  rw [← Real.log_mul (by positivity) (by positivity)]
+  refine Real.log_le_log (by positivity) ?_
+  have : |t - c| ≤ |t - ξ| + |c - ξ| := by
+    calc |t - c| = |(t - ξ) - (c - ξ)| := by ring_nf
+      _ ≤ |t - ξ| + |c - ξ| := abs_sub _ _
+  nlinarith [abs_nonneg (t - ξ), abs_nonneg (c - ξ), mul_nonneg (abs_nonneg (t - ξ))
+    (abs_nonneg (c - ξ))]
+
+theorem integrableOn_abs_log_sub (x : ℝ) :
+    IntegrableOn (fun t : ℝ ↦ |Real.log (t - x)|) (Icc (x - 1) (x + 1)) := by
+  have h := (intervalIntegral.intervalIntegrable_log' (a := -1) (b := 1)).comp_sub_right x
+  rw [intervalIntegrable_iff_integrableOn_Icc_of_le (by linarith)] at h
+  have e : Icc (-1 + x) (1 + x) = Icc (x - 1) (x + 1) := by
+    congr 1 <;> ring
+  rw [e] at h
+  exact h.abs
+
+/-- The scalar bound behind Lemma 1.3: for `t ≠ Re z`,
+`|log|z − t|| ≤ χ_{|t − x| ≤ 1} |log|t − x|| + log(1 + |t − x|) + log(1 + |y|)`. -/
+theorem abs_log_norm_sub_le (z : ℂ) {t : ℝ} (ht : t ≠ z.re) :
+    |Real.log ‖z - t‖| ≤ (Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t +
+      (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|)) := by
+  set d := |t - z.re| with hd
+  have hd0 : 0 < d := abs_pos.mpr (sub_ne_zero.mpr ht)
+  have hnorm : ‖z - t‖ = √(d ^ 2 + |z.im| ^ 2) := by rw [norm_sub_ofReal_eq, hd, sq_abs (t - z.re)]
+  have hr_ge : d ≤ ‖z - t‖ := by
+    rw [hnorm]
+    exact Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg |z.im|])
+  have hr_le : ‖z - t‖ ≤ (1 + d) * (1 + |z.im|) := by
+    rw [hnorm, Real.sqrt_le_left (by positivity)]
+    nlinarith [abs_nonneg z.im, mul_nonneg hd0.le (abs_nonneg z.im)]
+  have hr0 : 0 < ‖z - t‖ := hd0.trans_le hr_ge
+  have hup : Real.log ‖z - t‖ ≤ Real.log (1 + d) + Real.log (1 + |z.im|) := by
+    rw [← Real.log_mul (by positivity) (by positivity)]
+    exact Real.log_le_log hr0 hr_le
+  have hlow : Real.log d ≤ Real.log ‖z - t‖ := Real.log_le_log hd0 hr_ge
+  have hA : 0 ≤ Real.log (1 + d) := Real.log_nonneg (by linarith)
+  have hB : 0 ≤ Real.log (1 + |z.im|) := Real.log_nonneg (by linarith [abs_nonneg z.im])
+  have hlogd : Real.log (t - z.re) = Real.log d := by rw [hd, Real.log_abs]
+  by_cases hmem : t ∈ Icc (z.re - 1) (z.re + 1)
+  · rw [indicator_of_mem hmem, hlogd]
+    rw [abs_le]
+    constructor
+    · have := neg_abs_le (Real.log d)
+      linarith
+    · have := abs_nonneg (Real.log d)
+      linarith
+  · rw [indicator_of_notMem hmem, zero_add]
+    have hd1 : 1 < d := by
+      simp only [mem_Icc, not_and_or, not_le] at hmem
+      rw [hd]
+      rcases hmem with h | h
+      · rw [abs_of_neg (by linarith)]; linarith
+      · rw [abs_of_pos (by linarith)]; linarith
+    have : 0 ≤ Real.log ‖z - t‖ := hlow.trans' (Real.log_nonneg hd1.le)
+    rw [abs_of_nonneg this]
+    exact hup
+
+/-- **Lemma 1.3**: `t ↦ log|z − t| P_s(t − ξ)` is integrable. -/
+theorem integrable_log_norm_sub_mul_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
+    Integrable fun t : ℝ ↦ Real.log ‖z - t‖ * pker s ξ t := by
+  have hg : Integrable fun t : ℝ ↦
+      (Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t / (Real.pi * s) +
+        (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|)) * pker s ξ t := by
+    refine Integrable.add ?_ ?_
+    · exact ((integrableOn_abs_log_sub z.re).integrable_indicator measurableSet_Icc).div_const _
+    · simp_rw [add_mul]
+      exact (integrable_log_one_add_abs_mul_pker hs z.re ξ).add
+        ((integrable_pker hs ξ).const_mul _)
+  refine hg.mono' ?_ ?_
+  · exact ((Real.measurable_log.comp (by fun_prop)).mul
+      (continuous_pker hs ξ).measurable).aestronglyMeasurable
+  have hnull : ∀ᵐ t : ℝ, t ≠ z.re := by
+    simp [ae_iff]
+  filter_upwards [hnull] with t ht
+  have hP := pker_nonneg hs.le ξ t
+  have hPle := pker_le hs ξ t
+  have hb := abs_log_norm_sub_le z ht
+  have hi : 0 ≤ (Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t :=
+    indicator_nonneg (fun _ _ ↦ abs_nonneg _) _
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hP]
+  calc |Real.log ‖z - t‖| * pker s ξ t
+      ≤ ((Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t +
+          (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|))) * pker s ξ t :=
+        mul_le_mul_of_nonneg_right hb hP
+    _ ≤ (Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t /
+          (Real.pi * s) + (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|)) * pker s ξ t := by
+        rw [add_mul]
+        gcongr
+        rw [div_eq_mul_one_div]
+        exact mul_le_mul_of_nonneg_left hPle hi
+
+/-! ## The Poisson identity -/
+
+/-- `L(a, b) = ∫ ½ log((t − a)² + b²) P_s(t − ξ) dt`. -/
+def logPot (s ξ a b : ℝ) : ℝ :=
+  ∫ t, Real.log ((t - a) ^ 2 + b ^ 2) / 2 * pker s ξ t
+
+theorem integrable_logPot_integrand {s : ℝ} (hs : 0 < s) (ξ a b : ℝ) :
+    Integrable fun t ↦ Real.log ((t - a) ^ 2 + b ^ 2) / 2 * pker s ξ t := by
+  have := integrable_log_norm_sub_mul_pker hs ξ ((a : ℂ) + (b : ℂ) * Complex.I)
+  refine this.congr (ae_of_all _ fun t ↦ ?_)
+  simp only
+  rw [log_norm_sub_ofReal]
+  simp [sq_abs]
+
+theorem ae_ne_real (a : ℝ) : ∀ᵐ t : ℝ, t ≠ a := by
+  simp [ae_iff]
+
+/-- FTC in the height: `∫_c^b β/((t − a)² + β²) dβ = ½ log((t−a)² + b²) − ½ log((t−a)² + c²)`. -/
+theorem integral_height_deriv {a t : ℝ} (ht : t ≠ a) (c b : ℝ) :
+    ∫ β in c..b, β / ((t - a) ^ 2 + β ^ 2) =
+      Real.log ((t - a) ^ 2 + b ^ 2) / 2 - Real.log ((t - a) ^ 2 + c ^ 2) / 2 := by
+  have hta : t - a ≠ 0 := sub_ne_zero.mpr ht
+  have hpos : ∀ β : ℝ, 0 < (t - a) ^ 2 + β ^ 2 := fun β ↦ by positivity
+  have hderiv : ∀ β : ℝ, HasDerivAt (fun β ↦ Real.log ((t - a) ^ 2 + β ^ 2) / 2)
+      (β / ((t - a) ^ 2 + β ^ 2)) β := by
+    intro β
+    have := ((((hasDerivAt_id' β).pow 2).const_add ((t - a) ^ 2)).log (hpos β).ne').div_const 2
+    refine this.congr_deriv ?_
+    simp only [Pi.pow_apply, Nat.cast_ofNat]
+    field_simp
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun β _ ↦ hderiv β)]
+  exact (continuous_id.div (by fun_prop) (fun β ↦ (hpos β).ne')).intervalIntegrable _ _
+
+theorem integral_shifted_deriv {u s c b : ℝ} (hs : 0 < s) (hc : 0 ≤ c) (hcb : c ≤ b) :
+    ∫ β in c..b, (β + s) / (u ^ 2 + (β + s) ^ 2) =
+      Real.log (u ^ 2 + (b + s) ^ 2) / 2 - Real.log (u ^ 2 + (c + s) ^ 2) / 2 := by
+  have hpos : ∀ β ∈ uIcc c b, 0 < u ^ 2 + (β + s) ^ 2 := fun β hβ ↦ by
+    rw [uIcc_of_le hcb] at hβ
+    have : 0 < β + s := by linarith [hβ.1]
+    positivity
+  have hderiv : ∀ β ∈ uIcc c b, HasDerivAt (fun β ↦ Real.log (u ^ 2 + (β + s) ^ 2) / 2)
+      ((β + s) / (u ^ 2 + (β + s) ^ 2)) β := by
+    intro β hβ
+    have := ((((hasDerivAt_id' β).add_const s).pow 2).const_add (u ^ 2)).log
+      (hpos β hβ).ne' |>.div_const 2
+    refine this.congr_deriv ?_
+    simp only [Pi.pow_apply, Nat.cast_ofNat]
+    field_simp
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv]
+  refine ContinuousOn.intervalIntegrable ?_
+  exact (continuousOn_id.add continuousOn_const).div (by fun_prop) (fun β hβ ↦ (hpos β hβ).ne')
+
+/-- Step 1 of Lemma 1.4: `L(a, b) − L(a, c) = ½ log((a−ξ)² + (b+s)²) − ½ log((a−ξ)² + (c+s)²)`
+(Fubini in `(β, t)` and the semigroup law). -/
+theorem logPot_sub {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {c b : ℝ} (hc : 0 ≤ c) (hcb : c ≤ b) :
+    logPot s ξ a b - logPot s ξ a c =
+      Real.log ((a - ξ) ^ 2 + (b + s) ^ 2) / 2 - Real.log ((a - ξ) ^ 2 + (c + s) ^ 2) / 2 := by
+  set F : ℝ → ℝ → ℝ := fun β t ↦ β / ((t - a) ^ 2 + β ^ 2) * pker s ξ t with hF
+  have hFpk : ∀ β, 0 < β → ∀ t, F β t = Real.pi * (pker β a t * pker s ξ t) := by
+    intro β hβ t
+    simp only [hF, pker]
+    have : 0 < (t - a) ^ 2 + β ^ 2 := by positivity
+    field_simp
+  have hinner : ∀ β, 0 < β → ∫ t, F β t = (β + s) / ((a - ξ) ^ 2 + (β + s) ^ 2) := by
+    intro β hβ
+    simp_rw [hFpk β hβ]
+    rw [integral_const_mul, integral_pker_mul_pker hβ hs, pker]
+    field_simp
+  have h1 : logPot s ξ a b - logPot s ξ a c = ∫ t, ∫ β in c..b, F β t := by
+    rw [logPot, logPot, ← integral_sub (integrable_logPot_integrand hs ξ a b)
+      (integrable_logPot_integrand hs ξ a c)]
+    refine integral_congr_ae ?_
+    filter_upwards [ae_ne_real a] with t ht
+    simp only [hF]
+    rw [intervalIntegral.integral_mul_const, integral_height_deriv ht]
+    ring
+  have hmeas : AEStronglyMeasurable (Function.uncurry F)
+      ((volume.restrict (uIoc c b)).prod volume) := by
+    refine Measurable.aestronglyMeasurable ?_
+    simp only [hF, pker, Function.uncurry_def]
+    fun_prop
+  have hint : Integrable (Function.uncurry F) ((volume.restrict (uIoc c b)).prod volume) := by
+    rw [integrable_prod_iff hmeas]
+    rw [uIoc_of_le hcb]
+    constructor
+    · rw [ae_restrict_iff' measurableSet_Ioc]
+      refine ae_of_all _ fun β hβ ↦ ?_
+      have hβ0 : 0 < β := hc.trans_lt hβ.1
+      simp only [Function.uncurry_apply_pair]
+      simp_rw [hFpk β hβ0]
+      exact (integrable_pker_mul_pker hβ0 hs a ξ).const_mul _
+    · have hcont : ContinuousOn (fun β ↦ (β + s) / ((a - ξ) ^ 2 + (β + s) ^ 2)) (Icc c b) := by
+        refine (continuousOn_id.add continuousOn_const).div (by fun_prop) (fun β hβ ↦ ?_)
+        have : 0 < β + s := by linarith [hβ.1]
+        positivity
+      refine (hcont.integrableOn_Icc.mono_set Ioc_subset_Icc_self).congr ?_
+      rw [EventuallyEq, ae_restrict_iff' measurableSet_Ioc]
+      refine ae_of_all _ fun β hβ ↦ ?_
+      have hβ0 : 0 < β := hc.trans_lt hβ.1
+      simp only [Function.uncurry_apply_pair]
+      rw [← hinner β hβ0]
+      refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
+      simp only
+      rw [Real.norm_of_nonneg]
+      simp only [hF]
+      exact mul_nonneg (div_nonneg hβ0.le (by positivity)) (pker_nonneg hs.le _ _)
+  rw [h1, ← intervalIntegral_integral_swap hint]
+  rw [intervalIntegral.integral_congr_ae (g := fun β ↦ (β + s) / ((a - ξ) ^ 2 + (β + s) ^ 2))]
+  · exact integral_shifted_deriv hs hc hcb
+  · refine ae_of_all _ fun β hβ ↦ ?_
+    rw [uIoc_of_le hcb] at hβ
+    exact hinner β (hc.trans_lt hβ.1)
+
+/-- Step 2 of Lemma 1.4: `L(a, b) − log b → 0` as `b → ∞` (dominated convergence). -/
+theorem tendsto_logPot_sub_log {s : ℝ} (hs : 0 < s) (ξ a : ℝ) :
+    Tendsto (fun b ↦ logPot s ξ a b - Real.log (b ^ 2) / 2) atTop (𝓝 0) := by
+  set F : ℝ → ℝ → ℝ := fun b t ↦
+    (Real.log ((t - a) ^ 2 + b ^ 2) - Real.log (b ^ 2)) / 2 * pker s ξ t with hF
+  have heq : ∀ b, ∫ t, F b t = logPot s ξ a b - Real.log (b ^ 2) / 2 := by
+    intro b
+    have : ∀ t, F b t = Real.log ((t - a) ^ 2 + b ^ 2) / 2 * pker s ξ t -
+        Real.log (b ^ 2) / 2 * pker s ξ t := fun t ↦ by simp only [hF]; ring
+    simp_rw [this]
+    rw [integral_sub (integrable_logPot_integrand hs ξ a b) ((integrable_pker hs ξ).const_mul _),
+      integral_const_mul, integral_pker hs, mul_one, logPot]
+  have hlim : Tendsto (fun b ↦ ∫ t, F b t) atTop (𝓝 (∫ _ : ℝ, (0 : ℝ))) := by
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun t ↦ Real.log ((t - a) ^ 2 + 1 ^ 2) / 2 * pker s ξ t) ?_ ?_
+      (integrable_logPot_integrand hs ξ a 1) ?_
+    · refine Eventually.of_forall fun b ↦ ?_
+      refine Measurable.aestronglyMeasurable ?_
+      simp only [hF, pker]
+      fun_prop
+    · filter_upwards [eventually_ge_atTop 1] with b hb
+      refine ae_of_all _ fun t ↦ ?_
+      have hb2 : 1 ≤ b ^ 2 := by nlinarith
+      have hP := pker_nonneg hs.le ξ t
+      have hlow : Real.log (b ^ 2) ≤ Real.log ((t - a) ^ 2 + b ^ 2) :=
+        Real.log_le_log (by positivity) (by nlinarith [sq_nonneg (t - a)])
+      have hup : Real.log ((t - a) ^ 2 + b ^ 2) ≤ Real.log ((t - a) ^ 2 + 1 ^ 2) +
+          Real.log (b ^ 2) := by
+        rw [← Real.log_mul (by positivity) (by positivity)]
+        exact Real.log_le_log (by positivity) (by nlinarith [sq_nonneg (t - a)])
+      have hle : (Real.log ((t - a) ^ 2 + b ^ 2) - Real.log (b ^ 2)) / 2 ≤
+          Real.log ((t - a) ^ 2 + 1 ^ 2) / 2 := by
+        simp only [one_pow] at hup ⊢
+        linarith
+      simp only [hF]
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by linarith) hP)]
+      exact mul_le_mul_of_nonneg_right hle hP
+    · refine ae_of_all _ fun t ↦ ?_
+      have h := ((tendsto_log_sub_log_atTop 0 (t - a) 0 0).div_const 2).mul_const (pker s ξ t)
+      simp only [zero_div, zero_mul] at h
+      refine h.congr fun b ↦ ?_
+      simp only [hF, sub_zero]
+      ring_nf
+  rw [integral_zero] at hlim
+  exact hlim.congr heq
+
+/-- `L(a, b) = ½ log((a − ξ)² + (b + s)²)` for `b ≥ 0`. -/
+theorem logPot_eq {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {b : ℝ} (hb : 0 ≤ b) :
+    logPot s ξ a b = Real.log ((a - ξ) ^ 2 + (b + s) ^ 2) / 2 := by
+  set D : ℝ → ℝ := fun b ↦ logPot s ξ a b - Real.log ((a - ξ) ^ 2 + (b + s) ^ 2) / 2 with hD
+  have hconst : ∀ b, 0 ≤ b → D b = D 0 := fun b hb ↦ by
+    have := logPot_sub hs ξ a le_rfl hb
+    simp only [hD]
+    linarith
+  have hlim : Tendsto D atTop (𝓝 0) := by
+    have h1 := tendsto_logPot_sub_log hs ξ a
+    have h2 : Tendsto (fun b ↦ Real.log ((a - ξ) ^ 2 + (b + s) ^ 2) / 2 - Real.log (b ^ 2) / 2)
+        atTop (𝓝 0) := by
+      have := (tendsto_log_sub_log_atTop (-s) (a - ξ) 0 0).div_const 2
+      rw [zero_div] at this
+      refine this.congr fun b ↦ ?_
+      ring_nf
+    have := h1.sub h2
+    rw [sub_zero] at this
+    refine this.congr fun b ↦ ?_
+    simp only [hD]
+    ring
+  have hD0 : D 0 = 0 := by
+    have : Tendsto D atTop (𝓝 (D 0)) :=
+      tendsto_const_nhds.congr' ((eventually_ge_atTop 0).mono fun b hb ↦ (hconst b hb).symm)
+    exact tendsto_nhds_unique this hlim
+  have := hconst b hb
+  simp only [hD] at this hD0
+  linarith
+
+/-- **The Poisson identity** `∫ log|z − t| P_s(t − ξ) dt = log|Re z − ξ + i(|Im z| + s)|`. -/
+theorem integral_log_norm_sub_mul_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
+    ∫ t : ℝ, Real.log ‖z - t‖ * pker s ξ t =
+      Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * Complex.I‖ := by
+  rw [log_norm_add_mul_I]
+  have : (fun t : ℝ ↦ Real.log ‖z - t‖ * pker s ξ t) =
+      fun t ↦ Real.log ((t - z.re) ^ 2 + |z.im| ^ 2) / 2 * pker s ξ t :=
+    funext fun t ↦ by rw [log_norm_sub_ofReal]
+  rw [this, ← logPot, logPot_eq hs ξ z.re (abs_nonneg _)]
+
+/-! ## The principal value `PV ∫ P_s(t − ξ) dt/t` -/
+
+/-- `c(s, ξ) = ∫ (1 − χ_{[−1,1]}(t)) t⁻¹ P_s(t − ξ) dt` (definitionally `OCS.poissonConv`). -/
+def pconv (s ξ : ℝ) : ℝ :=
+  ∫ t : ℝ, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * pker s ξ t)
+
+/-- The primitive of `t⁻¹ P_s(t − ξ)` on `t ≠ 0`. -/
+def pvPrim (s ξ t : ℝ) : ℝ :=
+  s / (Real.pi * (ξ ^ 2 + s ^ 2)) * ((Real.log ((t - 0) ^ 2 + 0 ^ 2) -
+    Real.log ((t - ξ) ^ 2 + s ^ 2)) / 2 + ξ / s * Real.arctan ((t - ξ) / s))
+
+/-- The smooth primitive of `(P_s(t − ξ) − P_s(−t − ξ))/t`. -/
+def pvSym (s ξ t : ℝ) : ℝ :=
+  s / (Real.pi * (ξ ^ 2 + s ^ 2)) * ((Real.log ((t - -ξ) ^ 2 + s ^ 2) -
+    Real.log ((t - ξ) ^ 2 + s ^ 2)) / 2 +
+      ξ / s * (Real.arctan ((t - ξ) / s) + Real.arctan ((t - -ξ) / s)))
+
+/-- The integrand `(P_s(t − ξ) − P_s(−t − ξ))/t` without the removable singularity. -/
+def pvKer (s ξ t : ℝ) : ℝ :=
+  4 * s * ξ / (Real.pi * (((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2)))
+
+theorem pvKer_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : t ≠ 0) :
+    (pker s ξ t - pker s ξ (-t)) / t = pvKer s ξ t := by
+  have h1 : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
+  have h2 : 0 < (t + ξ) ^ 2 + s ^ 2 := by positivity
+  have h3 : 0 < (-t - ξ) ^ 2 + s ^ 2 := by positivity
+  have e : (-t - ξ) ^ 2 + s ^ 2 = (t + ξ) ^ 2 + s ^ 2 := by ring
+  simp only [pker, pvKer, e]
+  field_simp
+  ring
+
+theorem continuous_pvKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Continuous (pvKer s ξ) := by
+  unfold pvKer
+  refine continuous_const.div (by fun_prop) (fun t ↦ ?_)
+  have h1 : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
+  have h2 : 0 < (t + ξ) ^ 2 + s ^ 2 := by positivity
+  positivity
+
+theorem hasDerivAt_pvSym {s : ℝ} (hs : 0 < s) (ξ t : ℝ) :
+    HasDerivAt (pvSym s ξ) (pvKer s ξ t) t := by
+  have h1 : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
+  have h2 : 0 < (t - -ξ) ^ 2 + s ^ 2 := by positivity
+  have h := ((((hasDerivAt_log_sq_add (-ξ) s t h2.ne').sub
+    (hasDerivAt_log_sq_add ξ s t h1.ne')).div_const 2).add
+    (((hasDerivAt_arctan_sub_div ξ hs.ne' t).add
+      (hasDerivAt_arctan_sub_div (-ξ) hs.ne' t)).const_mul (ξ / s))).const_mul
+    (s / (Real.pi * (ξ ^ 2 + s ^ 2)))
+  refine h.congr_deriv ?_
+  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  simp only [pvKer, sub_neg_eq_add] at h2 ⊢
+  field_simp
+  ring
+
+theorem integral_pker_sub_div_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    ∫ t in (0 : ℝ)..1, (pker s ξ t - pker s ξ (-t)) / t = ∫ t in (0 : ℝ)..1, pvKer s ξ t := by
+  refine intervalIntegral.integral_congr_ae (ae_of_all _ fun t ht ↦ ?_)
+  rw [uIoc_of_le zero_le_one] at ht
+  exact pvKer_eq hs ξ ht.1.ne'
+
+theorem integral_pvKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    ∫ t in (0 : ℝ)..1, pvKer s ξ t = pvSym s ξ 1 := by
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ hasDerivAt_pvSym hs ξ t)
+    ((continuous_pvKer hs ξ).intervalIntegrable _ _)]
+  have : pvSym s ξ 0 = 0 := by
+    simp only [pvSym, zero_sub, sub_neg_eq_add, zero_add, neg_div, Real.arctan_neg, neg_sq]
+    ring
+  rw [this, sub_zero]
+
+theorem hasDerivAt_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : t ≠ 0) :
+    HasDerivAt (pvPrim s ξ) (t⁻¹ * pker s ξ t) t := by
+  have h0 : (t - 0) ^ 2 + 0 ^ 2 ≠ 0 := by simp [ht]
+  have h1 : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
+  have h := ((((hasDerivAt_log_sq_add 0 0 t h0).sub
+    (hasDerivAt_log_sq_add ξ s t h1.ne')).div_const 2).add
+    ((hasDerivAt_arctan_sub_div ξ hs.ne' t).const_mul (ξ / s))).const_mul
+    (s / (Real.pi * (ξ ^ 2 + s ^ 2)))
+  refine h.congr_deriv ?_
+  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  simp only [pker, sub_zero]
+  field_simp
+  ring
+
+theorem tendsto_pvPrim_atTop {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    Tendsto (pvPrim s ξ) atTop (𝓝 (ξ / (2 * (ξ ^ 2 + s ^ 2)))) := by
+  have h := ((((tendsto_log_sub_log_atTop 0 0 ξ s).div_const 2).add
+    ((tendsto_arctan_sub_div_atTop hs ξ).const_mul (ξ / s))).const_mul
+    (s / (Real.pi * (ξ ^ 2 + s ^ 2))))
+  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  have e : ξ / (2 * (ξ ^ 2 + s ^ 2)) =
+      s / (Real.pi * (ξ ^ 2 + s ^ 2)) * (0 / 2 + ξ / s * (Real.pi / 2)) := by
+    field_simp
+    ring
+  rw [e]
+  exact h
+
+theorem tendsto_pvPrim_atBot {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    Tendsto (pvPrim s ξ) atBot (𝓝 (-(ξ / (2 * (ξ ^ 2 + s ^ 2))))) := by
+  have h := ((((tendsto_log_sub_log_atBot 0 0 ξ s).div_const 2).add
+    ((tendsto_arctan_sub_div_atBot hs ξ).const_mul (ξ / s))).const_mul
+    (s / (Real.pi * (ξ ^ 2 + s ^ 2))))
+  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  have e : -(ξ / (2 * (ξ ^ 2 + s ^ 2))) =
+      s / (Real.pi * (ξ ^ 2 + s ^ 2)) * (0 / 2 + ξ / s * -(Real.pi / 2)) := by
+    field_simp
+    ring
+  rw [e]
+  exact h
+
+theorem abs_inv_mul_pker_le {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : 1 ≤ |t|) :
+    ‖t⁻¹ * pker s ξ t‖ ≤ pker s ξ t := by
+  rw [norm_mul, Real.norm_of_nonneg (pker_nonneg hs.le _ _), norm_inv, Real.norm_eq_abs]
+  exact mul_le_of_le_one_left (pker_nonneg hs.le _ _) (inv_le_one_of_one_le₀ ht)
+
+theorem integrableOn_inv_mul_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) {S : Set ℝ}
+    (hS : MeasurableSet S) (hS1 : ∀ t ∈ S, 1 ≤ |t|) :
+    IntegrableOn (fun t ↦ t⁻¹ * pker s ξ t) S := by
+  refine (integrable_pker hs ξ).integrableOn.mono' ?_ ?_
+  · exact (measurable_inv.mul (continuous_pker hs ξ).measurable).aestronglyMeasurable
+  · rw [ae_restrict_iff' hS]
+    exact ae_of_all _ fun t ht ↦ abs_inv_mul_pker_le hs ξ (hS1 t ht)
+
+/-- `c(s, ξ) = ξ/ρ² − (Q(1) − Q(−1))` with the primitive `Q`. -/
+theorem pconv_eq_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    pconv s ξ = ξ / (ξ ^ 2 + s ^ 2) - (pvPrim s ξ 1 - pvPrim s ξ (-1)) := by
+  set g : ℝ → ℝ := fun t ↦ t⁻¹ * pker s ξ t with hg
+  set f : ℝ → ℝ := fun t ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * g t with hf
+  have hfIio : ∀ t ∈ Iio (-1 : ℝ), f t = g t := fun t ht ↦ by
+    have : t ∉ Icc (-1 : ℝ) 1 := fun h ↦ absurd h.1 (not_le.mpr ht)
+    simp [hf, indicator_of_notMem this]
+  have hfIoi : ∀ t ∈ Ioi (1 : ℝ), f t = g t := fun t ht ↦ by
+    have : t ∉ Icc (-1 : ℝ) 1 := fun h ↦ absurd h.2 (not_le.mpr ht)
+    simp [hf, indicator_of_notMem this]
+  have hfIcc : ∀ t ∈ Icc (-1 : ℝ) 1, f t = 0 := fun t ht ↦ by
+    simp [hf, indicator_of_mem ht]
+  have habs1 : ∀ t ∈ Iio (-1 : ℝ), 1 ≤ |t| := fun t ht ↦ by
+    rw [abs_of_neg (by linarith [mem_Iio.mp ht])]; linarith [mem_Iio.mp ht]
+  have habs2 : ∀ t ∈ Ioi (1 : ℝ), 1 ≤ |t| := fun t ht ↦ by
+    rw [abs_of_pos (by linarith [mem_Ioi.mp ht])]; linarith [mem_Ioi.mp ht]
+  have habs3 : ∀ t ∈ Iic (-1 : ℝ), 1 ≤ |t| := fun t ht ↦ by
+    rw [abs_of_neg (by linarith [mem_Iic.mp ht])]; linarith [mem_Iic.mp ht]
+  have hgIio := integrableOn_inv_mul_pker hs ξ measurableSet_Iio habs1
+  have hgIoi := integrableOn_inv_mul_pker hs ξ measurableSet_Ioi habs2
+  have hgIic := integrableOn_inv_mul_pker hs ξ measurableSet_Iic habs3
+  have hfIio' : IntegrableOn f (Iio (-1)) := hgIio.congr_fun (fun t ht ↦ (hfIio t ht).symm)
+    measurableSet_Iio
+  have hfIoi' : IntegrableOn f (Ioi 1) := hgIoi.congr_fun (fun t ht ↦ (hfIoi t ht).symm)
+    measurableSet_Ioi
+  have hfIcc' : IntegrableOn f (Icc (-1) 1) :=
+    (integrableOn_zero).congr_fun (fun t ht ↦ (hfIcc t ht).symm) measurableSet_Icc
+  have hsplit : pconv s ξ = (∫ t in Iio (-1 : ℝ), g t) + ∫ t in Ioi (1 : ℝ), g t := by
+    have e1 : pconv s ξ = (∫ t in Iio (-1 : ℝ), f t) + ∫ t in Ici (-1 : ℝ), f t :=
+      (intervalIntegral.integral_Iio_add_Ici hfIio' (by
+        rw [← Icc_union_Ioi_eq_Ici (by norm_num : (-1 : ℝ) ≤ 1)]
+        exact hfIcc'.union hfIoi')).symm
+    have e2 : ∫ t in Ici (-1 : ℝ), f t = (∫ t in Icc (-1 : ℝ) 1, f t) + ∫ t in Ioi (1 : ℝ), f t := by
+      rw [← Icc_union_Ioi_eq_Ici (by norm_num : (-1 : ℝ) ≤ 1)]
+      exact setIntegral_union (disjoint_left.mpr fun t h1 h2 ↦ absurd h1.2 (not_le.mpr h2))
+        measurableSet_Ioi hfIcc' hfIoi'
+    have e3 : ∫ t in Icc (-1 : ℝ) 1, f t = 0 := by
+      rw [setIntegral_congr_fun measurableSet_Icc hfIcc]
+      simp
+    rw [e1, e2, e3, zero_add, setIntegral_congr_fun measurableSet_Iio hfIio,
+      setIntegral_congr_fun measurableSet_Ioi hfIoi]
+  have hIoi : ∫ t in Ioi (1 : ℝ), g t = ξ / (2 * (ξ ^ 2 + s ^ 2)) - pvPrim s ξ 1 :=
+    integral_Ioi_of_hasDerivAt_of_tendsto' (fun t ht ↦ hasDerivAt_pvPrim hs ξ
+      (by linarith [mem_Ici.mp ht])) hgIoi (tendsto_pvPrim_atTop hs ξ)
+  have hIic : ∫ t in Iic (-1 : ℝ), g t = pvPrim s ξ (-1) - -(ξ / (2 * (ξ ^ 2 + s ^ 2))) :=
+    integral_Iic_of_hasDerivAt_of_tendsto' (fun t ht ↦ hasDerivAt_pvPrim hs ξ
+      (by linarith [mem_Iic.mp ht])) hgIic (tendsto_pvPrim_atBot hs ξ)
+  rw [hsplit, ← integral_Iic_eq_integral_Iio, hIoi, hIic]
+  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  field_simp
+  ring
+
+theorem pvPrim_sub_eq_pvSym (s ξ : ℝ) :
+    pvPrim s ξ 1 - pvPrim s ξ (-1) = pvSym s ξ 1 := by
+  have e1 : (-1 - ξ) / s = -((1 - -ξ) / s) := by ring
+  have e2 : (-1 - ξ) ^ 2 + s ^ 2 = (1 - -ξ) ^ 2 + s ^ 2 := by ring
+  simp only [pvPrim, pvSym, e1, e2, Real.arctan_neg]
+  norm_num
+  ring
+
+/-- **The principal value** in the form of `poissonConv_eq`. -/
+theorem pconv_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    pconv s ξ = ξ / (ξ ^ 2 + s ^ 2) -
+      ∫ t in (0 : ℝ)..1, (pker s ξ t - pker s ξ (-t)) / t := by
+  rw [pconv_eq_pvPrim hs, integral_pker_sub_div_eq hs, integral_pvKer hs,
+    pvPrim_sub_eq_pvSym]
+
+theorem integral_pker_sub_div_pos {s ξ : ℝ} (hs : 0 < s) (hξ : 0 < ξ) :
+    0 < ∫ t in (0 : ℝ)..1, (pker s ξ t - pker s ξ (-t)) / t := by
+  rw [integral_pker_sub_div_eq hs]
+  refine intervalIntegral.intervalIntegral_pos_of_pos_on
+    ((continuous_pvKer hs ξ).intervalIntegrable _ _) (fun t _ ↦ ?_) zero_lt_one
+  unfold pvKer
+  positivity
+
+theorem pvKer_denom_ge {s ξ t : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    (ξ ^ 2 + s ^ 2) ^ 2 / 2 ≤ ((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2) := by
+  have e : ((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2) =
+      (t ^ 2 + (ξ ^ 2 + s ^ 2)) ^ 2 - 4 * t ^ 2 * ξ ^ 2 := by ring
+  rw [e]
+  set P := ξ ^ 2 + s ^ 2
+  have hξP : ξ ^ 2 ≤ P := by simp only [P]; nlinarith [sq_nonneg s]
+  have ht2 : t ^ 2 ≤ 1 := by nlinarith
+  have h1 : 4 * t ^ 2 * ξ ^ 2 ≤ 4 * t ^ 2 * P := by
+    have : 0 ≤ t ^ 2 := sq_nonneg t
+    nlinarith
+  have h2 : 2 * t ^ 2 * P ≤ 2 * P := by nlinarith
+  nlinarith [sq_nonneg (t ^ 2)]
+
+theorem abs_pconv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) :
+    |pconv s ξ - ξ / (ξ ^ 2 + s ^ 2)| ≤ 11 * s / Real.sqrt (ξ ^ 2 + s ^ 2) ^ 3 := by
+  rw [pconv_eq hs, sub_sub_cancel_left, abs_neg, integral_pker_sub_div_eq hs]
+  set P := ξ ^ 2 + s ^ 2 with hP
+  set r := Real.sqrt P with hr
+  have hP0 : 0 < P := by positivity
+  have hr0 : 0 < r := Real.sqrt_pos.mpr hP0
+  have hr2 : r ^ 2 = P := Real.sq_sqrt hP0.le
+  have hξr : |ξ| ≤ r := Real.abs_le_sqrt (by simp only [hP]; nlinarith [sq_nonneg s])
+  have hbound : ∀ t ∈ Ι (0 : ℝ) 1, ‖pvKer s ξ t‖ ≤ 11 * s / r ^ 3 := by
+    intro t ht
+    rw [uIoc_of_le zero_le_one] at ht
+    have hD := pvKer_denom_ge hρ ht.1.le ht.2
+    have hD0 : 0 < ((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2) := by positivity
+    have hpi := Real.pi_gt_three
+    rw [Real.norm_eq_abs, pvKer, abs_div, abs_mul (4 * s) ξ,
+      abs_of_pos (by positivity : (0 : ℝ) < 4 * s),
+      abs_of_pos (by positivity : 0 < Real.pi * (((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2))),
+      div_le_div_iff₀ (by positivity) (by positivity)]
+    calc 4 * s * |ξ| * r ^ 3 ≤ 4 * s * r * r ^ 3 := by gcongr
+      _ = 4 * s * P ^ 2 := by rw [← hr2]; ring
+      _ ≤ 11 * s * (3 * (P ^ 2 / 2)) := by nlinarith [sq_nonneg P]
+      _ ≤ 11 * s * (Real.pi * (((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2))) := by
+        gcongr
+  have := intervalIntegral.norm_integral_le_of_norm_le_const hbound
+  rw [Real.norm_eq_abs] at this
+  simpa using this
 
 end OCS

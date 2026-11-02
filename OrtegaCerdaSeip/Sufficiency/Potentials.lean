@@ -116,30 +116,30 @@ theorem integral_poissonKer_mul_poissonKer {b s : ℝ} (hb : 0 < b) (hs : 0 < s)
   integral_pker_mul_pker hb hs a ξ
 
 theorem integrable_log_norm_sub_mul_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
-    Integrable fun t : ℝ ↦ Real.log ‖z - t‖ * poissonKer s ξ t := by
-  sorry
+    Integrable fun t : ℝ ↦ Real.log ‖z - t‖ * poissonKer s ξ t :=
+  integrable_log_norm_sub_mul_pker hs ξ z
 
 /-- **Poisson identity** (p. 408, used implicitly):
 `∫ log|z − t| P_s(t − ξ) dt = log|Re z − ξ + i(|Im z| + s)|` for every `z ∈ ℂ` (including real
 `z`, where the integrand has a logarithmic singularity). -/
 theorem integral_log_norm_sub_mul_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
     ∫ t : ℝ, Real.log ‖z - t‖ * poissonKer s ξ t =
-      Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * I‖ := by
-  sorry
+      Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * I‖ :=
+  integral_log_norm_sub_mul_pker hs ξ z
 
 /-- **The principal value** `PV ∫ P_s(t − ξ) dt/t = ξ/(ξ² + s²) = Re(1/(ξ + is))`, written as
 `c(s, ξ) = ξ/(ξ² + s²) − ∫_0^1 (P_s(t − ξ) − P_s(−t − ξ)) dt/t`; the last integral is
 `PV ∫_{−1}^{1} P_s(t − ξ) dt/t`, the paper's `κ_λ` of NOTEBOOK N-04. -/
 theorem poissonConv_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
     poissonConv s ξ = ξ / (ξ ^ 2 + s ^ 2) -
-      ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t := by
-  sorry
+      ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t :=
+  pconv_eq hs ξ
 
 /-- `|c(s, ξ) − ξ/(ξ² + s²)| ≤ 11 s/|ξ + is|³` once `|ξ + is| ≥ 2` (mean value theorem on
 `[−1, 1]`). -/
 theorem abs_poissonConv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) :
-    |poissonConv s ξ - ξ / (ξ ^ 2 + s ^ 2)| ≤ 11 * s / Real.sqrt (ξ ^ 2 + s ^ 2) ^ 3 := by
-  sorry
+    |poissonConv s ξ - ξ / (ξ ^ 2 + s ^ 2)| ≤ 11 * s / Real.sqrt (ξ ^ 2 + s ^ 2) ^ 3 :=
+  abs_pconv_sub_le hs hρ
 
 /-! ## Potentials -/
 
@@ -275,7 +275,7 @@ theorem paperTerm_sub_multU_poissonKer {w : ℂ} (hw : w.im ≠ 0) (z : ℂ) :
 /-- `κ_λ > 0` for `Re λ > 0` (e.g. `λ = 1 + i`): so for `Λ = {1 + i}` the paper's
 `h(x) = κ_λ x` is unbounded on `ℝ` (NOTEBOOK N-04 confirmed). -/
 theorem integral_poissonKer_sub_pos {s ξ : ℝ} (hs : 0 < s) (hξ : 0 < ξ) :
-    0 < ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t := by
-  sorry
+    0 < ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t :=
+  integral_pker_sub_div_pos hs hξ
 
 end OCS
