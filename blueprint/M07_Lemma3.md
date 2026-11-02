@@ -630,3 +630,26 @@ theorem lemma3 {m : ℝ → ℝ} (hm : Measurable m) {a b : ℝ} (ha : 0 < a) (h
 3. *Lemma 1.23 constants*: the near/far split and the identification `infDist = |z − γ_{j*}|` (Lemma 1.6) are the longest elementary part.
 4. *`multLogConst_eq`* is optional documentation (it needs the singular endpoint at `0`); `lemma3` does not depend on it.
 5. No risk to the statement of `lemma3`: every quantity in it is realised by an explicit definition.
+
+### 4.1 Implementation record (branch `impl/impl-m07`, 2026-11-02)
+
+All 54 `sorry`s of `Lemma3/{Partition,Potential,Main}.lean` are proved, including the documentation lemma `multLogConst_eq`. No frozen statement was changed (`scripts/check_statements.py reviewed-wave1 .` prints `OK`). `#print axioms OCS.lemma3`: `propext`, `Classical.choice`, `Quot.sound` (with M06a's proved `Canonical.lean` merged from `main`). Size: 2293 lines in the three files (781 + 933 + 579; 1871 inserted), against the estimate of ≈ 1750.
+
+**Deviations from §1 / §4.**
+- *Lemma 1.8* is proved from the two closed forms `H_j = (x − γ_j)⁺ − A(x) = (γ_j − x)⁺ − B(x)` (`multPeanoLoc_eq_right`), with `0 ≤ A ≤ x − x_j`, `0 ≤ B ≤ x_{j+1} − x` (`multPeanoLoc_bounds`). `h_j` is never introduced. Measurability of `H`: `continuous_multPeanoLoc` and `measurable_from_prod_countable_left` composed with `x ↦ (x, j(x))`.
+- *Lemma 1.9* follows route (b). Taylor at the right endpoint is `taylor_integral_right` (one integration by parts with `u = t − s`, then FTC for `g'`). The triangle swap is `integral_triangle_swap`: the integrand `1_{s ≤ t}(t − s) m(s) g''(t)` is integrated over `Ioc × Ioc` with `integral_integral_swap`; each inner integral is identified by `setIntegral_indicator` (`Iic t`, resp. `Ici s`). Integrability: `Integrable.mul_prod` with `|g''|` and a constant.
+- *Lemma 1.14* does not use the formula `c_j = −∫(t − γ_j)² m/(γ_j² t)`. Off `[−1, 1]` (cofinitely many `j`: `b < j` or `j + 1 < −b`), `c_j = E_j(t⁻¹)` exactly, and the Peano bound with `|g''| = 2|t|⁻³ ≤ 2t⁻²` gives `|c_j| ≤ (1/(2a)) ∫_{I_j} 2·1_{|t|≥1} t⁻²`. All summability statements go through one helper, `summable_abs_of_le_integral` (bound by integrals over `I_j` of an integrable majorant, plus `hasSum_integral_multPt`).
+- *Lemma 1.15(1)* is the case `z = 0` of 1.15(2): `log|t| = log|t − 0|` (`multErr_log_eq`).
+- *Lemma 1.11.* Near part: `MeromorphicOn.intervalIntegrable_log_norm` for `t ↦ log|t − z|` (any `z`) and the a.e. identity `log|1 − z/t| = log|t − z| − log|t|` off `{0, Re z}`. Far part (`|t| ≥ 2|z| + 2`): `|u_z(t)| ≤ 2b|z|²/(1 + t²)` from `Complex.norm_log_one_add_sub_self_le`.
+- *Lemma 1.23.* Nothing is computed. `K = (1/(2a)) ∫ 1_{|s|≥1/b} s⁻² + 3K₁ + 3K₂` with `K₁ = log(1 + 3/a) + b ∫_{−3/a}^{3/a} |log|s||` and `K₂ = |log(a/(2b²))| + |log(1 + 3/a)|`. Translation invariance: `integral_sub_right_eq_self`, `intervalIntegral.integral_comp_sub_right`. The lower bound of the near integrals uses the a.e. inequality `log|t − z| ≥ log|t − Re z|` (`t ≠ Re z`). The `tsum` is split as `near + far` with `if j ∈ Finset.Icc (k−1) (k+1)`, not through subtypes. The nearest point is `Finset.exists_min_image` over the three indices (`exists_infDist_multGammaC_eq`), which also gives `dist(z, Γ) > 0` for `z ∉ Γ`.
+- *`multLogConst_eq`* (§1.5, "documentation only") is proved, by the limiting argument. For **every** `j`, `E_j(log|·|) = −∫_{I_j} H/t²` (`multErr_log_eq_neg_integral`): let `z = iε → 0⁺` in `E_j(log|· − z|) = ∫_{I_j} H g_z''` (`multErr_logDist_eq_integral`), with dominated convergence on both sides (bounds `(|log|t|| + |t| + 1) b` and `|H(t)|/t²`). Integrability of `H/t²` (`integrable_multPeanoH_div_sq`) comes from the new bound `|H_j(x)| ≤ (b/2) min((x − x_j)², (x_{j+1} − x)²)` (`abs_multPeanoLoc_le_sq`), applied on `I_{−1} ∪ I_0`.
+- *Lemma 1.18.* The dominating function on `ball(z₀, |y₀|/2)` is `8/(a|y₀|) · ((t − x₀)² + y₀²)⁻¹`, from `|z − t| ≥ |z₀ − t|/2` (`norm_sub_ge_half`).
+- *Reindexing.* `multGammaEquiv : ℤ ≃ ↥Γ_ℂ` is `Equiv.ofInjective` followed by `Set.equivOfEq (multGammaC_eq_range m).symm`, and `(multGammaEquiv hw j : ℂ) = γ_j` holds by `rfl`. It is used once in `isGenusOneData_multGammaC` and once in the main identity (`hasSum_multErr_logDist_all`).
+
+**Mathlib v4.35 pitfalls met.**
+- `Equiv.Set.congr` is deprecated in favour of `Set.equivOfEq`. `Equiv.setCongr` is a different map (`Set α ≃ Set β` from `α ≃ β`).
+- `HasDerivAt.mul`/`.pow` state the derivative of the pointwise product `f * g` (a `Pi` term): after `convert`, use `funext; simp only [Pi.mul_apply]; ring`.
+- `continuous_id.intervalIntegrable` produces `id t` and then fails to match `t * m t` under `rw`. Name the function (`(g := fun t ↦ t)`) or use a helper (`IsMultWeight.intervalIntegrable_id_mul`).
+- `Disjoint on f` needs `open Function`. Write `Function.onFun Disjoint f`.
+- The additive names `Summable.tsum_le_tsum` and `Summable.tsum_add` exist, but `grep` finds only the multiplicative sources (`tprod_…`, `@[to_additive]`).
+- `positivity [h]` accepts extra hypotheses, e.g. `0 < b` for `2 * b ^ 2 > 0`.
