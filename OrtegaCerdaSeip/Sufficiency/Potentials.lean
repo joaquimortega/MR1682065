@@ -2,6 +2,7 @@ import OrtegaCerdaSeip.Lemma3.Potential
 import OrtegaCerdaSeip.Products.BlaschkeCarleson
 import OrtegaCerdaSeip.Carleson.Poisson
 import OrtegaCerdaSeip.Carleson.Sequences
+import OrtegaCerdaSeip.Sufficiency.PoissonIntegrals
 
 /-!
 # M12 (Sufficiency) — potentials: Poisson identities, `U_1 = π|Im z|`, and `Φ + U_m`
@@ -92,24 +93,27 @@ def liftTerm (A R : ℝ) (w z : ℂ) : ℝ :=
 
 /-! ## The Poisson kernel -/
 
-theorem poissonKer_nonneg {s : ℝ} (hs : 0 ≤ s) (ξ t : ℝ) : 0 ≤ poissonKer s ξ t := by
-  sorry
+/-- `poissonKer` is the helper kernel `pker` of `PoissonIntegrals.lean`. -/
+theorem poissonKer_eq_pker : poissonKer = pker := rfl
 
-theorem poissonKer_le {s : ℝ} (hs : 0 < s) (ξ t : ℝ) : poissonKer s ξ t ≤ 1 / (Real.pi * s) := by
-  sorry
+theorem poissonKer_nonneg {s : ℝ} (hs : 0 ≤ s) (ξ t : ℝ) : 0 ≤ poissonKer s ξ t :=
+  pker_nonneg hs ξ t
 
-theorem integrable_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Integrable (poissonKer s ξ) := by
-  sorry
+theorem poissonKer_le {s : ℝ} (hs : 0 < s) (ξ t : ℝ) : poissonKer s ξ t ≤ 1 / (Real.pi * s) :=
+  pker_le hs ξ t
+
+theorem integrable_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Integrable (poissonKer s ξ) :=
+  integrable_pker hs ξ
 
 /-- `∫ P_s(t − ξ) dt = 1`. -/
-theorem integral_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : ∫ t, poissonKer s ξ t = 1 := by
-  sorry
+theorem integral_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : ∫ t, poissonKer s ξ t = 1 :=
+  integral_pker hs ξ
 
 /-- **The semigroup law** `P_b * P_s = P_{b+s}`:
 `∫ P_b(t − a) P_s(t − ξ) dt = P_{b+s}(a − ξ)`. -/
 theorem integral_poissonKer_mul_poissonKer {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (a ξ : ℝ) :
-    ∫ t, poissonKer b a t * poissonKer s ξ t = poissonKer (b + s) ξ a := by
-  sorry
+    ∫ t, poissonKer b a t * poissonKer s ξ t = poissonKer (b + s) ξ a :=
+  integral_pker_mul_pker hb hs a ξ
 
 theorem integrable_log_norm_sub_mul_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
     Integrable fun t : ℝ ↦ Real.log ‖z - t‖ * poissonKer s ξ t := by
@@ -154,15 +158,24 @@ theorem multU_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
 /-- `0 ≤ h_λ` and `|Im λ| ≤ h_λ ≤ |Im λ| + R`. -/
 theorem abs_im_le_liftHeight (A : ℝ) {R : ℝ} (hR : 0 ≤ R) (w : ℂ) :
     |w.im| ≤ liftHeight A R w ∧ liftHeight A R w ≤ |w.im| + R := by
-  sorry
+  unfold liftHeight
+  split_ifs <;> constructor <;> linarith
 
 theorem liftHeight_pos {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (w : ℂ) : 0 < liftHeight A R w := by
-  sorry
+  unfold liftHeight
+  split_ifs with h
+  · positivity
+  · push Not at h
+    linarith
 
 /-- `m ≤ (τ − ε)/π`. -/
 theorem suffWeight_le (τ ε A : ℝ) {R : ℝ} (hR : 0 ≤ R) (Λ : Set ℂ) (t : ℝ) :
     suffWeight τ ε A R Λ t ≤ (τ - ε) / Real.pi := by
-  sorry
+  unfold suffWeight
+  have : 0 ≤ ∑' w : Λ, poissonKer (liftHeight A R w) (w : ℂ).re t :=
+    tsum_nonneg fun w ↦ poissonKer_nonneg ((abs_nonneg _).trans
+      (abs_im_le_liftHeight A hR (w : ℂ)).1) _ _
+  linarith
 
 /-- `Σ_λ P_{h_λ}(t − ξ)` is bounded on `ℝ` for separated two-sided Carleson `Λ`: points with
 `|η| < A` are counted in unit boxes (separation), the others are controlled by the Carleson
@@ -219,7 +232,11 @@ theorem log_norm_deriv_canonicalProd {Λ : Set ℂ} {c : ℂ → ℝ}
 /-- `T_λ ≤ 0` (the lift only increases the height). -/
 theorem liftTerm_nonpos (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im ≠ 0) (z : ℂ) :
     liftTerm A R w z ≤ 0 := by
-  sorry
+  unfold liftTerm
+  rw [log_norm_add_mul_I, log_norm_add_mul_I, sub_nonpos]
+  have h1 : 0 < |z.im| + |w.im| := by positivity
+  have h2 := (abs_im_le_liftHeight A hR w).1
+  gcongr
 
 /-- **The main identity** (the corrected form of "`h = constant`", p. 408):
 `Ψ(z) = Σ_λ (T_λ(z) − T_λ(0))`, for any `τ, ε`.  The coefficients of `Re z` cancel termwise
