@@ -588,6 +588,98 @@ theorem multPeanoH_eq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j
   · have hidx : multIdx m x = j := (multIdx_eq_iff hw).2 ⟨hx.1, h⟩
     rw [multPeanoH, hidx]
 
+/-- Taylor's formula with integral remainder at the right endpoint:
+`∫_s^ξ (t − s) g''(t) dt = (ξ − s) g'(ξ) − g(ξ) + g(s)`. -/
+theorem taylor_integral_right {g g' g'' : ℝ → ℝ} {x₀ ξ s : ℝ} (hs : s ∈ Icc x₀ ξ)
+    (hg : ∀ t ∈ Icc x₀ ξ, HasDerivAt g (g' t) t)
+    (hg' : ∀ t ∈ Icc x₀ ξ, HasDerivAt g' (g'' t) t)
+    (hg'' : IntervalIntegrable g'' volume x₀ ξ) :
+    ∫ t in s..ξ, (t - s) * g'' t = (ξ - s) * g' ξ - g ξ + g s := by
+  have hsub : uIcc s ξ ⊆ Icc x₀ ξ := by
+    rw [uIcc_of_le hs.2]; exact Icc_subset_Icc hs.1 le_rfl
+  have hsub' : uIcc s ξ ⊆ uIcc x₀ ξ := by
+    rw [uIcc_of_le (hs.1.trans hs.2)]; exact hsub
+  have h1 := intervalIntegral.integral_mul_deriv_eq_deriv_mul (a := s) (b := ξ)
+    (u := fun t ↦ t - s) (u' := fun _ ↦ 1) (v := g') (v' := g'')
+    (fun t _ ↦ (hasDerivAt_id t).sub_const s) (fun t ht ↦ hg' t (hsub ht))
+    intervalIntegrable_const (hg''.mono_set hsub')
+  have hcont : ContinuousOn g' (uIcc s ξ) :=
+    fun t ht ↦ (hg' t (hsub ht)).continuousAt.continuousWithinAt
+  have h2 := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := s) (b := ξ)
+    (fun t ht ↦ hg t (hsub ht)) hcont.intervalIntegrable
+  simp only [one_mul, sub_self, zero_mul, sub_zero] at h1
+  rw [h1, h2]
+  ring
+
+/-- Fubini on the triangle `{x₀ ≤ s ≤ t ≤ ξ}`. -/
+theorem integral_triangle_swap {m g'' : ℝ → ℝ} {x₀ ξ c : ℝ} (hx : x₀ ≤ ξ) (hm : Measurable m)
+    (hmb : ∀ t, ‖m t‖ ≤ c) (hg'' : IntervalIntegrable g'' volume x₀ ξ) :
+    ∫ t in x₀..ξ, (∫ s in x₀..t, (t - s) * m s) * g'' t =
+      ∫ s in x₀..ξ, m s * ∫ t in s..ξ, (t - s) * g'' t := by
+  set K : ℝ → ℝ → ℝ := fun t s ↦ if s ≤ t then (t - s) * m s * g'' t else 0 with hK
+  set I := Ioc x₀ ξ
+  have hI : MeasurableSet I := measurableSet_Ioc
+  have hL : ∀ t ∈ I, (∫ s in x₀..t, (t - s) * m s) * g'' t = ∫ s in I, K t s := by
+    intro t ht
+    have : (fun s ↦ K t s) = (Iic t).indicator (fun s ↦ (t - s) * m s * g'' t) := by
+      funext s; simp only [hK, indicator_apply, mem_Iic]
+    have hset : I ∩ Iic t = Ioc x₀ t := by
+      ext s; simp only [I, mem_inter_iff, mem_Ioc, mem_Iic]
+      constructor
+      · rintro ⟨⟨h1, _⟩, h2⟩; exact ⟨h1, h2⟩
+      · rintro ⟨h1, h2⟩; exact ⟨⟨h1, h2.trans ht.2⟩, h2⟩
+    rw [this, setIntegral_indicator measurableSet_Iic, hset, intervalIntegral.integral_of_le ht.1.le,
+      ← integral_mul_const]
+  have hR : ∀ s ∈ I, m s * ∫ t in s..ξ, (t - s) * g'' t = ∫ t in I, K t s := by
+    intro s hs
+    have : (fun t ↦ K t s) = (Ici s).indicator (fun t ↦ m s * ((t - s) * g'' t)) := by
+      funext t; simp only [hK, indicator_apply, mem_Ici]; split_ifs <;> ring
+    rw [this, setIntegral_indicator measurableSet_Ici, intervalIntegral.integral_of_le hs.2,
+      ← integral_const_mul]
+    have : I ∩ Ici s = Icc s ξ := by
+      ext t; simp only [I, mem_inter_iff, mem_Ioc, mem_Ici, mem_Icc]
+      constructor
+      · rintro ⟨⟨_, h2⟩, h3⟩; exact ⟨h3, h2⟩
+      · rintro ⟨h1, h2⟩; exact ⟨⟨hs.1.trans_le h1, h2⟩, h1⟩
+    rw [this, integral_Icc_eq_integral_Ioc]
+  rw [intervalIntegral.integral_of_le hx, intervalIntegral.integral_of_le hx,
+    setIntegral_congr_fun hI hL, setIntegral_congr_fun hI hR]
+  refine integral_integral_swap ?_
+  have hprod : (volume.restrict I).prod (volume.restrict I) =
+      (volume : Measure (ℝ × ℝ)).restrict (I ×ˢ I) := by
+    rw [Measure.prod_restrict, Measure.volume_eq_prod]
+  have hg_ae : AEStronglyMeasurable g'' (volume.restrict I) := hg''.1.aestronglyMeasurable
+  have hmeas : AEStronglyMeasurable (Function.uncurry K) ((volume.restrict I).prod (volume.restrict I)) := by
+    have h1 : Measurable fun p : ℝ × ℝ ↦ if p.2 ≤ p.1 then (p.1 - p.2) * m p.2 else 0 :=
+      Measurable.ite (measurableSet_le measurable_snd measurable_fst)
+        ((measurable_fst.sub measurable_snd).mul (hm.comp measurable_snd)) measurable_const
+    have h2 := h1.aestronglyMeasurable.mul (hg_ae.comp_fst (ν := volume.restrict I))
+    refine h2.congr (ae_of_all _ fun p ↦ ?_)
+    simp only [Function.uncurry, hK, Pi.mul_apply]
+    split_ifs <;> simp
+  have hbound : Integrable (fun p : ℝ × ℝ ↦ (ξ - x₀) * c * ‖g'' p.1‖)
+      ((volume.restrict I).prod (volume.restrict I)) := by
+    have := (hg''.1.norm.const_mul ((ξ - x₀) * c)).mul_prod
+      (integrableOn_const (μ := volume) (s := I) (C := (1 : ℝ)) (by simp [I]))
+    simpa using this
+  refine hbound.mono' hmeas ?_
+  rw [hprod]
+  filter_upwards [ae_restrict_mem (hI.prod hI)] with p hp
+  obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩ := hp
+  simp only [Function.uncurry, hK]
+  split_ifs with h
+  · rw [norm_mul, norm_mul, Real.norm_eq_abs (p.1 - p.2), abs_of_nonneg (sub_nonneg.mpr h)]
+    have hc : 0 ≤ c := (norm_nonneg _).trans (hmb 0)
+    have h5 : p.1 - p.2 ≤ ξ - x₀ := by linarith
+    have h6 := hmb p.2
+    have h7 : 0 ≤ ‖g'' p.1‖ := norm_nonneg _
+    have h8 : (p.1 - p.2) * ‖m p.2‖ ≤ (ξ - x₀) * c :=
+      mul_le_mul h5 h6 (norm_nonneg _) (by linarith)
+    exact mul_le_mul_of_nonneg_right h8 h7
+  · simp only [norm_zero]
+    have := (norm_nonneg _).trans (hmb 0)
+    positivity
+
 /-- **The Peano-kernel identity** (the paper's (4) on one interval, "integrating by parts
 twice"): `E_j(g) = g(γ_j) − ∫_{I_j} g m = ∫_{I_j} H g''` for `g ∈ C²` near `I_j`. -/
 theorem multErr_eq_integral_peano {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ)
@@ -596,7 +688,77 @@ theorem multErr_eq_integral_peano {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeig
     (hg' : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), HasDerivAt g' (g'' t) t)
     (hg'' : IntervalIntegrable g'' volume (multPt m j) (multPt m (j + 1))) :
     multErr m g j = ∫ t in multPt m j..multPt m (j + 1), multPeanoLoc m j t * g'' t := by
-  sorry
+  set x₀ := multPt m j
+  set ξ := multPt m (j + 1)
+  set γ := multBary m j
+  have hx : x₀ ≤ ξ := (multPt_lt_succ hw j).le
+  have hγ := multBary_mem hw j
+  have hc : 0 < a / (2 * b ^ 2) := div_pos hw.pos (by positivity [hw.b_pos])
+  have hγ1 : x₀ ≤ γ := by linarith [hγ.1]
+  have hγ2 : γ ≤ ξ := by linarith [hγ.2]
+  have hsub1 : uIcc x₀ γ ⊆ uIcc x₀ ξ := by
+    rw [uIcc_of_le hγ1, uIcc_of_le hx]; exact Icc_subset_Icc le_rfl hγ2
+  have hsub2 : uIcc γ ξ ⊆ uIcc x₀ ξ := by
+    rw [uIcc_of_le hγ2, uIcc_of_le hx]; exact Icc_subset_Icc hγ1 le_rfl
+  -- the two pieces of `H_j`
+  set A : ℝ → ℝ := fun x ↦ ∫ t in x₀..x, (x - t) * m t with hA
+  have hAcont : Continuous A := by
+    have h1 : Continuous fun x ↦ ∫ t in x₀..x, m t :=
+      intervalIntegral.continuous_primitive (fun u v ↦ hw.intervalIntegrable u v) _
+    have h2 : Continuous fun x ↦ ∫ t in x₀..x, t * m t :=
+      intervalIntegral.continuous_primitive (fun u v ↦ hw.intervalIntegrable_id_mul u v) _
+    have : A = fun x ↦ x * (∫ t in x₀..x, m t) - ∫ t in x₀..x, t * m t := by
+      funext x; exact integral_const_sub_mul hw x x₀ x
+    rw [this]; exact (continuous_id.mul h1).sub h2
+  have hmaxc : Continuous fun t : ℝ ↦ max (t - γ) 0 :=
+    (continuous_id.sub continuous_const).max continuous_const
+  have i1 : IntervalIntegrable (fun t ↦ max (t - γ) 0 * g'' t) volume x₀ ξ :=
+    hg''.continuousOn_mul hmaxc.continuousOn
+  have i2 : IntervalIntegrable (fun t ↦ A t * g'' t) volume x₀ ξ :=
+    hg''.continuousOn_mul hAcont.continuousOn
+  have hsplit : (∫ t in x₀..ξ, multPeanoLoc m j t * g'' t) =
+      (∫ t in x₀..ξ, max (t - γ) 0 * g'' t) - ∫ t in x₀..ξ, A t * g'' t := by
+    rw [← intervalIntegral.integral_sub i1 i2]
+    congr 1; funext t; simp only [multPeanoLoc, hA]; ring
+  -- the first piece: Taylor at `γ`
+  have hfirst : (∫ t in x₀..ξ, max (t - γ) 0 * g'' t) = (ξ - γ) * g' ξ - g ξ + g γ := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals (i1.mono_set hsub1)
+      (i1.mono_set hsub2)]
+    have e1 : (∫ t in x₀..γ, max (t - γ) 0 * g'' t) = 0 := by
+      rw [← intervalIntegral.integral_zero (a := x₀) (b := γ) (μ := volume)]
+      refine intervalIntegral.integral_congr fun t ht ↦ ?_
+      rw [uIcc_of_le hγ1] at ht
+      simp [max_eq_right (sub_nonpos.mpr ht.2)]
+    have e2 : (∫ t in γ..ξ, max (t - γ) 0 * g'' t) = ∫ t in γ..ξ, (t - γ) * g'' t := by
+      refine intervalIntegral.integral_congr fun t ht ↦ ?_
+      rw [uIcc_of_le hγ2] at ht
+      simp [max_eq_left (sub_nonneg.mpr ht.1)]
+    rw [e1, e2, zero_add, taylor_integral_right ⟨hγ1, hγ2⟩ hg hg' hg'']
+  -- the second piece: Fubini on the triangle, then Taylor at every `s`
+  have hsecond : (∫ t in x₀..ξ, A t * g'' t) =
+      g' ξ * (ξ - γ) - g ξ + ∫ t in x₀..ξ, g t * m t := by
+    rw [integral_triangle_swap hx hw.measurable hw.norm_le hg'']
+    have hgc : ContinuousOn g (uIcc x₀ ξ) := by
+      rw [uIcc_of_le hx]
+      exact fun t ht ↦ (hg t ht).continuousAt.continuousWithinAt
+    have e : ∀ s ∈ uIcc x₀ ξ, m s * ∫ t in s..ξ, (t - s) * g'' t =
+        g' ξ * ((ξ - s) * m s) - g ξ * m s + g s * m s := by
+      intro s hs
+      rw [uIcc_of_le hx] at hs
+      rw [taylor_integral_right hs hg hg' hg'']; ring
+    rw [intervalIntegral.integral_congr e]
+    have j1 : IntervalIntegrable (fun s ↦ g' ξ * ((ξ - s) * m s)) volume x₀ ξ :=
+      (hw.intervalIntegrable_mul ((continuous_const.sub continuous_id).intervalIntegrable _ _)).const_mul _
+    have j2 : IntervalIntegrable (fun s ↦ g ξ * m s) volume x₀ ξ :=
+      (hw.intervalIntegrable _ _).const_mul _
+    have j3 : IntervalIntegrable (fun s ↦ g s * m s) volume x₀ ξ :=
+      hw.intervalIntegrable_mul hgc.intervalIntegrable
+    rw [intervalIntegral.integral_add (j1.sub j2) j3, intervalIntegral.integral_sub j1 j2,
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      ← multPt_sub_multBary hw j, integral_multPt hw]
+    ring
+  rw [hsplit, hfirst, hsecond, multErr]
+  ring
 
 /-- The Peano bound: `|E_j(g)| ≤ (1/(2a)) ∫_{I_j} |g''|`. -/
 theorem abs_multErr_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ)
@@ -605,6 +767,15 @@ theorem abs_multErr_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (
     (hg' : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), HasDerivAt g' (g'' t) t)
     (hg'' : IntervalIntegrable g'' volume (multPt m j) (multPt m (j + 1))) :
     |multErr m g j| ≤ 1 / (2 * a) * ∫ t in multPt m j..multPt m (j + 1), |g'' t| := by
-  sorry
+  have hx : multPt m j ≤ multPt m (j + 1) := (multPt_lt_succ hw j).le
+  rw [multErr_eq_integral_peano hw j hg hg' hg'']
+  have hint : IntervalIntegrable (fun t ↦ multPeanoLoc m j t * g'' t) volume
+      (multPt m j) (multPt m (j + 1)) :=
+    hg''.continuousOn_mul (continuous_multPeanoLoc hw j).continuousOn
+  refine (intervalIntegral.abs_integral_le_integral_abs hx).trans ?_
+  rw [← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_mono_on hx hint.abs (hg''.abs.const_mul _) fun t ht ↦ ?_
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_right (abs_multPeanoLoc_le hw j ht) (abs_nonneg _)
 
 end OCS
