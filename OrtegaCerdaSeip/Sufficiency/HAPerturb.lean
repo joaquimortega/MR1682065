@@ -11,9 +11,11 @@ uniformly in `z` (`exists_abs_tsum_log_norm_sub_le`).
 * *Far terms* (`|j − k| > M`, `k = multIdx m (Re z)`, or `|Im z| ≥ 3`):
   `|log|z − γ̃| − log|z − γ|| ≤ (¼ + |y|)/|z − γ|²`, and `|Re z − γ_j| ≥ (g/2)|j − k|`
   (`g = a/b²`), so their sum is bounded (`arctan` bound).
-* *Near terms* (`|j − k| ≤ M`, `|Im z| < 3`): at most one `γ_j` (resp. `γ̃_j`) is closer than
-  `g/2` to `z`, and all are within a bounded distance, so
-  `Σ_{near} log|z − γ_j| = log min(1, dist(z, Γ)) + O(1)`, and the same for `Γ̃`.
+* *Near terms* (`|j − k| ≤ M`, `|Im z| < 3`): the point of the window nearest to `z` realises
+  `min(1, dist(z, Γ))` (the points outside the window are at distance `≥ 1`), the other window
+  points are at distance `≥ g/2` (separation), and all are within a bounded distance, so
+  `Σ_{near} log|z − γ_j| = log min(1, dist(z, Γ)) + O(1)`, and the same for `Γ̃`
+  (`abs_sum_log_norm_sub_log_min_infDist_le`).
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
