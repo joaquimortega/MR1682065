@@ -783,6 +783,134 @@ theorem suffPsi_le {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarles
   have h3 := hasSum_le (fun w : Λ ↦ liftTerm_nonpos A hR.le (hreal w w.2) z) h2 hasSum_zero
   linarith
 
+/-- The self-term: `T_{λ₀}(λ₀) ≥ log min(1, 2|η₀|) − log(1 + R)`. -/
+theorem liftTerm_self_ge (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w₀ : ℂ} (hw : w₀.im ≠ 0) :
+    Real.log (min 1 (2 * |w₀.im|)) - Real.log (1 + R) ≤ liftTerm A R w₀ w₀ := by
+  set s₀ := |w₀.im| with hs₀
+  have hs₀0 : 0 < s₀ := abs_pos.mpr hw
+  have hm0 : 0 < min 1 (2 * s₀) := lt_min one_pos (by positivity)
+  have hlogm : Real.log (min 1 (2 * s₀)) ≤ 0 := Real.log_nonpos hm0.le (min_le_left _ _)
+  have hlogR : 0 ≤ Real.log (1 + R) := Real.log_nonneg (by linarith)
+  have e : liftTerm A R w₀ w₀ = Real.log (s₀ + s₀) - Real.log (s₀ + liftHeight A R w₀) := by
+    rw [liftTerm, sub_self, log_norm_add_mul_I, log_norm_add_mul_I, ← hs₀]
+    have h1 : 0 < s₀ + liftHeight A R w₀ :=
+      add_pos_of_pos_of_nonneg hs₀0 (hs₀0.le.trans (abs_im_le_liftHeight A hR w₀).1)
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_add, Real.log_pow]
+    push_cast
+    ring
+  rw [e]
+  unfold liftHeight
+  rw [← hs₀]
+  split_ifs with hlow
+  · rw [show s₀ + (s₀ + R) = 2 * s₀ + R by ring, show s₀ + s₀ = 2 * s₀ by ring]
+    rw [sub_le_sub_iff, ← Real.log_mul hm0.ne' (by positivity),
+      ← Real.log_mul (by positivity) (by positivity)]
+    refine Real.log_le_log (by positivity) ?_
+    rcases le_total 1 (2 * s₀) with h | h
+    · rw [min_eq_left h]
+      nlinarith
+    · rw [min_eq_right h]
+      nlinarith
+  · rw [add_zero, sub_self]
+    linarith
+
+theorem aux_QD {u s s₀ A δ D : ℝ} (hu0 : 0 ≤ u) (hδ : 0 < δ) (hDδ : δ ^ 2 ≤ D)
+    (hDs : u + s₀ ^ 2 ≤ D) (hsA : s ^ 2 ≤ A ^ 2) :
+    u + s ^ 2 + (s₀ + 1) ^ 2 ≤ 2 * (2 + (A ^ 2 + 2) / δ ^ 2) * D := by
+  set q := (A ^ 2 + 2) / δ ^ 2 with hq_def
+  have hq : 0 ≤ q := by positivity
+  have hM' : q * δ ^ 2 = A ^ 2 + 2 := by rw [hq_def]; field_simp
+  have hqD : q * δ ^ 2 ≤ q * D := mul_le_mul_of_nonneg_left hDδ hq
+  have hexp : 2 * (2 + q) * D = 4 * D + 2 * (q * D) := by ring
+  have hT2 : (s₀ + 1) ^ 2 ≤ 2 * s₀ ^ 2 + 2 := by nlinarith [sq_nonneg (s₀ - 1)]
+  rw [hexp]
+  nlinarith
+
+/-- The other terms: for `λ ≠ λ₀` with `|λ₀ − λ| ≥ δ`,
+`−T_λ(λ₀) ≤ C (1 + |η|) T/(|λ − ξ₀|² + T²)` with `T = |η₀| + 1` and `C` depending on `A, R, δ`
+only. -/
+theorem neg_liftTerm_le_poisson {A R δ : ℝ} (hA : 0 ≤ A) (hR : 0 ≤ R) (hδ : 0 < δ) {w w₀ : ℂ}
+    (hw : w.im ≠ 0) (hsep : δ ≤ ‖w₀ - w‖) :
+    -liftTerm A R w w₀ ≤ R * (R + 2 * A + 2) * (2 * (2 + (A ^ 2 + 2) / δ ^ 2)) / 2 *
+      ((1 + |w.im|) * ((|w₀.im| + 1) / (‖w - (w₀.re : ℂ)‖ ^ 2 + (|w₀.im| + 1) ^ 2))) := by
+  have hRHS : 0 ≤ R * (R + 2 * A + 2) * (2 * (2 + (A ^ 2 + 2) / δ ^ 2)) / 2 *
+      ((1 + |w.im|) * ((|w₀.im| + 1) / (‖w - (w₀.re : ℂ)‖ ^ 2 + (|w₀.im| + 1) ^ 2))) := by
+    positivity
+  by_cases hlow : |w.im| < A
+  swap
+  · have h0 : liftTerm A R w w₀ = 0 := by
+      simp only [liftTerm, liftHeight, hlow, ↓reduceIte, add_zero, sub_self]
+    rw [h0, neg_zero]
+    exact hRHS
+  have e0 : liftTerm A R w w₀ =
+      Real.log ‖((w₀.re - w.re : ℝ) : ℂ) + ((|w₀.im| + |w.im| : ℝ) : ℂ) * I‖ -
+        Real.log ‖((w₀.re - w.re : ℝ) : ℂ) + ((|w₀.im| + (|w.im| + R) : ℝ) : ℂ) * I‖ := by
+    simp only [liftTerm, liftHeight, hlow, ↓reduceIte]
+  set M := 2 * (2 + (A ^ 2 + 2) / δ ^ 2) with hM
+  set s₀ := |w₀.im| with hs₀
+  set s := |w.im| with hs
+  set T := s₀ + 1 with hT
+  have hs0 : 0 < s := abs_pos.mpr hw
+  have hs₀0 : 0 ≤ s₀ := abs_nonneg _
+  set u := (w₀.re - w.re) ^ 2 with hu
+  have hu0 : 0 ≤ u := sq_nonneg _
+  set D := u + (s₀ + s) ^ 2 with hD
+  have hD0 : 0 < D := by positivity
+  have e : liftTerm A R w w₀ = (Real.log D - Real.log (u + (s₀ + s + R) ^ 2)) / 2 := by
+    rw [e0, log_norm_add_mul_I, log_norm_add_mul_I, ← hu, hD,
+      show s₀ + (s + R) = s₀ + s + R by ring]
+    ring
+  have hD' : D ≤ u + (s₀ + s + R) ^ 2 := by simp only [hD]; nlinarith
+  -- Step A: `−T ≤ R(2s₀ + 2A + R)/(2D)`
+  have hA' : -liftTerm A R w w₀ ≤ R * (2 * s₀ + 2 * A + R) / (2 * D) := by
+    rw [e]
+    have hlog : Real.log (u + (s₀ + s + R) ^ 2) - Real.log D ≤ (u + (s₀ + s + R) ^ 2 - D) / D := by
+      rw [← Real.log_div (hD0.trans_le hD').ne' hD0.ne']
+      have := Real.log_le_sub_one_of_pos (div_pos (hD0.trans_le hD') hD0)
+      have e2 : (u + (s₀ + s + R) ^ 2) / D - 1 = (u + (s₀ + s + R) ^ 2 - D) / D := by
+        field_simp
+      linarith
+    have hdiff : u + (s₀ + s + R) ^ 2 - D ≤ R * (2 * s₀ + 2 * A + R) := by
+      simp only [hD]; nlinarith
+    calc -((Real.log D - Real.log (u + (s₀ + s + R) ^ 2)) / 2)
+        = (Real.log (u + (s₀ + s + R) ^ 2) - Real.log D) / 2 := by ring
+      _ ≤ (u + (s₀ + s + R) ^ 2 - D) / D / 2 := by linarith
+      _ ≤ R * (2 * s₀ + 2 * A + R) / D / 2 := by gcongr
+      _ = R * (2 * s₀ + 2 * A + R) / (2 * D) := by rw [div_div, mul_comm D 2]
+  -- Step B: `Q ≤ M D`
+  have hQ : ‖w - (w₀.re : ℂ)‖ ^ 2 + T ^ 2 ≤ M * D := by
+    rw [norm_sub_ofReal_sq, ← hu, show w.im ^ 2 = s ^ 2 from (sq_abs _).symm]
+    have hDδ : δ ^ 2 ≤ D := by
+      have h1 : δ ^ 2 ≤ ‖w₀ - w‖ ^ 2 := pow_le_pow_left₀ hδ.le hsep 2
+      rw [norm_sub_sq_eq] at h1
+      have h2 : (w₀.im - w.im) ^ 2 ≤ (s₀ + s) ^ 2 := by
+        rw [← sq_abs (w₀.im - w.im)]
+        exact pow_le_pow_left₀ (abs_nonneg _) (abs_sub _ _) 2
+      simp only [hD, hu]
+      linarith
+    have hDs : u + s₀ ^ 2 ≤ D := by simp only [hD]; nlinarith
+    have hsA : s ^ 2 ≤ A ^ 2 := by nlinarith
+    rw [hM, hT]
+    exact aux_QD hu0 hδ hDδ hDs hsA
+  have hP : R * (2 * s₀ + 2 * A + R) ≤ R * (R + 2 * A + 2) * T := by
+    have e1 : R * (R + 2 * A + 2) * T - R * (2 * s₀ + 2 * A + R) = R * (R + 2 * A) * s₀ + 2 * R := by
+      rw [hT]; ring
+    have : 0 ≤ R * (R + 2 * A) * s₀ + 2 * R := by positivity
+    linarith
+  have hQ0 : 0 < ‖w - (w₀.re : ℂ)‖ ^ 2 + T ^ 2 := by positivity
+  have hM0 : 0 < M := by positivity
+  have hT0 : 0 < T := by positivity
+  clear_value M D T u s s₀
+  calc -liftTerm A R w w₀ ≤ R * (2 * s₀ + 2 * A + R) / (2 * D) := hA'
+    _ ≤ R * (R + 2 * A + 2) * T / (2 * D) := by gcongr
+    _ = R * (R + 2 * A + 2) * M / 2 * (T / (M * D)) := by field_simp
+    _ ≤ R * (R + 2 * A + 2) * M / 2 * (T / (‖w - (w₀.re : ℂ)‖ ^ 2 + T ^ 2)) := by gcongr
+    _ ≤ R * (R + 2 * A + 2) * M / 2 *
+          ((1 + s) * (T / (‖w - (w₀.re : ℂ)‖ ^ 2 + T ^ 2))) := by
+        gcongr
+        refine le_mul_of_one_le_left (by positivity) ?_
+        linarith
+
 /-- **Lower bound on `Λ`**: `Ψ(λ₀) ≥ log min(1, 2|Im λ₀|) − C`.  The self-term gives
 `log(2|η₀|/(2|η₀| + R))`; the other terms are summed using `|λ₀ − λ*| ≥ |λ₀ − λ|` (Euclidean
 separation) and the count of points with `|η| < A` in unit boxes.  (No uniform two-sided bound
@@ -790,7 +918,50 @@ separation) and the count of points with `|η| < A` in unit boxes.  (No uniform 
 theorem suffPsi_ge {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (τ ε : ℝ) :
     ∃ C : ℝ, ∀ w₀ ∈ Λ, Real.log (min 1 (2 * |w₀.im|)) - C ≤ suffPsi τ ε A R Λ w₀ := by
-  sorry
+  obtain ⟨δ, hδ, hΛδ⟩ := hsep.exists_pos_le_norm_sub
+  obtain ⟨K, hK0, hK⟩ := exists_tsum_poisson_le hsep hC
+  have hT0 := summable_liftTerm_zero hsep hC hreal A hR.le
+  have hT0le : ∑' w : Λ, liftTerm A R w 0 ≤ 0 :=
+    tsum_nonpos fun w ↦ liftTerm_nonpos A hR.le (hreal w w.2) 0
+  set C₂ := R * (R + 2 * A + 2) * (2 * (2 + (A ^ 2 + 2) / δ ^ 2)) / 2 with hC₂_def
+  have hC₂ : 0 ≤ C₂ := by positivity
+  refine ⟨Real.log (1 + R) + C₂ * K, fun w₀ hw₀ ↦ ?_⟩
+  set T := |w₀.im| + 1 with hT
+  have hT1 : 1 ≤ T := by linarith [abs_nonneg w₀.im]
+  set β₀ := Real.log (1 + R) - Real.log (min 1 (2 * |w₀.im|)) with hβ₀
+  set g : Λ → ℝ := fun w ↦
+    (1 + |(w : ℂ).im|) * (T / (‖(w : ℂ) - (w₀.re : ℂ)‖ ^ 2 + T ^ 2)) with hg
+  obtain ⟨hgs, hgle⟩ := summable_and_tsum_le_of_ofReal (f := g) (fun w ↦ by positivity) hK0
+    (hK w₀.re T hT1)
+  set w₀' : Λ := ⟨w₀, hw₀⟩
+  set b : Λ → ℝ := fun w ↦ (if w = w₀' then β₀ else 0) + C₂ * g w with hb_def
+  have hb : HasSum b (β₀ + C₂ * ∑' w, g w) :=
+    (hasSum_ite_eq w₀' β₀).add (hgs.hasSum.mul_left C₂)
+  have hTb : ∀ w : Λ, -b w ≤ liftTerm A R w w₀ := by
+    intro w
+    have hg0 : 0 ≤ C₂ * g w := mul_nonneg hC₂ (by positivity)
+    by_cases hww : w = w₀'
+    · have hbw : b w = β₀ + C₂ * g w := by simp only [hb_def, hww, ↓reduceIte]
+      have hself := liftTerm_self_ge A hR.le (hreal w₀ hw₀)
+      subst hww
+      have hw' : ((w₀' : Λ) : ℂ) = w₀ := rfl
+      rw [hbw, hw']
+      linarith
+    · have hbw : b w = C₂ * g w := by simp only [hb_def, hww, ↓reduceIte, zero_add]
+      have hne : (w : ℂ) ≠ w₀ := fun h ↦ hww (Subtype.ext h)
+      have h := neg_liftTerm_le_poisson hA.le hR.le hδ (hreal w w.2)
+        (hΛδ w₀ hw₀ w w.2 (Ne.symm hne))
+      rw [hbw]
+      simp only [hg, hT, hC₂_def] at h ⊢
+      linarith
+  have hTsum : HasSum (fun w : Λ ↦ liftTerm A R w w₀)
+      (suffPsi τ ε A R Λ w₀ + ∑' w : Λ, liftTerm A R w 0) := by
+    have := (hasSum_suffPsi hsep hC hreal hA hR τ ε w₀).add hT0.hasSum
+    simpa using this
+  have hle := hasSum_le hTb hb.neg hTsum
+  have hgK : C₂ * ∑' w, g w ≤ C₂ * K := mul_le_mul_of_nonneg_left hgle hC₂
+  simp only [hβ₀] at hle
+  linarith
 
 /-! ## NOTEBOOK N-04: the paper's convergence factors -/
 
