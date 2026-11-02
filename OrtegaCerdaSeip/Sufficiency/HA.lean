@@ -501,6 +501,97 @@ theorem perturbedF_eq_mul_tprod {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight
   unfold perturbedF multF
   rw [perturbedGammaC_eq_range, multGammaC_eq_range, h1.unique h4, mul_assoc]
 
+/-- **Lemma 3's estimates (2) and (3) in one formula** (blueprint Lemma 1.5):
+`log|F(z)| − U(z) = log min(1, dist(z, Γ)) + O(1)` off `Γ`. -/
+theorem exists_abs_log_norm_multF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    (C : ℝ) :
+    ∃ K : ℝ, ∀ z : ℂ, z ∉ multGammaC m →
+      |Real.log ‖multF m C z‖ - multU m C z - Real.log (min 1 (infDist z (multGammaC m)))| ≤
+        K := by
+  obtain ⟨c₁, c₂, hc₁, hc₂, h2⟩ := multF_estimate_two hw C
+  have ha := hw.pos
+  have hb : 0 < b := ha.trans_le hw.le_b
+  refine ⟨max |Real.log c₁| |Real.log c₂| + Real.log (1 / a + 1) + Real.pi / (2 * a),
+    fun z hz ↦ ?_⟩
+  have hF : multF m C z ≠ 0 := by
+    rw [Ne, multF_eq_zero_iff hw]
+    rintro ⟨γ, hγ, rfl⟩
+    exact hz ⟨γ, hγ, rfl⟩
+  have hFpos : 0 < ‖multF m C z‖ := norm_pos_iff.mpr hF
+  have hne : (multGammaC m).Nonempty := ⟨_, ⟨multBary m 0, ⟨0, rfl⟩, rfl⟩⟩
+  have hK1 : 0 ≤ Real.log (1 / a + 1) :=
+    Real.log_nonneg (by have : 0 < 1 / a := by positivity
+                        linarith)
+  have hK2 : 0 ≤ Real.pi / (2 * a) := by positivity
+  have hK0 : 0 ≤ max |Real.log c₁| |Real.log c₂| := le_max_of_le_left (abs_nonneg _)
+  rcases le_or_gt |z.im| 1 with hy | hy
+  · obtain ⟨hl, hu⟩ := h2 z hy
+    set D := infDist z (multGammaC m) with hDdef
+    set X := ‖multF m C z‖ * Real.exp (-multU m C z) with hXdef
+    have hX : 0 < X := by positivity
+    have hD : 0 < D := by
+      rcases (infDist_nonneg (x := z) (s := multGammaC m)).lt_or_eq with h | h
+      · exact h
+      · have h' : D = 0 := by rw [hDdef]; exact h.symm
+        rw [h', mul_zero] at hu
+        linarith
+    have hlogX : Real.log X = Real.log ‖multF m C z‖ - multU m C z := by
+      rw [hXdef, Real.log_mul hFpos.ne' (Real.exp_pos _).ne', Real.log_exp]
+      ring
+    have hl' : Real.log c₁ + Real.log D ≤ Real.log X := by
+      rw [← Real.log_mul hc₁.ne' hD.ne']
+      exact Real.log_le_log (by positivity) hl
+    have hu' : Real.log X ≤ Real.log c₂ + Real.log D := by
+      rw [← Real.log_mul hc₂.ne' hD.ne']
+      exact Real.log_le_log hX hu
+    have hDle : D ≤ 1 / a + 1 := by
+      set k := multIdx m z.re
+      have hk := multIdx_mem hw z.re
+      have hγk := multBary_mem hw k
+      have hI := multPt_succ_sub_bounds hw k
+      have hg : 0 ≤ a / (2 * b ^ 2) := by positivity
+      have hx : |z.re - multBary m k| ≤ 1 / a := by
+        rw [abs_le]
+        constructor <;> linarith
+      calc D ≤ dist z (multBary m k : ℂ) :=
+            infDist_le_dist_of_mem ⟨multBary m k, ⟨k, rfl⟩, rfl⟩
+        _ = ‖z - (multBary m k : ℂ)‖ := dist_eq_norm _ _
+        _ ≤ |(z - (multBary m k : ℂ)).re| + |(z - (multBary m k : ℂ)).im| :=
+            Complex.norm_le_abs_re_add_abs_im _
+        _ ≤ 1 / a + 1 := by
+            simp only [sub_re, ofReal_re, sub_im, ofReal_im, sub_zero]
+            linarith
+    have hmin : Real.log (min 1 D) ≤ Real.log D ∧
+        Real.log D ≤ Real.log (min 1 D) + Real.log (1 / a + 1) := by
+      rcases le_total D 1 with h | h
+      · rw [min_eq_right h]
+        exact ⟨le_rfl, by linarith⟩
+      · rw [min_eq_left h, Real.log_one, zero_add]
+        exact ⟨Real.log_nonneg h, Real.log_le_log hD hDle⟩
+    rw [← hlogX, abs_le]
+    have e1 := neg_abs_le (Real.log c₁)
+    have e2 := le_abs_self (Real.log c₂)
+    have e3 := le_max_left |Real.log c₁| |Real.log c₂|
+    have e4 := le_max_right |Real.log c₁| |Real.log c₂|
+    constructor <;> linarith [hmin.1, hmin.2]
+  · have hy0 : z.im ≠ 0 := by
+      intro h
+      rw [h, abs_zero] at hy
+      linarith
+    have hG := log_norm_multF_sub_multU_eq_multG hw C hy0
+    have hGle := norm_multG_le hw hy0
+    have hD : 1 ≤ infDist z (multGammaC m) := by
+      rw [le_infDist hne]
+      rintro _ ⟨γ, -, rfl⟩
+      rw [dist_eq_norm]
+      calc (1 : ℝ) ≤ |z.im| := hy.le
+        _ = |(z - (γ : ℂ)).im| := by simp
+        _ ≤ _ := Complex.abs_im_le_norm _
+    rw [min_eq_left hD, Real.log_one, sub_zero, hG, abs_neg]
+    have : |(multG m z).re| ≤ Real.pi / (2 * a) :=
+      (Complex.abs_re_le_norm _).trans (hGle.trans (div_le_self (by positivity) hy.le))
+    linarith
+
 /-- **Estimate (2)–(3) for `F̃`**: `log|F̃(z)| − U(z) = log min(1, dist(z, Γ̃)) + O(1)` off
 `Γ ∪ Γ̃` (from `multF_estimate_two`, `log_norm_multF_sub_multU_eq_multG`, `norm_multG_le` and a
 second-order estimate of `log|F̃/F|`). -/
@@ -509,20 +600,119 @@ theorem exists_abs_log_norm_perturbedF_sub_le {m : ℝ → ℝ} {a b : ℝ} (hw 
     ∃ K : ℝ, ∀ z : ℂ, z ∉ multGammaC m → z ∉ perturbedGammaC m δ →
       |Real.log ‖perturbedF m C δ z‖ - multU m C z -
           Real.log (min 1 (infDist z (perturbedGammaC m δ)))| ≤ K := by
-  sorry
+  obtain ⟨KF, hKF⟩ := exists_abs_log_norm_multF_sub_le hw C
+  obtain ⟨Ke, hKe⟩ := exists_abs_tsum_log_norm_sub_le hw hδ
+  have hsum := summable_multBary_inv_sq hw
+  refine ⟨KF + Ke + 1 / 8 * ∑' j : ℤ, (multBary m j)⁻¹ ^ 2, fun z hz hz' ↦ ?_⟩
+  have hg := isGenusOneData_perturbedGammaC hw hδ
+  have hg0 := isGenusOneData_multGammaC hw
+  have hKFz := hKF z hz
+  -- `log|F̃|` and `log|F|` through the products
+  have hP' : canonicalProd (perturbedGammaC m δ) (fun w ↦ ((w.re⁻¹ : ℝ) : ℂ)) z ≠ 0 := by
+    rw [Ne, canonicalProd_eq_zero_iff hg]; exact hz'
+  have hP : canonicalProd (multGammaC m) (fun w ↦ w⁻¹) z ≠ 0 := by
+    rw [Ne, canonicalProd_eq_zero_iff hg0]; exact hz
+  have hF' : Real.log ‖perturbedF m C δ z‖ = (-(multKappa m : ℂ) * z + multBeta m C).re +
+      Real.log ‖canonicalProd (perturbedGammaC m δ) (fun w ↦ ((w.re⁻¹ : ℝ) : ℂ)) z‖ :=
+    log_norm_exp_mul _ _ _ _ hP'
+  have hF : Real.log ‖multF m C z‖ = (-(multKappa m : ℂ) * z + multBeta m C).re +
+      Real.log ‖canonicalProd (multGammaC m) (fun w ↦ w⁻¹) z‖ :=
+    log_norm_exp_mul _ _ _ _ hP
+  rw [hF'] at ⊢
+  rw [hF] at hKFz
+  rw [perturbedGammaC_eq_range] at hg hz' hP' ⊢
+  rw [multGammaC_eq_range] at hg0 hz hP hKFz
+  have hzγ : ∀ j : ℤ, z ≠ (multBary m j : ℂ) := fun j h ↦ hz ⟨j, h.symm⟩
+  have hzp : ∀ j : ℤ, z ≠ pertPt m δ j := fun j h ↦ hz' ⟨j, h.symm⟩
+  obtain ⟨hes, heK⟩ := hKe z hzγ hzp
+  have heK' : |(∑' j : ℤ, (Real.log ‖z - pertPt m δ j‖ - Real.log ‖z - (multBary m j : ℂ)‖)) -
+      Real.log (min 1 (infDist z (range (pertPt m δ)))) +
+      Real.log (min 1 (infDist z (range fun j : ℤ ↦ (multBary m j : ℂ))))| ≤ Ke := heK
+  have hes' : Summable fun j : ℤ ↦
+      Real.log ‖z - pertPt m δ j‖ - Real.log ‖z - (multBary m j : ℂ)‖ := hes
+  -- the termwise identity
+  have h12 := (hasSum_log_norm_canonicalProd_range (injective_pertPt hw δ) hg hz').sub
+    (hasSum_log_norm_canonicalProd_range (injective_ofReal_multBary hw) hg0 hz)
+  have hterm : ∀ j : ℤ, (Real.log ‖1 - z / pertPt m δ j‖ +
+        (z * ((((pertPt m δ j).re)⁻¹ : ℝ) : ℂ)).re) -
+      (Real.log ‖1 - z / (multBary m j : ℂ)‖ + (z * (multBary m j : ℂ)⁻¹).re) =
+      (Real.log ‖z - pertPt m δ j‖ - Real.log ‖z - (multBary m j : ℂ)‖) -
+        (Real.log ‖pertPt m δ j‖ - Real.log ‖(multBary m j : ℂ)‖) := by
+    intro j
+    have hp := pertPt_ne_zero hw δ j
+    have hγ' : (multBary m j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (multBary_ne_zero hw j)
+    have e1 : ‖1 - z / pertPt m δ j‖ = ‖z - pertPt m δ j‖ / ‖pertPt m δ j‖ := by
+      rw [one_sub_div hp, norm_div, norm_sub_rev]
+    have e2 : ‖1 - z / (multBary m j : ℂ)‖ = ‖z - (multBary m j : ℂ)‖ / ‖(multBary m j : ℂ)‖ := by
+      rw [one_sub_div hγ', norm_div, norm_sub_rev]
+    rw [e1, e2, Real.log_div (norm_ne_zero_iff.mpr (sub_ne_zero.mpr (hzp j)))
+      (norm_ne_zero_iff.mpr hp), Real.log_div (norm_ne_zero_iff.mpr (sub_ne_zero.mpr (hzγ j)))
+      (norm_ne_zero_iff.mpr hγ'), pertPt_re]
+    push_cast
+    ring
+  simp only [hterm] at h12
+  have hc := fun j ↦ log_norm_pertPt_sub_bounds hw hδ j
+  have hcs : Summable fun j : ℤ ↦ Real.log ‖pertPt m δ j‖ - Real.log ‖(multBary m j : ℂ)‖ :=
+    (hsum.mul_left (1 / 8)).of_nonneg_of_le (fun j ↦ (hc j).1) (fun j ↦ (hc j).2)
+  have hcle : ∑' j : ℤ, (Real.log ‖pertPt m δ j‖ - Real.log ‖(multBary m j : ℂ)‖) ≤
+      1 / 8 * ∑' j : ℤ, (multBary m j)⁻¹ ^ 2 := by
+    rw [← tsum_mul_left]
+    exact hcs.tsum_le_tsum (fun j ↦ (hc j).2) (hsum.mul_left _)
+  have hc0 : 0 ≤ ∑' j : ℤ, (Real.log ‖pertPt m δ j‖ - Real.log ‖(multBary m j : ℂ)‖) :=
+    tsum_nonneg fun j ↦ (hc j).1
+  have hsumeq := h12.unique (hes'.hasSum.sub hcs.hasSum)
+  rw [abs_le] at hKFz heK' ⊢
+  constructor <;> linarith
 
 /-- Upper bound `|F̃| ≤ K e^U` off `Γ`. -/
 theorem exists_norm_perturbedF_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (C : ℝ) :
     ∃ K : ℝ, ∀ z : ℂ, z ∉ multGammaC m → ‖perturbedF m C δ z‖ ≤ K * Real.exp (multU m C z) := by
-  sorry
+  obtain ⟨K, hK⟩ := exists_abs_log_norm_perturbedF_sub_le hw hδ C
+  refine ⟨Real.exp K, fun z hz ↦ ?_⟩
+  have hg := isGenusOneData_perturbedGammaC hw hδ
+  by_cases hz' : z ∈ perturbedGammaC m δ
+  · have h0 : perturbedF m C δ z = 0 := by
+      rw [perturbedF, (canonicalProd_eq_zero_iff hg).mpr hz', mul_zero]
+    rw [h0, norm_zero]
+    positivity
+  · have hF : perturbedF m C δ z ≠ 0 := by
+      rw [perturbedF]
+      exact mul_ne_zero (Complex.exp_ne_zero _) (by rw [Ne, canonicalProd_eq_zero_iff hg]; exact hz')
+    have h := (abs_le.mp (hK z hz hz')).2
+    have hmin : Real.log (min 1 (infDist z (perturbedGammaC m δ))) ≤ 0 :=
+      Real.log_nonpos (le_min zero_le_one infDist_nonneg) (min_le_left _ _)
+    rw [← Real.exp_log (norm_pos_iff.mpr hF), ← Real.exp_add]
+    exact Real.exp_le_exp.mpr (by linarith)
 
 /-- Lower bound `|F̃| ≥ c e^U` at distance `≥ d` from `Γ̃` (off `Γ`). -/
 theorem exists_norm_perturbedF_ge {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (C : ℝ) {d : ℝ} (hd : 0 < d) :
     ∃ c : ℝ, 0 < c ∧ ∀ z : ℂ, z ∉ multGammaC m → (∀ γ ∈ perturbedGammaC m δ, d ≤ ‖z - γ‖) →
       c * Real.exp (multU m C z) ≤ ‖perturbedF m C δ z‖ := by
-  sorry
+  obtain ⟨K, hK⟩ := exists_abs_log_norm_perturbedF_sub_le hw hδ C
+  refine ⟨min 1 d * Real.exp (-K), by positivity, fun z hz hzd ↦ ?_⟩
+  have hg := isGenusOneData_perturbedGammaC hw hδ
+  have hz' : z ∉ perturbedGammaC m δ := fun h ↦ by
+    have := hzd z h
+    rw [sub_self, norm_zero] at this
+    linarith
+  have hF : perturbedF m C δ z ≠ 0 := by
+    rw [perturbedF]
+    exact mul_ne_zero (Complex.exp_ne_zero _) (by rw [Ne, canonicalProd_eq_zero_iff hg]; exact hz')
+  have hne : (perturbedGammaC m δ).Nonempty :=
+    ⟨_, ⟨multBary m 0, ⟨0, rfl⟩, rfl⟩⟩
+  have hD : d ≤ infDist z (perturbedGammaC m δ) := by
+    rw [le_infDist hne]
+    intro γ hγ
+    rw [dist_eq_norm]
+    exact hzd γ hγ
+  have hmin : Real.log (min 1 d) ≤ Real.log (min 1 (infDist z (perturbedGammaC m δ))) :=
+    Real.log_le_log (by positivity) (min_le_min le_rfl hD)
+  have h := (abs_le.mp (hK z hz hz')).1
+  rw [← Real.exp_log (norm_pos_iff.mpr hF), ← Real.exp_log (lt_min zero_lt_one hd : 0 < min 1 d),
+    ← Real.exp_add, ← Real.exp_add]
+  exact Real.exp_le_exp.mpr (by linarith)
 
 /-! ## Uniform separation of `Λ ∩ ℂ^±` -/
 
