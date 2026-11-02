@@ -47,36 +47,122 @@ def multV (m : ℝ → ℝ) (C : ℝ) (z : ℂ) : ℝ :=
 
 /-! ## `F` is an entire function with zero set `Γ` -/
 
+theorem multGammaC_eq_range (m : ℝ → ℝ) :
+    multGammaC m = range fun j : ℤ ↦ ((multBary m j : ℝ) : ℂ) := by
+  rw [multGammaC, multGamma, ← range_comp]
+  rfl
+
+theorem injective_multBaryC {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    Function.Injective fun j : ℤ ↦ ((multBary m j : ℝ) : ℂ) :=
+  Complex.ofReal_injective.comp (strictMono_multBary hw).injective
+
+/-- The enumeration `ℤ ≃ Γ`, `j ↦ γ_j`. -/
+def multGammaEquiv {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) : ℤ ≃ multGammaC m :=
+  (Equiv.ofInjective _ (injective_multBaryC hw)).trans
+    (Set.equivOfEq (multGammaC_eq_range m).symm)
+
+@[simp]
+theorem multGammaEquiv_apply {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+    (multGammaEquiv hw j : ℂ) = multBary m j := rfl
+
+theorem mem_multGammaC_iff {m : ℝ → ℝ} {z : ℂ} :
+    z ∈ multGammaC m ↔ ∃ γ ∈ multGamma m, z = γ := by
+  constructor
+  · rintro ⟨γ, hγ, rfl⟩; exact ⟨γ, hγ, rfl⟩
+  · rintro ⟨γ, hγ, rfl⟩; exact ⟨γ, hγ, rfl⟩
+
+theorem im_eq_zero_of_mem_multGammaC {m : ℝ → ℝ} {z : ℂ} (hz : z ∈ multGammaC m) : z.im = 0 := by
+  obtain ⟨γ, _, rfl⟩ := hz; simp
+
+theorem notMem_multGammaC_of_im_ne_zero {m : ℝ → ℝ} {z : ℂ} (hz : z.im ≠ 0) :
+    z ∉ multGammaC m := fun h ↦ hz (im_eq_zero_of_mem_multGammaC h)
+
+theorem conj_mem_multGammaC {m : ℝ → ℝ} : ∀ a ∈ multGammaC m, conj a ∈ multGammaC m := by
+  rintro _ ⟨γ, hγ, rfl⟩; exact ⟨γ, hγ, by simp⟩
+
+theorem inv_conj_eq : ∀ a ∈ (univ : Set ℂ), (conj a)⁻¹ = conj a⁻¹ := fun a _ ↦ by
+  rw [map_inv₀]
+
 theorem isGenusOneData_multGammaC {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     IsGenusOneData (multGammaC m) (fun w ↦ w⁻¹) := by
-  sorry
+  refine ⟨?_, ?_, ?_⟩
+  · rintro ⟨γ, hγ, h⟩
+    exact zero_notMem_multGamma hw (by rw [Complex.ofReal_eq_zero.mp h] at hγ; exact hγ)
+  · rw [← (multGammaEquiv hw).summable_iff]
+    have := summable_multBary_inv_sq hw
+    refine this.congr fun j ↦ ?_
+    simp [Function.comp_apply, Complex.norm_real]
+  · simp
 
 theorem differentiable_multF {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) :
     Differentiable ℂ (multF m C) := by
-  sorry
+  unfold multF
+  exact ((differentiable_id.const_mul _).add_const _).cexp.mul
+    (differentiable_canonicalProd (isGenusOneData_multGammaC hw))
 
 theorem multF_eq_zero_iff {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
     multF m C z = 0 ↔ ∃ γ ∈ multGamma m, z = γ := by
-  sorry
+  unfold multF
+  rw [mul_eq_zero, canonicalProd_eq_zero_iff (isGenusOneData_multGammaC hw), mem_multGammaC_iff]
+  simp [Complex.exp_ne_zero]
 
 theorem multF_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
     multF m C (conj z) = conj (multF m C z) := by
-  sorry
+  unfold multF
+  rw [canonicalProd_conj (isGenusOneData_multGammaC hw) conj_mem_multGammaC
+    (fun a _ ↦ by rw [map_inv₀]), map_mul, ← Complex.exp_conj]
+  congr 2
+  simp [map_add, map_mul, map_neg, Complex.conj_ofReal]
 
 /-! ## The main identity -/
+
+theorem hasSum_multErr_logDist_all {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ)
+    {z : ℂ} (hz : z ∉ multGammaC m) :
+    HasSum (fun j : ℤ ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j)
+      (Real.log ‖multF m C z‖ - multU m C z) := by
+  have hG := isGenusOneData_multGammaC hw
+  have hP0 : canonicalProd (multGammaC m) (fun w ↦ w⁻¹) z ≠ 0 :=
+    fun h ↦ hz ((canonicalProd_eq_zero_iff hG).mp h)
+  -- `log|P|` as a sum over `ℤ`
+  have hP := hasSum_log_norm_canonicalProd hG hz
+  rw [← (multGammaEquiv hw).hasSum_iff] at hP
+  have hP' : HasSum (fun j : ℤ ↦ Real.log ‖1 - z / (multBary m j : ℂ)‖ + z.re / multBary m j)
+      (Real.log ‖canonicalProd (multGammaC m) (fun w ↦ w⁻¹) z‖) := by
+    refine hP.congr_fun fun j ↦ ?_
+    simp only [Function.comp_apply, multGammaEquiv_apply]
+    rw [← div_eq_mul_inv, Complex.div_ofReal_re]
+  have hU := hasSum_multU hw C z
+  have hL : HasSum (fun j ↦ multErr m (fun t ↦ Real.log |t|) j) (multLogConst m) :=
+    (summable_multErr_log hw).of_abs.hasSum
+  have hc : HasSum (fun j ↦ multLinCoeff m j * z.re) (multKappa m * z.re) :=
+    ((summable_multLinCoeff hw).of_abs.hasSum).mul_right z.re
+  have hsum := ((hP'.sub hU).add hL).sub hc
+  have hF : Real.log ‖multF m C z‖ =
+      -multKappa m * z.re + (C + multLogConst m) +
+        Real.log ‖canonicalProd (multGammaC m) (fun w ↦ w⁻¹) z‖ := by
+    rw [multF, log_norm_exp_mul _ _ _ _ hP0, multBeta]
+    simp
+  rw [hF]
+  convert hsum using 1
+  · funext j
+    have hzj : z ≠ multBary m j := fun h ↦ hz ⟨multBary m j, ⟨j, rfl⟩, h.symm⟩
+    rw [multErr_decomp hw j z hzj]
+    ring
+  · ring
 
 /-- **Main identity.**  For `z ∉ Γ`: `log|F(z)| − U(z) = ∑_j E_j(log|· − z|)`. -/
 theorem log_norm_multF_sub_multU {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ)
     {z : ℂ} (hz : z ∉ multGammaC m) :
     Real.log ‖multF m C z‖ - multU m C z =
-      ∑' j : ℤ, multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j := by
-  sorry
+      ∑' j : ℤ, multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j :=
+  (hasSum_multErr_logDist_all hw C hz).tsum_eq.symm
 
 /-- Off `ℝ`: `log|F(z)| − U(z) = −Re G(z)`. -/
 theorem log_norm_multF_sub_multU_eq_multG {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     (C : ℝ) {z : ℂ} (hz : z.im ≠ 0) :
     Real.log ‖multF m C z‖ - multU m C z = -(multG m z).re := by
-  sorry
+  rw [log_norm_multF_sub_multU hw C (notMem_multGammaC_of_im_ne_zero hz)]
+  exact (hasSum_multErr_logDist hw hz).tsum_eq
 
 /-! ## Estimate (2) -/
 
@@ -99,36 +185,66 @@ theorem multF_estimate_two {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a 
 
 theorem differentiableOn_multL {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) :
     DifferentiableOn ℂ (multL m C) {z | z.im ≠ 0} := by
-  sorry
+  unfold multL
+  have hΩ : IsOpen {z : ℂ | z.im ≠ 0} := isOpen_ne_fun Complex.continuous_im continuous_const
+  refine (((differentiable_id.const_mul _).add_const _).differentiableOn).add
+    (differentiableOn_canonicalLog (isGenusOneData_multGammaC hw) hΩ fun z hz a ha ↦ ?_)
+  exact one_sub_div_mem_slitPlane (im_eq_zero_of_mem_multGammaC ha) hz
 
 theorem exp_multL {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
     (hz : z.im ≠ 0) : Complex.exp (multL m C z) = multF m C z := by
-  sorry
+  unfold multL multF
+  rw [Complex.exp_add, exp_canonicalLog (isGenusOneData_multGammaC hw)
+    fun a ha ↦ one_sub_div_mem_slitPlane (im_eq_zero_of_mem_multGammaC ha) hz]
 
 theorem multL_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
     (hz : z.im ≠ 0) : multL m C (conj z) = conj (multL m C z) := by
-  sorry
+  unfold multL
+  rw [canonicalLog_conj (isGenusOneData_multGammaC hw) conj_mem_multGammaC
+    (fun a _ ↦ by rw [map_inv₀])
+    fun a ha ↦ one_sub_div_mem_slitPlane (im_eq_zero_of_mem_multGammaC ha) hz]
+  simp [map_add, map_mul, map_neg, Complex.conj_ofReal]
 
 /-- `U + iV = L + G` off `ℝ`. -/
 theorem multU_add_I_mul_multV {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
     (hz : z.im ≠ 0) :
     (multU m C z : ℂ) + Complex.I * multV m C z = multL m C z + multG m z := by
-  sorry
+  have hre : (multL m C z + multG m z).re = multU m C z := by
+    have h1 : (multL m C z).re = Real.log ‖multF m C z‖ := by
+      rw [← exp_multL hw C hz, Complex.norm_exp, Real.log_exp]
+    have h2 := log_norm_multF_sub_multU_eq_multG hw C hz
+    rw [add_re, h1]
+    linarith
+  have hV : multV m C z = (multL m C z + multG m z).im := by
+    rw [multV, ite_eq_right hz]
+  apply Complex.ext
+  · simp [hre]
+  · simp [hV]
 
 theorem multV_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
     multV m C (conj z) = -multV m C z := by
-  sorry
+  by_cases hz : z.im = 0
+  · have hz' : ((starRingEnd ℂ) z).im = 0 := by rw [Complex.conj_im, hz, neg_zero]
+    rw [multV, multV, ite_eq_left hz, ite_eq_left hz', neg_zero]
+  · have hz' : ((starRingEnd ℂ) z).im ≠ 0 := by rw [Complex.conj_im]; exact neg_ne_zero.mpr hz
+    rw [multV, multV, ite_eq_right hz, ite_eq_right hz', multL_conj hw C hz, multG_conj, ← map_add,
+      Complex.conj_im]
 
 theorem differentiableOn_multU_add_I_mul_multV {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     (C : ℝ) :
-    DifferentiableOn ℂ (fun z ↦ (multU m C z : ℂ) + Complex.I * multV m C z) {z | z.im ≠ 0} := by
-  sorry
+    DifferentiableOn ℂ (fun z ↦ (multU m C z : ℂ) + Complex.I * multV m C z) {z | z.im ≠ 0} :=
+  ((differentiableOn_multL hw C).add (differentiableOn_multG hw)).congr
+    fun _ hz ↦ multU_add_I_mul_multV hw C hz
 
 /-- **Estimate (3)**, with the sharper constant `π/(2a)`: `L − U − iV = −G`. -/
 theorem multF_estimate_three {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
     (hz : z.im ≠ 0) :
     ‖multL m C z - multU m C z - Complex.I * multV m C z‖ ≤ Real.pi / (2 * a) / |z.im| := by
-  sorry
+  have h : multL m C z - multU m C z - Complex.I * multV m C z = -multG m z := by
+    have := multU_add_I_mul_multV hw C hz
+    linear_combination -this
+  rw [h, norm_neg]
+  exact norm_multG_le hw hz
 
 /-! ## Lemma 3 -/
 
@@ -146,6 +262,15 @@ theorem lemma3 {m : ℝ → ℝ} (hm : Measurable m) {a b : ℝ} (ha : 0 < a) (h
         (∀ z, V ((starRingEnd ℂ) z) = -V z) ∧
         DifferentiableOn ℂ L {z | z.im ≠ 0} ∧ (∀ z, z.im ≠ 0 → Complex.exp (L z) = F z) ∧
         ∀ z, z.im ≠ 0 → ‖L z - multU m C z - Complex.I * V z‖ ≤ Real.pi / a / |z.im| := by
-  sorry
+  have hw : IsMultWeight m a b := ⟨hm, ha, hlow, hup⟩
+  refine ⟨multF m C, multGamma m, differentiable_multF hw C, multF_eq_zero_iff hw C,
+    isSeparated_multGamma hw, zero_notMem_multGamma hw, multF_estimate_two hw C, multV m C,
+    multL m C, differentiableOn_multU_add_I_mul_multV hw C, multV_conj hw C,
+    differentiableOn_multL hw C, fun z hz ↦ exp_multL hw C hz, fun z hz ↦ ?_⟩
+  refine (multF_estimate_three hw C hz).trans ?_
+  have hy : 0 < |z.im| := abs_pos.mpr hz
+  have : Real.pi / (2 * a) ≤ Real.pi / a := by
+    apply div_le_div_of_nonneg_left Real.pi_pos.le ha (by linarith)
+  exact div_le_div_of_nonneg_right this hy.le
 
 end OCS
