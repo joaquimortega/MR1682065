@@ -438,27 +438,236 @@ theorem hasSum_multU_poissonKer {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsT
 
 /-! ## `Φ`, the corrected `F_A`, and `Ψ` -/
 
+theorem eventually_cofinite_le_norm {Λ : Set ℂ} {r : ℝ} (hfin : (Λ ∩ ball (0 : ℂ) r).Finite) :
+    ∀ᶠ w : Λ in cofinite, r ≤ ‖(w : ℂ)‖ := by
+  rw [Filter.eventually_cofinite]
+  refine (hfin.preimage Subtype.val_injective.injOn).subset ?_
+  intro w hw
+  simp only [mem_ofPred_eq, not_le] at hw
+  exact ⟨w.2, by rw [mem_ball, dist_zero_right]; exact hw⟩
+
+theorem norm_sq_eq_re_im (w : ℂ) : ‖w‖ ^ 2 = w.re ^ 2 + w.im ^ 2 := by
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  ring
+
+theorem norm_sub_sq_eq (z w : ℂ) : ‖z - w‖ ^ 2 = (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
+  rw [norm_sq_eq_re_im]
+  simp
+
+/-- `|c(h_λ, ξ) − Re(1/λ)| ≤ (11(|η| + R) + R(2|η| + R))/|λ|³` for `|λ| ≥ 2` (Lemma 1.11). -/
+theorem abs_suffConv_sub_re_inv_le (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im ≠ 0)
+    (h2 : 2 ≤ ‖w‖) :
+    |suffConv A R w - (w⁻¹).re| ≤ (11 * (|w.im| + R) + R * (2 * |w.im| + R)) / ‖w‖ ^ 3 := by
+  obtain ⟨hh1, hh2⟩ := abs_im_le_liftHeight A hR w
+  have hη : 0 < |w.im| := abs_pos.mpr hw
+  set h := liftHeight A R w with hh
+  have hh0 : 0 < h := hη.trans_le hh1
+  set N := ‖w‖ with hN
+  have hN0 : 0 < N := by linarith
+  have hN2 : N ^ 2 = w.re ^ 2 + |w.im| ^ 2 := by rw [hN, norm_sq_eq_re_im, sq_abs]
+  have hρ2 : N ^ 2 ≤ w.re ^ 2 + h ^ 2 := by
+    rw [hN2]; nlinarith [abs_nonneg w.im]
+  have h4 : 4 ≤ w.re ^ 2 + h ^ 2 := by nlinarith
+  have hinv : (w⁻¹).re = w.re / N ^ 2 := by rw [Complex.inv_re, Complex.normSq_eq_norm_sq]
+  have h1 := abs_poissonConv_sub_le hh0 h4
+  have hsq : N ≤ Real.sqrt (w.re ^ 2 + h ^ 2) := Real.le_sqrt_of_sq_le hρ2
+  have step1 : 11 * h / Real.sqrt (w.re ^ 2 + h ^ 2) ^ 3 ≤ 11 * (|w.im| + R) / N ^ 3 :=
+    div_le_div₀ (by positivity) (by linarith) (by positivity) (pow_le_pow_left₀ hN0.le hsq 3)
+  have hξN : |w.re| ≤ N := by rw [hN]; exact Complex.abs_re_le_norm w
+  have hhη : h ^ 2 - |w.im| ^ 2 ≤ R * (2 * |w.im| + R) := by nlinarith
+  have hhη0 : 0 ≤ h ^ 2 - |w.im| ^ 2 := by nlinarith
+  have step2 : |w.re / (w.re ^ 2 + h ^ 2) - w.re / N ^ 2| ≤ R * (2 * |w.im| + R) / N ^ 3 := by
+    have hD : 0 < w.re ^ 2 + h ^ 2 := by linarith
+    have e : w.re / (w.re ^ 2 + h ^ 2) - w.re / N ^ 2 =
+        -(w.re * (h ^ 2 - |w.im| ^ 2)) / ((w.re ^ 2 + h ^ 2) * N ^ 2) := by
+      rw [hN2]
+      have : 0 < w.re ^ 2 + |w.im| ^ 2 := by positivity
+      field_simp
+      ring
+    rw [e, abs_div, abs_neg, abs_mul, abs_of_nonneg hhη0,
+      abs_of_pos (by positivity : (0 : ℝ) < (w.re ^ 2 + h ^ 2) * N ^ 2),
+      div_le_div_iff₀ (by positivity) (by positivity)]
+    calc |w.re| * (h ^ 2 - |w.im| ^ 2) * N ^ 3 ≤ N * (R * (2 * |w.im| + R)) * N ^ 3 := by
+          gcongr
+      _ = R * (2 * |w.im| + R) * (N ^ 2 * N ^ 2) := by ring
+      _ ≤ R * (2 * |w.im| + R) * ((w.re ^ 2 + h ^ 2) * N ^ 2) := by gcongr
+  unfold suffConv
+  rw [hinv]
+  calc |poissonConv h w.re - w.re / N ^ 2|
+      ≤ |poissonConv h w.re - w.re / (w.re ^ 2 + h ^ 2)| +
+          |w.re / (w.re ^ 2 + h ^ 2) - w.re / N ^ 2| := abs_sub_le _ _ _
+    _ ≤ 11 * (|w.im| + R) / N ^ 3 + R * (2 * |w.im| + R) / N ^ 3 :=
+        add_le_add (h1.trans step1) step2
+    _ = _ := by ring
+
 /-- The corrected convergence factors define a genus-one product
 (`Σ |λ|⁻² < ∞` by M06, and `|c(h_λ, ξ) − 1/λ| ≲ (|η| + R + 1)/|λ|³ + |η|/|λ|²` by
 `abs_poissonConv_sub_le`). -/
 theorem isGenusOneData_suffConv {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) {A R : ℝ} (hA : 0 < A) (hR : 0 < R) :
     IsGenusOneData Λ (fun w ↦ (suffConv A R w : ℂ)) := by
-  sorry
+  have _ := hA  -- not needed: `c(h_λ, ξ)` is defined for every `A`
+  have h0 : (0 : ℂ) ∉ Λ := fun h0 ↦ hreal 0 h0 rfl
+  refine (isGenusOneData_re_inv_of_carleson hsep hC h0).of_summable_sub ?_
+  set C₀ := 11 + 13 * R + R ^ 2 with hC₀
+  refine ((summable_one_add_abs_im_div hsep hC).mul_left C₀).of_norm_bounded_eventually ?_
+  filter_upwards [eventually_cofinite_le_norm (hsep.finite_inter_ball 0 2)] with w hw2
+  rw [norm_norm, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  refine (abs_suffConv_sub_re_inv_le A hR.le (hreal w w.2) hw2).trans ?_
+  set N := ‖(w : ℂ)‖
+  set η := |(w : ℂ).im|
+  have hη : 0 ≤ η := abs_nonneg _
+  have hN0 : 0 < N := by linarith
+  have hnum : 11 * (η + R) + R * (2 * η + R) ≤ C₀ * (1 + η) := by
+    simp only [hC₀]; nlinarith [mul_nonneg hR.le hη, mul_nonneg (mul_nonneg hR.le hR.le) hη]
+  have hden : N ^ 2 + 1 ≤ N ^ 3 := by nlinarith
+  calc (11 * (η + R) + R * (2 * η + R)) / N ^ 3 ≤ C₀ * (1 + η) / (N ^ 2 + 1) :=
+        div_le_div₀ (by positivity) hnum (by positivity) hden
+    _ = C₀ * ((1 + η) / (N ^ 2 + 1)) := by ring
+
+/-- The term of `Φ_c`: `φ_λ(z) = (log|1 − z/λ| + Re(z c_λ)) + D_λ(z)` with the defect
+`D_λ(z) = log|Re z − ξ + i(|Im z| + |η|)| − log|z − λ|`. -/
+theorem phiTerm_eq {w z : ℂ} (hw0 : w ≠ 0) (hwz : z ≠ w) (c : ℝ) :
+    Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + |w.im| : ℝ) : ℂ) * I‖ - Real.log ‖w‖ +
+        z.re * c =
+      (Real.log ‖1 - z / w‖ + (z * (c : ℂ)).re) +
+        (Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + |w.im| : ℝ) : ℂ) * I‖ -
+          Real.log ‖z - w‖) := by
+  have h1 : (1 : ℂ) - z / w = -((z - w) / w) := by field_simp; ring
+  rw [h1, norm_neg, norm_div, Real.log_div (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hwz))
+    (norm_ne_zero_iff.mpr hw0), Complex.re_mul_ofReal]
+  ring
+
+/-- The defect `D_λ(z) = ½ log(a/b)` with `a = (x − ξ)² + (|y| + |η|)²`, `b = |z − λ|²`. -/
+theorem phiDefect_eq (w z : ℂ) :
+    Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + |w.im| : ℝ) : ℂ) * I‖ - Real.log ‖z - w‖ =
+      (Real.log ((z.re - w.re) ^ 2 + (|z.im| + |w.im|) ^ 2) -
+        Real.log ((z.re - w.re) ^ 2 + (z.im - w.im) ^ 2)) / 2 := by
+  rw [log_norm_add_mul_I]
+  have : Real.log ‖z - w‖ = Real.log ((z.re - w.re) ^ 2 + (z.im - w.im) ^ 2) / 2 := by
+    rw [← norm_sub_sq_eq, Real.log_pow]
+    push_cast
+    ring
+  rw [this]
+  ring
+
+theorem phiDefect_nonneg (w z : ℂ) :
+    0 ≤ Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + |w.im| : ℝ) : ℂ) * I‖ -
+      Real.log ‖z - w‖ ∨ z = w := by
+  by_cases hzw : z = w
+  · exact Or.inr hzw
+  left
+  rw [phiDefect_eq]
+  have hb : 0 < (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
+    rw [← norm_sub_sq_eq]
+    exact pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hzw)) 2
+  have hab : (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 ≤ (z.re - w.re) ^ 2 + (|z.im| + |w.im|) ^ 2 := by
+    have : (z.im - w.im) ^ 2 ≤ (|z.im| + |w.im|) ^ 2 := by
+      rw [← sq_abs (z.im - w.im)]
+      exact pow_le_pow_left₀ (abs_nonneg _) (abs_sub _ _) 2
+    linarith
+  have := Real.log_le_log hb hab
+  linarith
+
+theorem phiDefect_le {w z : ℂ} (hzw : z ≠ w) :
+    Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + |w.im| : ℝ) : ℂ) * I‖ - Real.log ‖z - w‖ ≤
+      2 * |z.im| * |w.im| / ‖z - w‖ ^ 2 := by
+  rw [phiDefect_eq]
+  have hn : ‖z - w‖ ^ 2 = (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := norm_sub_sq_eq z w
+  have hb : 0 < (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
+    rw [← hn]
+    exact pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hzw)) 2
+  rw [hn]
+  set b := (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2
+  set a := (z.re - w.re) ^ 2 + (|z.im| + |w.im|) ^ 2
+  have ha : 0 < a := by
+    have : 0 ≤ (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := le_of_lt hb
+    have : (z.im - w.im) ^ 2 ≤ (|z.im| + |w.im|) ^ 2 := by
+      rw [← sq_abs (z.im - w.im)]
+      exact pow_le_pow_left₀ (abs_nonneg _) (abs_sub _ _) 2
+    simp only [a, b] at *
+    linarith
+  have hab : a - b ≤ 4 * |z.im| * |w.im| := by
+    simp only [a, b]
+    have h1 : (z.im - w.im) ^ 2 = |z.im| ^ 2 + |w.im| ^ 2 - 2 * (z.im * w.im) := by
+      rw [sq_abs, sq_abs]; ring
+    have h2 : z.im * w.im ≤ |z.im| * |w.im| := by
+      rw [← abs_mul]; exact le_abs_self _
+    nlinarith
+  have hlog : Real.log a - Real.log b ≤ (a - b) / b := by
+    rw [← Real.log_div ha.ne' hb.ne']
+    have := Real.log_le_sub_one_of_pos (div_pos ha hb)
+    have e : a / b - 1 = (a - b) / b := by field_simp
+    linarith
+  calc (Real.log a - Real.log b) / 2 ≤ (a - b) / b / 2 := by linarith
+    _ ≤ 4 * |z.im| * |w.im| / b / 2 := by gcongr
+    _ = 2 * |z.im| * |w.im| / b := by ring
 
 /-- The series defining `Φ_c` converges absolutely for genus-one data with real factors. -/
 theorem summable_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ} (h : IsGenusOneData Λ (fun w ↦ (c w : ℂ)))
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) (z : ℂ) :
     Summable fun w : Λ ↦ Real.log ‖((z.re - (w : ℂ).re : ℝ) : ℂ) +
         ((|z.im| + |(w : ℂ).im| : ℝ) : ℂ) * I‖ - Real.log ‖(w : ℂ)‖ + z.re * c w := by
-  sorry
+  have _ := hreal  -- not needed: the defect `D_λ` is controlled by `|η|/|λ|²` in any case
+  set c' : ℂ → ℂ := fun w ↦ (c w : ℂ)
+  refine ((h.summable_genusOneBound ‖z‖).add
+    (h.summable_sub_inv.mul_left (8 * |z.im|))).of_norm_bounded_eventually ?_
+  filter_upwards [h.eventually_norm_log_le ‖z‖,
+    eventually_cofinite_le_norm (h.finite_inter_ball (2 * ‖z‖ + 1))] with w hlog hw
+  have hw0 : (w : ℂ) ≠ 0 := h.ne_zero w.2
+  have hzw : z ≠ (w : ℂ) := by
+    intro e
+    rw [← e] at hw
+    linarith [norm_nonneg z]
+  rw [phiTerm_eq hw0 hzw, Real.norm_eq_abs]
+  have hA : |Real.log ‖1 - z / w‖ + (z * (c w : ℂ)).re| ≤ genusOneBound Λ c' ‖z‖ w := by
+    have hre : Real.log ‖1 - z / w‖ + (z * (c w : ℂ)).re =
+        (Complex.log (1 - z / w) + z * c' w).re := by
+      simp only [c', Complex.add_re, Complex.log_re]
+    rw [hre]
+    exact (Complex.abs_re_le_norm _).trans (hlog z (by simp))
+  have hD0 : 0 ≤ Real.log ‖((z.re - (w : ℂ).re : ℝ) : ℂ) + ((|z.im| + |(w : ℂ).im| : ℝ) : ℂ) * I‖ -
+      Real.log ‖z - w‖ := (phiDefect_nonneg (w : ℂ) z).resolve_right hzw
+  have hD := phiDefect_le hzw
+  have hnorm : ‖(w : ℂ)‖ / 2 ≤ ‖z - w‖ := by
+    have := norm_sub_norm_le (w : ℂ) z
+    rw [norm_sub_rev] at this
+    linarith
+  have hwpos : 0 < ‖(w : ℂ)‖ := norm_pos_iff.mpr hw0
+  have him : |(w : ℂ).im| / ‖(w : ℂ)‖ ^ 2 ≤ ‖c' w - (w : ℂ)⁻¹‖ := by
+    refine le_trans (le_of_eq ?_) (Complex.abs_im_le_norm _)
+    simp only [c', Complex.sub_im, Complex.ofReal_im, Complex.inv_im, Complex.normSq_eq_norm_sq,
+      zero_sub, neg_div, neg_neg]
+    rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < ‖(w : ℂ)‖ ^ 2)]
+  have hD' : 2 * |z.im| * |(w : ℂ).im| / ‖z - w‖ ^ 2 ≤ 8 * |z.im| * ‖c' w - (w : ℂ)⁻¹‖ := by
+    calc 2 * |z.im| * |(w : ℂ).im| / ‖z - w‖ ^ 2
+        ≤ 2 * |z.im| * |(w : ℂ).im| / (‖(w : ℂ)‖ / 2) ^ 2 := by
+          gcongr
+      _ = 8 * |z.im| * (|(w : ℂ).im| / ‖(w : ℂ)‖ ^ 2) := by field_simp; ring
+      _ ≤ 8 * |z.im| * ‖c' w - (w : ℂ)⁻¹‖ := by gcongr
+  calc |(Real.log ‖1 - z / w‖ + (z * (c w : ℂ)).re) +
+        (Real.log ‖((z.re - (w : ℂ).re : ℝ) : ℂ) + ((|z.im| + |(w : ℂ).im| : ℝ) : ℂ) * I‖ -
+          Real.log ‖z - w‖)|
+      ≤ |Real.log ‖1 - z / w‖ + (z * (c w : ℂ)).re| +
+          |Real.log ‖((z.re - (w : ℂ).re : ℝ) : ℂ) + ((|z.im| + |(w : ℂ).im| : ℝ) : ℂ) * I‖ -
+            Real.log ‖z - w‖| := abs_add_le _ _
+    _ ≤ genusOneBound Λ c' ‖z‖ w + 8 * |z.im| * ‖c' w - (w : ℂ)⁻¹‖ := by
+        rw [abs_of_nonneg hD0]
+        exact add_le_add hA (hD.trans hD')
+    _ = _ := by simp only [c', mul_assoc]
 
 /-- `log|P_{Λ,c}(z)| ≤ Φ_c(z)` off `Λ`: termwise, `|z − λ| ≤ |Re z − ξ + i(|Im z| + |η|)|`.
 (In `ℂ^±` the difference is `log|B^±(z)| ≤ 0`, the paper's `Φ = log|F_A/B^±|`.) -/
 theorem log_norm_canonicalProd_le_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ}
     (h : IsGenusOneData Λ (fun w ↦ (c w : ℂ))) (hreal : ∀ w ∈ Λ, w.im ≠ 0) {z : ℂ} (hz : z ∉ Λ) :
     Real.log ‖canonicalProd Λ (fun w ↦ (c w : ℂ)) z‖ ≤ suffPhi Λ c z := by
-  sorry
+  refine hasSum_le (fun w ↦ ?_) (hasSum_log_norm_canonicalProd h hz)
+    (summable_suffPhi h hreal z).hasSum
+  have hw0 : (w : ℂ) ≠ 0 := h.ne_zero w.2
+  have hzw : z ≠ (w : ℂ) := fun e ↦ hz (e ▸ w.2)
+  rw [phiTerm_eq hw0 hzw]
+  have := (phiDefect_nonneg (w : ℂ) z).resolve_right hzw
+  linarith
 
 /-- **`|P'(λ₀)|` in terms of `Φ`**: for `λ₀ ∈ Λ`,
 `log|P'_{Λ,c}(λ₀)| = Φ_c(λ₀) − log(2|Im λ₀|) + Σ_{λ ≠ λ₀ on the side of λ₀} log ρ(λ₀, λ)`,
