@@ -103,3 +103,62 @@ theorem theorem2 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
 ## 4. Implementation notes
 
 (To be filled in by the implementer.)
+
+### Implementation notes (§1, Lemma 2.1)
+
+File `OrtegaCerdaSeip/Sampling/Sufficiency.lean`, importing only `OrtegaCerdaSeip.Necessity.Density` (M11). It is imported in `OrtegaCerdaSeip.lean` right after `Necessity.Density`. It does not depend on M16 or M17. No `sorry`; axioms `propext`, `Classical.choice`, `Quot.sound`.
+
+**Counting property (∗).** It is used in exactly this form throughout, with the cast written out as in `nMinus`:
+
+```lean
+∀ t : ℝ, ∀ r ≥ r₀, ENNReal.ofReal (d * r) ≤ ((Λ ∩ rect t r A).encard : ℝ≥0∞)
+```
+
+**Public declarations.**
+
+```lean
+theorem eq_zero_of_dense_zeros {τ : ℝ} (hτ : 0 ≤ τ) {g : ℂ → ℂ} (hg : MemBernstein τ g)
+    {Λ₀ : Set ℂ} (h0 : ∀ w ∈ Λ₀, g w = 0) {A d r₀ : ℝ} (hA : 0 < A) (hd : τ / Real.pi < d)
+    (hcount : ∀ t : ℝ, ∀ r ≥ r₀, ENNReal.ofReal (d * r) ≤ ((Λ₀ ∩ rect t r A).encard : ℝ≥0∞)) :
+    ∀ z, g z = 0
+
+theorem exists_ofReal_mul_le_encard_of_lt_lowerDensity {θ : ℝ} {Λ : Set ℂ}
+    (h : ENNReal.ofReal θ < lowerDensity Λ) :
+    ∃ A d r₀ : ℝ, 0 < A ∧ θ < d ∧
+      ∀ t : ℝ, ∀ r ≥ r₀, ENNReal.ofReal (d * r) ≤ ((Λ ∩ rect t r A).encard : ℝ≥0∞)
+
+theorem exists_ofReal_mul_le_encard_of_sub {Λ : Set ℂ} {A d₁ r₁ w : ℝ}
+    (h : ∀ t : ℝ, ∀ r ≥ r₁, ENNReal.ofReal (d₁ * (r - w)) ≤ ((Λ ∩ rect t r A).encard : ℝ≥0∞))
+    {d : ℝ} (hd : d < d₁) :
+    ∃ r₀ : ℝ, ∀ t : ℝ, ∀ r ≥ r₀, ENNReal.ofReal (d * r) ≤ ((Λ ∩ rect t r A).encard : ℝ≥0∞)
+```
+
+Auxiliary lemmas, in the order of the proof:
+- `eq_zero_of_forall_real_eq_zero`: an entire function vanishing on `ℝ` is `0`. This is the identity theorem at `0`, using `Tendsto ofReal (𝓝[≠] 0) (𝓝[≠] 0)`.
+- `finite_inter_closedBall_of_eq_zero`: `Λ₀ ∩ closedBall z R` is finite when `Λ₀` consists of zeros of an entire `f ≢ 0`. It lies inside the support of `MeromorphicOn.divisor f (closedBall z R)`, by M11's `one_le_divisor_of_eq_zero`. No separation is needed.
+- `rect_subset_closedBall`: `rect (x - (ρ - A)) (2 * (ρ - A)) A ⊆ closedBall (x : ℂ) ρ`.
+- `le_natCast_of_ofReal_le`: `ofReal a ≤ ((n : ℕ∞) : ℝ≥0∞) → a ≤ n`.
+- `card_filter_mul_neg_log_le`: for `0 < ρ ≤ R`, `#{k < N : ρ ≤ R q^(k+1)} · (−log q) ≤ log(R/ρ)`. The filter lies inside `range ⌊log(R/ρ)/(−log q)⌋₊`.
+- `mul_sum_card_filter_le_sum_log`: the exchange of sums, `(−log q) ∑_{k<N} #{u ∈ Z : ‖c−u‖ ≤ R q^(k+1)} ≤ ∑_{u∈Z} log(R/‖c−u‖)`.
+- `le_card_filter_of_count`: (∗) on the rectangle inscribed in `D̄(x, ρ)` gives `2d(ρ − A) ≤ #{u ∈ Z : ‖x−u‖ ≤ ρ}` for a finite `Z ⊇ Λ₀ ∩ D̄(x, ρ)`, provided `r₀ ≤ 2(ρ − A)`.
+
+**Deviations and arithmetic corrections.**
+1. *Lemma 2.1 is stated for an arbitrary real `θ`*, with no sign hypothesis, instead of `τ/π`. It applies to `hd : ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ'` directly by unification. Its conclusion matches `hcount` of Theorem 1.1 syntactically, so `obtain ⟨A, d, r₀, hA, hd, hc⟩ := exists_ofReal_mul_le_encard_of_lt_lowerDensity hd; exact eq_zero_of_dense_zeros hτ hg h0 hA hd hc` typechecks (tested). For `A ≤ 0` the rectangles are empty, so the liminf is `0`, a contradiction.
+2. *Threshold for `R` (correction).* The blueprint asks for `ρ_k = R q^k ≥ A + r₀` and then applies (∗) with width `2(ρ_k − A)`. This only gives `2(ρ_k − A) ≥ 2r₀`, which is not `≥ r₀` when `r₀ < 0`. The formal proof uses `R q^N ≥ A + |r₀|`, i.e. `R ≥ (A + |r₀|)/q^N`.
+3. *Indexing.* The layers are `k ∈ range N` with radii `ρ_k = R q^(k+1)`, which is the blueprint's `k = 1, …, N`.
+4. *Parameters (verified).* Let `θ = τ/π`, `ε = (d − θ)/(4d) ∈ (0, 1/4]`, `q = 1 − ε`, and pick `N` with `q^N < ε` (`exists_pow_lt_of_lt_one`, so no explicit `N`). Put `L = −log q ≥ 1 − q = ε` (`Real.log_le_sub_one_of_pos`) and `S = ∑_{k<N} q^(k+1)`. Then:
+   - `ε S = q(1 − q^N)`, from `geom_sum_mul_neg`;
+   - `q(1 − q^N) ≥ (1 − ε)² ≥ 1 − 2ε`;
+   - hence `d L S ≥ d(1 − 2ε) = (d + θ)/2`.
+
+   Combining Jensen (`MemBernstein.sum_log_div_le`) with the layering gives `L(2dRS − 2dAN) ≤ log M + 2θR`. Hence `(d − θ) R ≤ log M + 2dANL` for all `R ≥ (A + |r₀|)/q^N`, which is contradicted by `R = max((A + |r₀|)/q^N, B/(d − θ) + 1)`. The blueprint's hint asks for `(1 − ε')² > (d + θ)/(2d)` strictly. The non-strict bound `≥` suffices, because the final slack `d − θ > 0` comes from `2 · (d+θ)/2 − 2θ`.
+5. *Finiteness* of the zero set in the disc comes from the divisor, as in M11, not from separation.
+6. *Extra lemma* `exists_ofReal_mul_le_encard_of_sub` (not in the blueprint). It turns a count with a width loss `d₁ (r − w)` into (∗) for any `d < d₁`, with `r₀ = max r₁ (d₁ w/(d₁ − d))`. This is the step after M16's Corollary 5.2 in Theorem 2.2.
+7. `scripts/make_imports.py` is unchanged. Its first-match `MODULES` table puts `Sampling/Sufficiency` under M08 (prefix `Sampling/`). To list it as M19, add `("M19", "Theorem 2, sufficiency", ["Sampling/Sufficiency"])` before the M08 entry when merging.
+
+**Recipe for Theorem 2.2** (M16 names as in the `impl-m16` worktree at the time of writing):
+- Lemma 2.1 on `Λ'` gives `A₁ > 0`, `d₁ > τ/π` and `r₁`.
+- For the translates `Λ i = (· - (x_i : ℂ)) '' Λ'`, `encard_translate_inter_rect` turns (∗) for `Λ'` into (∗) for every `Λ i`, with the same constants (`t ↦ t + x_i`).
+- Take `η := min (s/2) (1/2)` (or any `0 < η ≤ s/2`). Apply `encard_inter_rect_le_ulimSet` with `A := A₁ + η`, so that `A₁ + η - η` rewrites to `A₁` by `add_sub_cancel_right`. Take one `i` from the `𝒰`-eventually statement (`.exists`). This gives `ofReal (d₁ * (r - 2 * η)) ≤ (ulimSet 𝒰 Λ ∩ rect t r (A₁ + η)).encard` for `r ≥ r₁ + 2 * η`, using (∗) for `Λ i` at `(t + η, r - 2 * η)`.
+- `exists_ofReal_mul_le_encard_of_sub` with `w = 2 * η` and `d = (τ/π + d₁)/2` gives (∗) for `Λ*` with height `A₁ + η > 0`.
+- `eq_zero_of_dense_zeros hτ.le hg h0 (by positivity) hd hcount` gives `g ≡ 0`, contradicting `‖g 0‖ ≥ 1/2`.
