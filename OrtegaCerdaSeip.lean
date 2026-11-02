@@ -36,6 +36,9 @@ import OrtegaCerdaSeip.Interpolation.OpenMapping
 import OrtegaCerdaSeip.Necessity.SepCarleson
 import OrtegaCerdaSeip.Necessity.Density
 import OrtegaCerdaSeip.Sufficiency.Potentials
+import OrtegaCerdaSeip.Sufficiency.HAAux
+import OrtegaCerdaSeip.Sufficiency.HADensity
+import OrtegaCerdaSeip.Sufficiency.HAPerturb
 import OrtegaCerdaSeip.Sufficiency.HA
 import OrtegaCerdaSeip.Sufficiency.Theorem1
 import OrtegaCerdaSeip.Main
