@@ -337,3 +337,23 @@ Low to moderate.
 - **Mathematics:** elementary throughout; the only analytic input is M06's division lemma `norm_le_mul_norm_finBlaschke` (maximum principle, still `sorry` in M06) and M09.
 - **Bookkeeping:** the `ℝ≥0∞` `tsum` manipulations in 1.3.5 and 1.4.2 (subtypes, reflection) are the most tedious part.
 - **Doubts about the main statement.** None: `theorem1_necessity_separated_carleson` holds for every `Λ` (`Λ = ∅` included) and `τ > 0`, and the proof uses no external hypothesis.
+
+### 4.4 Implementation record (branch `impl/impl-m10`, 2026-11-02)
+
+All 13 `sorry`s of `Necessity/SepCarleson.lean` are proved. No frozen statement was changed: `scripts/check_statements.py reviewed-m09-m11 .` prints `OK`. Size: 453 lines (299 inserted), against the estimate of ≈ 410. `#print axioms OCS.theorem1_necessity_separated_carleson`: `propext`, `Classical.choice`, `Quot.sound`, and `sorryAx` only through M06b (`Products/Blaschke.lean`, still in progress): `pseudoHyp_nonneg`, `one_sub_pseudoHyp_sq`, `norm_finBlaschke`, `norm_le_mul_norm_finBlaschke`. The M08 and M09 inputs (`sigmaDist_comm`, `exists_isInterpolatingWithConst`, `one_le`, `image_conj`, `exists_hInf_upper`) are axiom-clean on `main` (merged into the branch).
+
+**Helpers added** (namespace `OCS`, in `SepCarleson.lean`):
+- public: `mem_carlesonBox_of_mem_ball` (`D(x, r) ∩ ℂ⁺ ⊆ Q(x − r, 2r)`), and `IsInterpolatingWithConst.sum_im_le_of_mem_ball`, the finite form of Lemma 1.4.1 (`Σ_F Im z ≤ 5(1 + 2 log max(K,1)) r` for finite `F ⊆ Λ ∩ ℂ⁺ ∩ D(x, r)`);
+- private, suffixed `_aux` to avoid clashes with M06b: `pseudoHyp_self_aux` (`ρ(w, w) = 0`), `norm_sub_conj_pos_aux`, `pseudoHyp_pos_aux` (`ρ > 0` for distinct points of `ℂ⁺`), `sq_norm_sub_conj_aux`, `sq_norm_sub_aux` (coordinates of `|z − w̄|²`, `|z − w|²`), `tsum_ofReal_le_of_sum_le_aux` (a bound on all finite partial sums bounds `∑' w : ↥S, ofReal (g w)`; `ENNReal.tsum_eq_iSup_sum`, `Finset.map` along `Function.Embedding.subtype`).
+
+**Deviations from §1 / §4.1.**
+- Lemma 1.1′: `0 < K` comes from `1 ≤ K ∏ρ` and `∏ρ ≥ 0`; `one_le` is not needed. `(max K 1)⁻¹ ≤ K⁻¹ ≤ ∏ρ` (`inv_anti₀`, `inv_le_iff_one_le_mul₀'`).
+- Lemma 1.2.2: after `div_le_div_iff₀` both cases are closed by `nlinarith` from `D ≤ K e^{2τ}|w − w'|`, `1 ≤ D`, `|w − w̄'| ≤ D + 2` (case 1), resp. `1 ≤ |w − w'|`, `|w − w̄'| ≤ |w − w'|` (case 2, via `le_of_pow_le_pow_left₀` on the squared norms).
+- Lemma 1.3.1: positivity of `ρ` is proved locally, so `pseudoHyp_lt_one` is not used.
+- Lemma 1.3.2: `one_sub_pseudoHyp_sq` is applied as `ρ(w, z)`, so `pseudoHyp_comm` is not needed; `F` is split by `Finset.sum_filter_add_sum_filter_not F (· ≠ w)` (the `= w` part is `Finset.filter_eq'`, term `1`); `δ ≤ 1` comes from `hU w hw ∅`.
+- Lemma 1.4.2 is done on finite sums, not with `tsum` indicators and the reflection `Equiv`: for finite `F ⊆ Λ ∩ D(x, r)`, `Σ_F |Im z| = Σ_{F, Im > 0} Im z + Σ_{conj(F_{Im < 0})} Im z` (`Finset.sum_image`, real points contribute `0`), and both pieces are bounded by `sum_im_le_of_mem_ball` (for `Λ` and for `conj '' Λ`, `image_conj`); one application of `tsum_ofReal_le_of_sum_le_aux` concludes. Lemma 1.4.1 (frozen) is proved from the same helper; 1.4.2 does not use it.
+
+**Lean pitfalls met** (NOTEBOOK I-11).
+- In `ENNReal.ofReal_sum_of_nonneg (fun w _ ↦ hg w w.2)` over a `Finset ↥S`, the binder `w` is elaborated as `ℂ` (through the coercion); annotate `fun (w : ↥S) _ ↦ …`.
+- `private` does not avoid a clash with an *imported* public name (`a non-private declaration … has already been declared`); generic helpers get an `_aux` suffix.
+- A parallel `lake build OrtegaCerdaSeip` once died with exit code 139 (segfault) on `Products/Canonical.lean`; a plain rerun succeeded.

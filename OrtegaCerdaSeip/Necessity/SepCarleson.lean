@@ -44,49 +44,46 @@ theorem sigmaDist_conj_conj (z w : ℂ) : sigmaDist (conj z) (conj w) = sigmaDis
 def carlesonBox (t ℓ : ℝ) : Set ℂ :=
   {z : ℂ | t ≤ z.re ∧ z.re < t + ℓ ∧ 0 < z.im ∧ z.im ≤ ℓ}
 
-theorem mem_carlesonBox {t ℓ : ℝ} {z : ℂ} :
-    z ∈ carlesonBox t ℓ ↔ t ≤ z.re ∧ z.re < t + ℓ ∧ 0 < z.im ∧ z.im ≤ ℓ :=
-  Iff.rfl
-
 /-- A point of `ℂ⁺` in the disc `D(x, r)` lies in the box `Q(x − r, 2r)`. -/
 theorem mem_carlesonBox_of_mem_ball {x r : ℝ} {z : ℂ} (hz : 0 < z.im) (hzb : z ∈ ball (x : ℂ) r) :
     z ∈ carlesonBox (x - r) (2 * r) := by
   rw [mem_ball, Complex.dist_eq] at hzb
   have h1 := (Complex.abs_re_le_norm (z - x)).trans_lt hzb
   have h2 := (Complex.abs_im_le_norm (z - x)).trans_lt hzb
-  simp only [Complex.sub_re, Complex.ofReal_re, Complex.sub_im, Complex.ofReal_im, sub_zero] at h1 h2
+  simp only [Complex.sub_re, Complex.ofReal_re, Complex.sub_im, Complex.ofReal_im, sub_zero]
+    at h1 h2
   obtain ⟨h1, h1'⟩ := abs_lt.1 h1
   obtain ⟨-, h2'⟩ := abs_lt.1 h2
   exact ⟨by linarith, by linarith, hz, by linarith⟩
 
-theorem pseudoHyp_self (w : ℂ) : pseudoHyp w w = 0 := by
+private theorem pseudoHyp_self_aux (w : ℂ) : pseudoHyp w w = 0 := by
   simp [pseudoHyp]
 
-theorem norm_sub_conj_pos_of_im_pos {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) :
+private theorem norm_sub_conj_pos_aux {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) :
     0 < ‖z - conj w‖ := by
   refine norm_pos_iff.2 fun h ↦ ?_
   have := congrArg Complex.im h
   simp only [Complex.sub_im, Complex.conj_im, sub_neg_eq_add, Complex.zero_im] at this
   linarith
 
-theorem pseudoHyp_pos {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) (hne : z ≠ w) :
+private theorem pseudoHyp_pos_aux {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) (hne : z ≠ w) :
     0 < pseudoHyp z w :=
-  div_pos (norm_pos_iff.2 (sub_ne_zero.2 hne)) (norm_sub_conj_pos_of_im_pos hz hw)
+  div_pos (norm_pos_iff.2 (sub_ne_zero.2 hne)) (norm_sub_conj_pos_aux hz hw)
 
-theorem sq_norm_sub_conj (z w : ℂ) :
+private theorem sq_norm_sub_conj_aux (z w : ℂ) :
     ‖z - conj w‖ ^ 2 = (z.re - w.re) ^ 2 + (z.im + w.im) ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]
   simp only [Complex.sub_re, Complex.conj_re, Complex.sub_im, Complex.conj_im]
   ring
 
-theorem sq_norm_sub (z w : ℂ) :
+private theorem sq_norm_sub_aux (z w : ℂ) :
     ‖z - w‖ ^ 2 = (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]
   simp only [Complex.sub_re, Complex.sub_im]
   ring
 
 /-- Finite partial sums bound the `ℝ≥0∞`-valued sum over a set. -/
-theorem tsum_ofReal_le_of_sum_le {S : Set ℂ} {g : ℂ → ℝ} (hg : ∀ z ∈ S, 0 ≤ g z) {A : ℝ}
+private theorem tsum_ofReal_le_of_sum_le_aux {S : Set ℂ} {g : ℂ → ℝ} (hg : ∀ z ∈ S, 0 ≤ g z) {A : ℝ}
     (h : ∀ F : Finset ℂ, (∀ z ∈ F, z ∈ S) → ∑ z ∈ F, g z ≤ A) :
     ∑' w : ↥S, ENNReal.ofReal (g w) ≤ ENNReal.ofReal A := by
   rw [ENNReal.tsum_eq_iSup_sum]
@@ -216,7 +213,7 @@ theorem IsInterpolatingWithConst.le_sigmaDist_of_im_nonneg (hτ : 0 ≤ τ)
       linarith
     have h2 : ‖w - conj w'‖ ≤ ‖w - w'‖ := by
       refine le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _) ?_
-      rw [sq_norm_sub_conj, sq_norm_sub]
+      rw [sq_norm_sub_conj_aux, sq_norm_sub_aux]
       nlinarith
     nlinarith
 
@@ -258,7 +255,7 @@ theorem IsUniformlySeparated.sum_one_sub_sq_le (hup : ∀ w ∈ Λ, 0 < w.im)
     (hs : ∀ μ ∈ s, μ ∈ Λ ∧ μ ≠ w) :
     ∑ μ ∈ s, (1 - pseudoHyp w μ ^ 2) ≤ 2 * Real.log δ⁻¹ := by
   have hpos : ∀ μ ∈ s, 0 < pseudoHyp w μ := fun μ hμ ↦
-    pseudoHyp_pos (hup w hw) (hup μ (hs μ hμ).1) (hs μ hμ).2.symm
+    pseudoHyp_pos_aux (hup w hw) (hup μ (hs μ hμ).1) (hs μ hμ).2.symm
   have h1 : ∀ μ ∈ s, 1 - pseudoHyp w μ ^ 2 ≤ -(2 * Real.log (pseudoHyp w μ)) := by
     intro μ hμ
     have := Real.log_le_sub_one_of_pos (pow_pos (hpos μ hμ) 2)
@@ -290,7 +287,7 @@ theorem IsUniformlySeparated.sum_im_le_of_mem_top (hup : ∀ w ∈ Λ, 0 < w.im)
     obtain ⟨hzΛ, h1, h2, h3, h4⟩ := hF z hz
     obtain ⟨h1', h2', h3', h4'⟩ := hwQ
     have hzim : 0 < z.im := hup z hzΛ
-    rw [one_sub_pseudoHyp_sq hwim hzim, sq_norm_sub_conj]
+    rw [one_sub_pseudoHyp_sq hwim hzim, sq_norm_sub_conj_aux]
     have hN : 0 < (w.re - z.re) ^ 2 + (w.im + z.im) ^ 2 := by positivity
     rw [mul_div_assoc', le_div_iff₀ hN]
     have hre : (w.re - z.re) ^ 2 ≤ ℓ ^ 2 := by nlinarith
@@ -308,7 +305,7 @@ theorem IsUniformlySeparated.sum_im_le_of_mem_top (hup : ∀ w ∈ Λ, 0 < w.im)
         have hB : ∑ z ∈ F.filter (fun z ↦ ¬z ≠ w), (1 - pseudoHyp w z ^ 2) ≤ 1 := by
           simp only [not_not]
           rw [Finset.filter_eq']
-          split_ifs <;> simp [pseudoHyp_self]
+          split_ifs <;> simp [pseudoHyp_self_aux]
         linarith
     _ = 5 / 2 * (1 + 2 * Real.log δ⁻¹) * ℓ := by ring
 
@@ -370,7 +367,7 @@ theorem IsUniformlySeparated.tsum_im_le (hup : ∀ w ∈ Λ, 0 < w.im) (hU : IsU
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) (x : ℝ) {r : ℝ} (hr : 0 < r) :
     ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal (w : ℂ).im ≤
       ENNReal.ofReal (5 * (1 + 2 * Real.log δ⁻¹) * r) := by
-  refine tsum_ofReal_le_of_sum_le (fun z hz ↦ (hup z hz.1).le) fun F hF ↦ ?_
+  refine tsum_ofReal_le_of_sum_le_aux (fun z hz ↦ (hup z hz.1).le) fun F hF ↦ ?_
   have := hU.sum_im_le hup hδ hδ1 (t := x - r) (ℓ := 2 * r) (by positivity) F fun z hz ↦
     ⟨(hF z hz).1, mem_carlesonBox_of_mem_ball (hup z (hF z hz).1) (hF z hz).2⟩
   linarith
@@ -402,7 +399,7 @@ theorem IsInterpolatingWithConst.tsum_im_le (hτ : 0 ≤ τ) (h : IsInterpolatin
     (x : ℝ) {r : ℝ} (hr : 0 < r) :
     ∑' w : ↥(Λ ∩ {z : ℂ | 0 < z.im} ∩ ball (x : ℂ) r), ENNReal.ofReal (w : ℂ).im ≤
       ENNReal.ofReal (5 * (1 + 2 * Real.log (max K 1)) * r) := by
-  refine tsum_ofReal_le_of_sum_le (fun z hz ↦ hz.1.2.le) fun F hF ↦ ?_
+  refine tsum_ofReal_le_of_sum_le_aux (fun z hz ↦ hz.1.2.le) fun F hF ↦ ?_
   exact h.sum_im_le_of_mem_ball hτ x hr F fun z hz ↦ ⟨(hF z hz).1.1, (hF z hz).1.2, (hF z hz).2⟩
 
 /-- **Two-sided Carleson condition**: the upper half directly, the lower half by reflection
@@ -420,7 +417,7 @@ theorem IsInterpolatingWithConst.isTwoSidedCarlesonSeq (hτ : 0 ≤ τ)
     rw [ENNReal.ofReal_mul (by positivity)]
     rfl
   rw [hconv]
-  refine tsum_ofReal_le_of_sum_le (fun _ _ ↦ abs_nonneg _) fun F hF ↦ ?_
+  refine tsum_ofReal_le_of_sum_le_aux (fun _ _ ↦ abs_nonneg _) fun F hF ↦ ?_
   have hinj : ∀ x ∈ F.filter (fun z ↦ z.im < 0), ∀ y ∈ F.filter (fun z ↦ z.im < 0),
       conj x = conj y → x = y := fun x _ y _ hxy ↦ star_injective hxy
   have hsplit : ∑ z ∈ F, |z.im| = ∑ z ∈ F.filter (fun z ↦ 0 < z.im), z.im +
