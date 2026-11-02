@@ -188,6 +188,7 @@ theorem continuous_jensenKernel (A y : ℝ) : Continuous fun u ↦ jensenKernel 
   refine continuous_const.max (Continuous.log (continuous_const.div hm hpos) fun u ↦ ?_)
   exact div_ne_zero hA (hpos u)
 
+/-- `u ↦ k_A(u, y)` is integrable on every interval (it is continuous). -/
 theorem intervalIntegrable_jensenKernel {A y : ℝ} (a b : ℝ) :
     IntervalIntegrable (fun u ↦ jensenKernel A u y) volume a b :=
   (continuous_jensenKernel A y).intervalIntegrable a b
@@ -539,6 +540,7 @@ theorem exists_finset_real_near {η : ℝ} (hη : 0 < η) (N : ℕ) :
     have hij : i ≠ j := fun h' ↦ hpq (h' ▸ rfl)
     linarith [hcsep i j hij]
 
+/-- The distance of two real points, seen in `ℂ`. -/
 theorem norm_ofReal_sub_ofReal (a b : ℝ) : ‖(a : ℂ) - (b : ℂ)‖ = |a - b| := by
   rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
 
