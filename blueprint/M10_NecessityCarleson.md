@@ -353,7 +353,7 @@ All 13 `sorry`s of `Necessity/SepCarleson.lean` are proved. No frozen statement 
 - Lemma 1.3.2: `one_sub_pseudoHyp_sq` is applied as `ρ(w, z)`, so `pseudoHyp_comm` is not needed; `F` is split by `Finset.sum_filter_add_sum_filter_not F (· ≠ w)` (the `= w` part is `Finset.filter_eq'`, term `1`); `δ ≤ 1` comes from `hU w hw ∅`.
 - Lemma 1.4.2 is done on finite sums, not with `tsum` indicators and the reflection `Equiv`: for finite `F ⊆ Λ ∩ D(x, r)`, `Σ_F |Im z| = Σ_{F, Im > 0} Im z + Σ_{conj(F_{Im < 0})} Im z` (`Finset.sum_image`, real points contribute `0`), and both pieces are bounded by `sum_im_le_of_mem_ball` (for `Λ` and for `conj '' Λ`, `image_conj`); one application of `tsum_ofReal_le_of_sum_le_aux` concludes. Lemma 1.4.1 (frozen) is proved from the same helper; 1.4.2 does not use it.
 
-**Lean pitfalls met** (NOTEBOOK I-11).
+**Lean pitfalls met** (for NOTEBOOK).
 - In `ENNReal.ofReal_sum_of_nonneg (fun w _ ↦ hg w w.2)` over a `Finset ↥S`, the binder `w` is elaborated as `ℂ` (through the coercion); annotate `fun (w : ↥S) _ ↦ …`.
 - `private` does not avoid a clash with an *imported* public name (`a non-private declaration … has already been declared`); generic helpers get an `_aux` suffix.
 - A parallel `lake build OrtegaCerdaSeip` once died with exit code 139 (segfault) on `Products/Canonical.lean`; a plain rerun succeeded.
