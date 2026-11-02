@@ -689,6 +689,69 @@ theorem liftTerm_nonpos (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im 
   have h2 := (abs_im_le_liftHeight A hR w).1
   gcongr
 
+theorem log_norm_eq_re_im (w : ℂ) : Real.log ‖w‖ = Real.log (w.re ^ 2 + w.im ^ 2) / 2 := by
+  rw [← norm_sq_eq_re_im, Real.log_pow]
+  push_cast
+  ring
+
+/-- The per-point identity of Lemma 1.16: `φ_λ(z) − U_{P_{h_λ}(·−ξ)}(z) = T_λ(z) − T_λ(0)`. -/
+theorem phiTerm_sub_multU_eq (A R : ℝ) {w : ℂ} (hh : 0 < liftHeight A R w) (z : ℂ) :
+    (Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + |w.im| : ℝ) : ℂ) * I‖ - Real.log ‖w‖ +
+        z.re * suffConv A R w) - multU (poissonKer (liftHeight A R w) w.re) 0 z =
+      liftTerm A R w z - liftTerm A R w 0 := by
+  rw [multU_poissonKer hh, liftTerm, liftTerm, suffConv, log_norm_eq_re_im w]
+  simp only [log_norm_add_mul_I, Complex.zero_re, Complex.zero_im, abs_zero, zero_add, zero_sub,
+    neg_sq, sq_abs]
+  ring
+
+/-- `|T_λ(0)| ≤ (2R + R²)(1 + |η|)/(|λ|² + 1)` for `|λ| ≥ 1`. -/
+theorem abs_liftTerm_zero_le (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im ≠ 0)
+    (h1 : 1 ≤ ‖w‖) :
+    |liftTerm A R w 0| ≤ (2 * R + R ^ 2) * ((1 + |w.im|) / (‖w‖ ^ 2 + 1)) := by
+  obtain ⟨hh1, hh2⟩ := abs_im_le_liftHeight A hR w
+  set h := liftHeight A R w
+  have hη : 0 < |w.im| := abs_pos.mpr hw
+  have e : liftTerm A R w 0 =
+      (Real.log (w.re ^ 2 + |w.im| ^ 2) - Real.log (w.re ^ 2 + h ^ 2)) / 2 := by
+    rw [liftTerm]
+    simp only [log_norm_add_mul_I, Complex.zero_re, Complex.zero_im, abs_zero, zero_add,
+      zero_sub, neg_sq]
+    ring
+  have hN : ‖w‖ ^ 2 = w.re ^ 2 + |w.im| ^ 2 := by rw [norm_sq_eq_re_im, sq_abs]
+  have ha : 0 < w.re ^ 2 + |w.im| ^ 2 := by positivity
+  have hab : w.re ^ 2 + |w.im| ^ 2 ≤ w.re ^ 2 + h ^ 2 := by nlinarith
+  have hlog : Real.log (w.re ^ 2 + h ^ 2) - Real.log (w.re ^ 2 + |w.im| ^ 2) ≤
+      (h ^ 2 - |w.im| ^ 2) / (w.re ^ 2 + |w.im| ^ 2) := by
+    rw [← Real.log_div (ha.trans_le hab).ne' ha.ne']
+    have := Real.log_le_sub_one_of_pos (div_pos (ha.trans_le hab) ha)
+    have e2 : (w.re ^ 2 + h ^ 2) / (w.re ^ 2 + |w.im| ^ 2) - 1 =
+        (h ^ 2 - |w.im| ^ 2) / (w.re ^ 2 + |w.im| ^ 2) := by field_simp; ring
+    linarith
+  have hlog0 := Real.log_le_log ha hab
+  have hhη : h ^ 2 - |w.im| ^ 2 ≤ R * (2 * |w.im| + R) := by nlinarith
+  rw [e, abs_div, abs_of_nonpos (by linarith), abs_two, ← hN]
+  have hN1 : 1 ≤ ‖w‖ ^ 2 := by nlinarith
+  calc -(Real.log (‖w‖ ^ 2) - Real.log (w.re ^ 2 + h ^ 2)) / 2
+      ≤ R * (2 * |w.im| + R) / ‖w‖ ^ 2 / 2 := by
+        rw [hN] at *
+        gcongr
+        linarith [hlog, div_le_div_of_nonneg_right hhη ha.le]
+    _ ≤ (2 * R + R ^ 2) * (1 + |w.im|) / (‖w‖ ^ 2 + 1) := by
+        rw [div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+        have : R * (2 * |w.im| + R) ≤ (2 * R + R ^ 2) * (1 + |w.im|) := by
+          nlinarith [mul_nonneg hR hη.le, mul_nonneg (mul_nonneg hR hR) hη.le]
+        nlinarith [mul_nonneg hR hη.le]
+    _ = _ := by ring
+
+theorem summable_liftTerm_zero {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
+    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (A : ℝ) {R : ℝ} (hR : 0 ≤ R) :
+    Summable fun w : Λ ↦ liftTerm A R w 0 := by
+  refine ((summable_one_add_abs_im_div hsep hC).mul_left (2 * R + R ^ 2)).of_norm_bounded_eventually
+    ?_
+  filter_upwards [eventually_cofinite_le_norm (hsep.finite_inter_ball 0 1)] with w hw
+  rw [Real.norm_eq_abs]
+  exact abs_liftTerm_zero_le A hR (hreal w w.2) hw
+
 /-- **The main identity** (the corrected form of "`h = constant`", p. 408):
 `Ψ(z) = Σ_λ (T_λ(z) − T_λ(0))`, for any `τ, ε`.  The coefficients of `Re z` cancel termwise
 because the convergence factors are `c(h_λ, ξ)`, and `(τ − ε)|Im z|` cancels against
@@ -696,13 +759,29 @@ because the convergence factors are `c(h_λ, ξ)`, and `(τ − ε)|Im z|` cance
 theorem hasSum_suffPsi {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (τ ε : ℝ) (z : ℂ) :
     HasSum (fun w : Λ ↦ liftTerm A R w z - liftTerm A R w 0) (suffPsi τ ε A R Λ z) := by
-  sorry
+  have hG := isGenusOneData_suffConv hsep hC hreal hA hR
+  have hΦ := (summable_suffPhi hG hreal z).hasSum
+  have hU := hasSum_multU_poissonKer hsep hC hA hR τ ε z
+  have h := hΦ.sub hU
+  unfold suffPsi
+  convert h using 1
+  · funext w
+    exact (phiTerm_sub_multU_eq A R (liftHeight_pos hA hR (w : ℂ)) z).symm
+  · rw [suffPhi]
+    ring
 
 /-- **Upper bound** `Ψ ≤ C` on `ℂ` (`C = −Σ_λ T_λ(0) = Σ_{|η| < A} log(|ξ + i(|η| + R)|/|λ|)`). -/
 theorem suffPsi_le {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (τ ε : ℝ) :
     ∃ C : ℝ, ∀ z : ℂ, suffPsi τ ε A R Λ z ≤ C := by
-  sorry
+  have hT0 := summable_liftTerm_zero hsep hC hreal A hR.le
+  refine ⟨-∑' w : Λ, liftTerm A R w 0, fun z ↦ ?_⟩
+  have h2 : HasSum (fun w : Λ ↦ liftTerm A R w z)
+      (suffPsi τ ε A R Λ z + ∑' w : Λ, liftTerm A R w 0) := by
+    have := (hasSum_suffPsi hsep hC hreal hA hR τ ε z).add hT0.hasSum
+    simpa using this
+  have h3 := hasSum_le (fun w : Λ ↦ liftTerm_nonpos A hR.le (hreal w w.2) z) h2 hasSum_zero
+  linarith
 
 /-- **Lower bound on `Λ`**: `Ψ(λ₀) ≥ log min(1, 2|Im λ₀|) − C`.  The self-term gives
 `log(2|η₀|/(2|η₀| + R))`; the other terms are summed using `|λ₀ − λ*| ≥ |λ₀ − λ|` (Euclidean
