@@ -22,22 +22,24 @@ This notebook records what we noticed in the source while formalizing it: mistak
 
 ## §3: the multiplier lemma and the function `H_A`
 
-### N-01 (E, confirmed by referee rv2) — p. 406, Lemma 3 (3): an additive constant
+### N-01 (E, confirmed by referee rv2 and rv4) — p. 406, Lemma 3 (3): an additive constant
 From (4), summing over `j`, `log|F| − U = Re ∫ H(t)/(z−t)² dt − ∫ H(t)/t² dt`. The holomorphic function with this real part is `∫ H/(z−t)² dt − c₀`, with `c₀ = ∫ H(t)/t² dt` real. So the identity on p. 407 gives `log F − U − iV = ∫ H/(z−t)² − c₀`. This is bounded by `π‖H‖_∞/|Im z| + |c₀|`, not by `π‖1/m‖_∞/|Im z|`.
+
+(Referee rv4: the identity on p. 407 does print `−∫ H/t²`; the error is the next claim, "This identity implies (3)".)
 
 **Fix.** Normalise `F` by the factor `e^{c₀}`. Lemma 3 only asserts the existence of `F`, so the statement is unaffected. (2) is unaffected (`≃`).
 
-### N-02 (T, confirmed by the M12–M14 blueprint) — p. 408: the density `m` has the wrong normalisation
+### N-02 (T, confirmed by the M12–M14 blueprint and referee rv4) — p. 408: the density `m` has the wrong normalisation
 The paper sets `m = τ − ε − πw_A − πδ_A`. With `U_m` as in Lemma 3:
 - `U_1(z) = ∫[log|1 − z/t| + (1 − χ_{[−1,1]}) Re(z/t)] dt = π|Im z|`;
 - the Riesz measure of `U_m` is `2πm dx`, that of `Φ` is `2π(w_A + δ_A) dx` (p. 407), and that of `(τ−ε)|Im z|` is `2(τ−ε) dx`.
 
 Harmonicity of `h = Φ + U_m − (τ−ε)|Im z|` therefore requires `m = (τ−ε)/π − w_A − δ_A`. This agrees with §5 (p. 412: "`U = ε|Im z| − log|F_{A'}/B^±|` for which `m = ε/π − m_{A'}`") and with the bounds `w_{A,R} ≤ (τ−3ε)/π`, `δ_{A,R} ≤ ε/π`, which give `m_R ≥ ε/π`.
 
-### N-03 (T, confirmed by the M12–M14 blueprint) — p. 407: the averages `w_{A,R}`, `δ_{A,R}`
+### N-03 (T, confirmed by the M12–M14 blueprint and referee rv4) — p. 407: the averages `w_{A,R}`, `δ_{A,R}`
 `w_{A,R}(x) = (1/R) ∫_{−R}^{R} w_A(x+t) dt` is twice the average of `w_A` over `[x−R, x+R]`. Since `∫ w_A = #` points (each Poisson kernel has mass 1), this average is about the density `≤ D⁺(Λ) = (τ−4ε)/π`. With the printed `1/R`, the claim `w_{A,R} ≤ (τ−3ε)/π` fails in general. It should be `1/(2R)` (same for `δ_{A,R}`).
 
-### N-04 (E, confirmed by the M12–M14 blueprint) — p. 408: "`h` is bounded on the real axis"
+### N-04 (E, confirmed by the M12–M14 blueprint and referee rv4) — p. 408: "`h` is bounded on the real axis"
 Not justified, and false for `F_A` as printed. Write `λ = ξ + iη`, `P_s(t) = s/(π(t² + s²))`.
 - The contribution of `λ` to `Φ` is `½ log((x−ξ)² + (|y|+|η|)²) − log|λ| + x ξ/|λ|²`, for `z = x + iy`.
 - Its contribution to `U_m` is `−∫[log|1 − z/t| + (1−χ) Re(z/t)] P_{|η|}(t − ξ) dt`, by the Poisson identity `∫ log|z − t| P_s(t−ξ) dt = log|x + i|y| − ξ + is|`.
@@ -47,7 +49,7 @@ So `h(z) = κ Re z + const` with `κ = Σ κ_λ`, and `κ ≠ 0` in general. For
 
 **Fix.** Use the convergence factors `e^{z c_λ}`, `c_λ = ∫(1 − χ_{[−1,1]}(t)) P_{|η|}(t−ξ) dt/t`, in `F_A`. Equivalently, multiply `F_A` by `e^{−κz}`. Then `h` is constant, and (5) holds. Confirmed by the M12 blueprint, in a sharpened form: for the printed `F_A`, `h(z) = κ Re z` exactly (constant 0); with the corrected factors, `h ≡ 0`, proved per point without Liouville (`hasSum_suffPsi`).
 
-### N-05 (G, confirmed by referee rv2) — p. 408: the zero set in "`|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`"
+### N-05 (G, confirmed by referee rv2 and rv4) — p. 408: the zero set in "`|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, Γ)`"
 The estimate should refer to the zero set of `H_A`, i.e. `Λ` together with the perturbed `Γ` (see M13).
 
 (An earlier version claimed that `F̃ = F ∏ (1 − z/(γ_k + iδ_k))/(1 − z/γ_k)` need not converge. That is wrong: each factor is `1 + z iδ_k/(γ_k(γ_k + iδ_k)(1 − z/γ_k)) = 1 + O(|z|/γ_k²)`, so the product converges absolutely. Refuted by the M06/M07 blueprint.)
@@ -55,27 +57,28 @@ The estimate should refer to the zero set of `H_A`, i.e. `Λ` together with the 
 ### N-06 (remark, checked by referee rv2) — p. 405: "`Γ = {γ_k} ∌ 0`"
 The printed `∌ 0` is correct notation for `0 ∉ Γ` (`γ_0 > 0` is the barycentre of `I_0 = [0, x_1)`); it is not a typo. Kept only because the low-resolution text layer garbles the symbol.
 
-### N-35 (E, open) — p. 408: "`|U_m − U_{m_R}| ≲ 1`"
+### N-35 (E, confirmed by referee rv4) — p. 408: "`|U_m − U_{m_R}| ≲ 1`"
 False in general. The difference has a linear term. When `inf_k |η_k| = 0` it is moreover unbounded near the points `ξ_k`: the Poisson kernel of a low point is much more concentrated than its average. (Blueprint M12, P12-4.)
 
-### N-36 (E, open) — p. 408: estimate (5) when `Λ` approaches ℝ
-- **Fails as printed.** The two-sided bound `|Φ + U_{m_R} − (τ−ε)|Im z|| ≲ 1`, and hence (5), fail when `inf_k |η_k| = 0`.
+### N-36 (E, confirmed by referee rv4, with a caveat) — p. 408: estimate (5) when `Λ` approaches ℝ
+- **Fails as printed.** The two-sided bound `|Φ + U_{m_R} − (τ−ε)|Im z|| ≲ 1` fails when `inf_k |η_k| = 0`.
+- **Caveat (referee rv4).** (5) is only claimed where `dist(z, Γ)` is bounded below. So (5) itself fails only if, in addition, `dist(ξ_k, Γ)` stays bounded below along a subsequence with `η_k → 0`. This can happen; nothing in the construction prevents it.
 - **A vertical shift cannot always repair it.** Take `Λ = {10^k + i r_k}`, with `(r_k)` an enumeration of ℚ with `|r_k| ≤ k`. It is separated (`σ ≥ 1/2`), two-sided Carleson, and has `D⁺ = 0`, but `inf_k |r_k + b| = 0` for every `b`.
 - **What does hold is enough.**
   - `Ψ = Φ + U_m − (τ−ε)|Im z| ≤ C` everywhere.
   - `Ψ(λ₀) ≥ log min(1, 2|Im λ₀|) − C` on `Λ`.
   - The factor `min(1, 2|Im λ₀|)` cancels the `1/(2|Im λ₀|)` in `log|F_Λ'(λ₀)|`, which gives `|H'(λ₀)| ≳ e^{(τ−ε)|Im λ₀|}/(1 + |Im λ₀|)`. (Blueprint M12/M13, P12-5.)
 
-### N-37 (G, open) — p. 408: "here the second estimate is a consequence of the first"
-The estimate `|H_A'(λ_k)| ≃ e^{(τ−ε)|Im λ_k|}/(1+|Im λ_k|)` does not follow from `|H_A(z)| ≃ e^{(τ−ε)|Im z|} σ(z, ·)` by itself. The formalization computes `|H'(λ)|` directly from the product. (M13, P13-3.)
+### N-37 (G, revised after referee rv4) — p. 408: "here the second estimate is a consequence of the first"
+This is true if the first estimate is stated with the actual zero set `Λ ∪ Γ̃` of `H_A`, not with `Γ`. The derivative bound then follows from the mean value property of `log|H/(z − λ_k)|` on a circle of radius `c·min(1, …)`. The real gap is that the paper never proves this corrected first estimate, see N-05 and N-36. The formalization computes `|H'(λ)|` directly from the product (M13).
 
-### N-38 (G, open) — p. 410: steps left implicit in the interpolation argument
+### N-38 (G, confirmed by referee rv4) — p. 410: steps left implicit in the interpolation argument
 - The holomorphy of `f = H u`: it is a removable singularity at the points of `Λ'`, by Weyl's lemma and `dslope`.
-- The bound for `|H u|` on ℝ needs `|H(x)| ≲ |x − λ|` near the zeros, since `|u(x)|` has a `1/|x − λ|` singularity.
+- The bound for `|H u|` on ℝ needs `|H(x)| ≲ |x − λ|` near the zeros, since Lemma 4 only bounds `|u(x)|` by `C(1 + Σ |c_λ|/|x − λ|)`, which is large when `x` is close to a point of `Λ` near ℝ.
 - The exponential type of `H u`.
 - The normal-family passage from finite `Λ'` to `Λ`. (M14, P14-2–P14-5.)
 
-### N-39 (D, open) — the averaging of `w_A` (p. 407)
+### N-39 (D, confirmed by referee rv4) — the averaging of `w_A` (p. 407)
 The formalization replaces the box average `w_{A,R}` by a Poisson lift: points with `|Im λ| < A` are raised to height `|Im λ| + R`. This is `P_R * w_A`, by the semigroup law of the Poisson kernel. `δ_A` is left unaveraged. Every one-point term then has a sign (`T_λ ≤ 0`), which gives the upper bound on `Ψ` without second-order Taylor estimates. The paper's box average also works (M12 §1.10). Also `|δ_k| ≤ 1/2` instead of `≤ 1` for the perturbation of `Γ`, chosen by pigeonhole.
 
 ## §4: Lemma 4
@@ -92,16 +95,17 @@ The denominator of the kernel is printed `(z − ζ)(z − ζ)`; it is `(z − �
 ### N-19 (T, confirmed by referee rv1) — p. 410: the sign in `u₂`
 Since `∂̄v₁ = e^{iεz} dμ₂` in `ℂ⁺`, the upper half-plane term must be `u₂ = φ e^{−iεz} v₁`, not `φ e^{iεz} v₁` (and `φ e^{iεz} v₂` in the lower half-plane).
 
-### N-20 (G, confirmed by referee rv1) — p. 410: applying Lemma 4 to the interpolation measure
+### N-20 (G, confirmed by referee rv1 and rv4) — p. 410: applying Lemma 4 to the interpolation measure
 "The measure `μ = Σ (a_k/H'_Λ(λ_k)) δ_{λ_k}` satisfies the hypothesis of that lemma."
 - **The hypothesis fails at small scales.** After the damping `e^{−ε|Im z|}`, the atoms have size about `1 + |Im λ_k|`. A point with `|Im λ_k| < r` therefore violates `|μ|(D(x, r)) ≤ K r` for small `r`.
+- **When it matters.** The claim is literally true when `inf_k |Im λ_k| > 0`. The large-scale version is needed exactly because of N-36 (points of `Λ` approaching ℝ). (Referee rv4.)
 - **Fix.** Every estimate in the proof of Lemma 4 only uses discs of radius `r ≥ 1`. The formalization proves `lemma4_strong` under this large-scale Carleson condition (`IsCarlesonLarge`) and applies it.
 - **Normalisation.** With `∂̄(1/(πz)) = δ₀` (the normalisation of the paper's kernels), `f = H_Λ u` gives `f(λ_k) = a_k/π`. One must solve `∂̄u = π Σ (a_k/H'_Λ(λ_k)) δ_{λ_k}`.
 
 ### N-21 (withdrawn, refuted by referee rv2) — p. 407: "`‖δ_A‖_∞ → 0` … by the separation of `Λ`"
 An earlier version of this entry claimed that separation alone does not give this. With the paper's `σ(z,ζ) = |z−ζ|/(1+|z−ζ̄|)`, separation includes pseudo-hyperbolic separation, and it does give `‖δ_A‖_∞ ≲ 1/A`. So the paper's justification is correct. (M03's `lintegral_abs_im_ge_le` proves the bound from the Carleson condition, which is also fine.)
 
-### N-22 (G, confirmed by the M12–M14 blueprint) — p. 407: vertical shifts
+### N-22 (G, confirmed by the M12–M14 blueprint and referee rv4) — p. 407: vertical shifts
 The reduction "we may assume `η_k ≠ 0`" uses that separation, the Carleson condition and the density are stable under vertical shifts. For the Carleson condition this needs separation, since the shift changes `|Im λ|` by `|a|` for every point near ℝ. Not stated.
 
 ### N-23 (T, confirmed by referee rv2) — p. 406, identity (4): a sign
@@ -227,4 +231,25 @@ Inside the proof of `MemBernstein.iSup_le`, the bare name `iSup_le` refers to th
 
 ### I-07 — The Bernstein-type inequality with the paper's `σ` (M02; N-10, N-14)
 The formal proof follows referee rv2's route: the Cauchy estimate on discs of radius `1 + Im ζ` plus the mean value inequality, constant `3e^{2τ}` (opposite half-planes: `2e^{2τ}`). It is stated with `8e^{2τ}`. Only Mathlib tools are needed; Mathlib has no half-plane Schwarz–Pick lemma.
+
+### I-08 — Mathlib v4.35 API notes (M06, canonical products)
+- **Renames.** `Set.union_diff_cancel` → `Set.union_sdiff_cancel`; `Set.diff_subset` → `Set.sdiff_subset`; `DifferentiableOn.fun_finset_prod` → `DifferentiableOn.fun_finsetProd`.
+- **Products of functions.** `HasDerivAt.mul` is stated for the function product `c * d`; the version for `fun y ↦ c y * d y` is `HasDerivAt.fun_mul`.
+- **`tprod_singleton`** only rewrites with the function given explicitly.
+- **`HasProdLocallyUniformlyOn`** is a `def`: convert it with `hasProdLocallyUniformlyOn_iff_tendstoLocallyUniformlyOn` before `.differentiableOn`.
+- **Heartbeats.** An anonymous constructor containing `summable_inv_sq.comp_injective …` hit the heartbeat limit at `whnf`; `have := …; exact this` fixed it.
+- **Small syntax points.** `filter_upwards … with a ⟨h1, -⟩` is rejected (use `_`); `π` needs `open Real`.
+- **The convergence estimate** for genus-one factors is a pointwise bound `|f − 1| ≤ 9|z/a|² + 2|z(c_a − 1/a)|` (for small arguments). It gives a summable majorant on discs without exponential factors.
+
+### I-09 — Lean pitfalls met in M08 (Lemma 5, Theorem 2)
+- **`ENNReal.ofReal_mul`.** `rw [ENNReal.ofReal_mul C.2]` fails for `C : ℝ≥0`: the pattern `ofReal (C.val * ?)` does not match `ofReal (↑C * B)`. Use `C.coe_nonneg`.
+- **`norm_sub_rev`.** Without arguments it rewrites the first match and can undo an earlier rewrite; give explicit arguments.
+- **Bounded suprema `⨆ w ∈ Λ', …`.** Give `le_iSup₂` the function explicitly: `le_iSup₂ (f := fun w (_ : w ∈ Λ') ↦ …) w hw`.
+- **Zorn.** `zorn_subset` with upper bound `⋃₀ c` also covers the empty chain; maximality is used through `Maximal.eq_of_subset`.
+
+### I-10 — Lean pitfalls met in M09
+- `if_pos`/`dif_pos` are deprecated (`ite_eq_left`/`dite_eq_left`); inside `simp only` use `hw, ↓reduceIte` or `↓reduceDIte`.
+- The style linter flags `haveI` for a `Prop`; a plain `have` of an `IsClosed`/`CompleteSpace` fact is still found by instance search.
+- `intro x - h` is rejected; the `-` pattern needs `rintro`.
+- The open-mapping proof of the interpolation constant and the proof of Beurling's Lemma 1 are the referee's scratch proofs (rv3), used almost verbatim.
 
