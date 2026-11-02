@@ -385,7 +385,56 @@ theorem hasSum_multU_poissonKer {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsT
     {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (τ ε : ℝ) (z : ℂ) :
     HasSum (fun w : Λ ↦ multU (poissonKer (liftHeight A R w) (w : ℂ).re) 0 z)
       ((τ - ε) * |z.im| - multU (suffWeight τ ε A R Λ) 0 z) := by
-  sorry
+  have : Countable Λ := hsep.countable.to_subtype
+  obtain ⟨B, hB⟩ := exists_tsum_poissonKer_liftHeight_le hsep hC hA hR
+  have hw : IsMultWeight (fun _ : ℝ ↦ (1 : ℝ)) 1 1 :=
+    ⟨measurable_const, one_pos, fun _ ↦ le_rfl, fun _ ↦ le_rfl⟩
+  have hk := integrable_multUIntegrand hw z
+  set k := multUIntegrand (fun _ ↦ (1 : ℝ)) z with hk_def
+  set q : Λ → ℝ → ℝ := fun w t ↦ poissonKer (liftHeight A R w) (w : ℂ).re t with hq
+  set Q : ℝ → ℝ := fun t ↦ ∑' w : Λ, q w t with hQ
+  have hpos : ∀ w : Λ, 0 < liftHeight A R w := fun w ↦ liftHeight_pos hA hR w
+  have hqnn : ∀ w t, 0 ≤ q w t := fun w t ↦ poissonKer_nonneg (hpos w).le _ _
+  have hqmeas : ∀ w, Measurable (q w) := fun w ↦ (continuous_pker (hpos w) _).measurable
+  have hQmeas : Measurable Q := Measurable.tsum hqmeas
+  have hQnn : ∀ t, 0 ≤ Q t := fun t ↦ tsum_nonneg (hqnn · t)
+  have hmU : ∀ w : Λ, multU (q w) 0 z = ∫ t, k t * q w t := fun w ↦ by
+    rw [multU_eq, add_zero]
+    congr 1
+    funext t
+    simp only [multUIntegrand, hk_def, mul_one]
+  have hkQ : Integrable fun t ↦ k t * Q t := by
+    refine (hk.norm.mul_const B).mono' (hk.aestronglyMeasurable.mul hQmeas.aestronglyMeasurable)
+      (ae_of_all _ fun t ↦ ?_)
+    rw [norm_mul, Real.norm_of_nonneg (hQnn t)]
+    exact mul_le_mul_of_nonneg_left (hB t).2 (norm_nonneg _)
+  have hsum : HasSum (fun w : Λ ↦ ∫ t, k t * q w t) (∫ t, k t * Q t) := by
+    refine hasSum_integral_of_dominated_convergence (fun w t ↦ ‖k t‖ * q w t)
+      (fun w ↦ hk.aestronglyMeasurable.mul (hqmeas w).aestronglyMeasurable)
+      (fun w ↦ ae_of_all _ fun t ↦ ?_) (ae_of_all _ fun t ↦ (hB t).1.mul_left _) ?_
+      (ae_of_all _ fun t ↦ (hB t).1.hasSum.mul_left (k t))
+    · rw [norm_mul, Real.norm_of_nonneg (hqnn w t)]
+    · simp_rw [tsum_mul_left]
+      refine hkQ.norm.congr (ae_of_all _ fun t ↦ ?_)
+      simp only [hQ]
+      rw [norm_mul, Real.norm_of_nonneg (hQnn t)]
+  have hU : multU (suffWeight τ ε A R Λ) 0 z = (τ - ε) * |z.im| - ∫ t, k t * Q t := by
+    rw [multU_eq, add_zero]
+    have e : ∀ t, multUIntegrand (suffWeight τ ε A R Λ) z t =
+        (τ - ε) / Real.pi * k t - k t * Q t := by
+      intro t
+      simp only [multUIntegrand, suffWeight, hk_def, hQ, hq]
+      ring
+    simp_rw [e]
+    rw [integral_sub (hk.const_mul _) hkQ, integral_const_mul]
+    have h1 : ∫ t, k t = Real.pi * |z.im| := by
+      rw [← multU_one z, multU_eq, add_zero]
+    rw [h1]
+    field_simp
+  rw [hU, sub_sub_cancel]
+  convert hsum using 1
+  funext w
+  exact hmU w
 
 /-! ## `Φ`, the corrected `F_A`, and `Ψ` -/
 
