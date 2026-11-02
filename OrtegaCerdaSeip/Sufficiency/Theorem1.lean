@@ -100,8 +100,7 @@ theorem finPolar_apply (s : Finset ℂ) (c : ℂ → ℂ) (z : ℂ) [Decidable (
     rintro rfl
     exact hz hw
 
-/-- (A theorem, not an instance, so that the `sorry` does not propagate through instance
-resolution; use `haveI`.) -/
+/-- `ν_s` is a finite measure.  (A theorem, not an instance; use `have`.) -/
 theorem isFiniteMeasure_finMeasure (s : Finset ℂ) (c : ℂ → ℂ) :
     IsFiniteMeasure (finMeasure s c) := by
   refine ⟨?_⟩
