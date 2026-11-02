@@ -253,3 +253,67 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
 - `intro x - h` is rejected; the `-` pattern needs `rintro`.
 - The open-mapping proof of the interpolation constant and the proof of Beurling's Lemma 1 are the referee's scratch proofs (rv3), used almost verbatim.
 
+### I-11 — M06 (Blaschke products): techniques and pitfalls
+- **The division lemma** (`|f| ≤ ‖f‖ |B|` after dividing by a finite Blaschke product) avoids the maximum principle on rectangles:
+  - a Schwarz lemma in `ℂ⁺`, via a Möbius map and Mathlib's `Complex.dist_le_div_mul_dist_of_mapsTo_ball`, which needs no `M ≥ 0`;
+  - division by one factor, with `Complex.differentiableOn_dslope` for the removable singularity;
+  - induction on the `Finset`.
+- **Poisson bound.** A full-scale layer-cake version gives `2C` (the frozen statement keeps `5C`). The Blaschke condition for separated Carleson sequences follows from M03's bounds without dyadic shells.
+- **Pitfalls.**
+  - `Finset.prod_le_one₀` is the version for nonnegative reals (`Finset.prod_le_one` is the ordered-monoid lemma).
+  - `simpa` on `HasProdUniformlyOn` fails on mismatched `CommMonoid ℂ` instance paths; `simp only … at h; exact h` works.
+  - Anonymous constructors into `def`-Props can hit `whnf` heartbeat limits.
+  - Binder types in `fun w _ ↦ …` inside `fun_finsetProd` must be annotated.
+
+### I-12 — M10: the easy half of Carleson's theorem, and pitfalls
+- **Necessity without Carleson's theorem.** The necessity of separation and of the Carleson condition is proved without quoting Carleson's interpolation theorem:
+  - divide the extremal functions by finite Blaschke products, which gives uniform separation;
+  - run a stopping-time argument over boxes on finite sums;
+  - treat the lower half-plane through the `conj` image.
+- **Coercions in `ENNReal.ofReal_sum_of_nonneg (fun w _ ↦ …)`.** Over a `Finset ↥S`, Lean takes `w : ℂ` through the coercion; write `fun (w : ↥S) _ ↦ …`.
+- **`private` names.** `private` does not avoid a clash with an imported public declaration of the same name, so generic helpers carry an `_aux` suffix.
+- **A transient segfault.** One parallel `lake build` crashed (exit 139) on an unrelated file; a rerun succeeded.
+
+### I-13 — M11 (density necessity): techniques and pitfalls
+- **The averaged Jensen kernel.** `k_A(u, y) = k_A(u + y, 0)` for `u, y ≥ 0`, so `∫₀^A k_A(·, y) ≥ ∫₀^A k_A(·, 0) − y log A = A − 1 − y log A` (by `integral_log`). No case split on `y` is needed (cf. N-33).
+- **Jensen's formula.** Mathlib's formula (`AnalyticOnNhd.circleAverage_log_norm`) is used with the divisor lemmas `MeromorphicOn.AnalyticOnNhd.divisor_apply` and `divisor_nonneg`; use the full names or `open MeromorphicOn`. Finiteness of the order comes from `analyticOrderAt_ne_top_of_isPreconnected`. The circle-average lemmas are in namespace `Real`.
+- **`limsup` in `ℝ≥0∞`.** `limsup (u + v) ≤ limsup u + limsup v` on `atTop : Filter ℝ` cannot use `ENNReal.limsup_add_le`, which needs `CountableInterFilter`. Use `ENNReal.le_of_forall_pos_le_add`; `le_add_of_forall_lt` needs an `AddCommGroup`.
+- **Other pitfalls.**
+  - `rw [Finset.sum_filter]` rewrites the first filtered sum; pass the predicate explicitly.
+  - `Finset.card_nsmul_le_sum` needs explicit arguments.
+  - `Set.inter_union_diff` is deprecated in favour of `Set.inter_union_sdiff`.
+
+### I-14 — M14 (Theorem 1 sufficiency): techniques and pitfalls
+- **Integrals against the finite interpolation measure** use Mathlib's `integral_sum_dirac`, which has no integrability side conditions. The Cauchy kernel is written `c_λ/(π(z − λ))`, so the copied `integral_holo_mul_dbar_div` applies verbatim; this is the factor `π` of N-20.
+- **The type of `f = H u`** comes from a bound off a compact set (`mem_cocompact`) plus `IsCompact.exists_bound_of_continuousOn`; no explicit radius is needed.
+- **Pitfalls.**
+  - `rw` sees through local definitions made with `set`; give the pattern explicitly.
+  - `gcongr` on `a*b*c ≤ d*e*f` pairs factors by syntactic shape; use `mul_le_mul` when the grouping differs.
+  - After `tsum_fintype`, use `Finset.tsum_subtype'` for sums over `↥(↑s : Set ℂ)`.
+  - `LocallyIntegrable.smul` concludes about the function `c • f`.
+  - With `open scoped Classical`, `simp only [h, ↓reduceIte]` needs the hypothesis literally in the form of the `if`.
+
+### I-15 — M07 (Lemma 3): techniques and pitfalls
+- **The Peano identity (4)** is proved without differentiating `H`, since `m` is only measurable. It uses a Taylor formula with integral remainder and a swap of integration over a triangle (`Ioc × Ioc`, via indicators).
+- **The normalising constant.** `multLogConst_eq` identifies the constant `c₀` (N-01, N-23): for every `j`, `E_j(log|·|) = −∫_{I_j} H/t²`. The proof lets `z = iε → 0⁺` in the per-interval identity, with dominated convergence on both sides; it needs the bound `|H_j(x)| ≤ (b/2)·min((x−x_j)², (x_{j+1}−x)²)`.
+- **Pitfalls.**
+  - `Equiv.Set.congr` is deprecated in favour of `Set.equivOfEq`.
+  - `HasDerivAt.mul` and `.pow` are about pointwise `Pi` products; after `convert`, use `funext; simp only [Pi.mul_apply]; ring`.
+  - `continuous_id.intervalIntegrable` produces `id t`; name the function explicitly.
+  - `positivity [h]` accepts extra hypotheses.
+  - `@[to_additive]` lemmas such as `Summable.tsum_le_tsum` are not found by `grep`, which only shows the multiplicative source.
+
+### I-16 — M13 (the function `H_Λ`): techniques and pitfalls
+- **The density step (Lemma 1.2) without the layer-cake formula.**
+  - Group the points in blocks `nL ≤ |Re λ − t| < (n+1)L`, each covered by two rectangles.
+  - On a block, `P_{|η|+R} ≤ (1 + A/R) P_R(nL)`.
+  - Then `Σ_n P_R(nL) ≤ 1/(πR) + 1/(2L)` by telescoping `arctan`.
+- **The perturbation of `Γ`** is chosen by rounding. The candidate heights are `−½ + j/(N+1)`, and each point of `Λ` rules out only one of them. `Γ`, `Γ̃` and `Γ_ℂ` are indexed by `ℤ`, and the product identity for `F̃` follows from `HasProd.unique`.
+- **Pitfalls.**
+  - `Measurable.ennreal_tsum` → `Measurable.tsum`; `Set.image_diff` → `Set.image_sdiff`.
+  - `Set.mem_sdiff` clashes with `Filter.mem_sdiff` under `open Filter`.
+  - The argument of `zero_le` is implicit.
+  - `(Equiv.subRight k).tsum_eq` on concrete real expressions hits the heartbeat limit; prove the lemma for an abstract constant and instantiate it.
+  - `field_simp` may close the goal by itself.
+- **Merge note.** A `private` helper `multGammaC_eq_range` in M13 clashed with the public lemma of the same name in M07; `private` does not shield against imported names (I-12). The M13 copy was removed.
+

@@ -288,3 +288,36 @@ Status of the NOTEBOOK entries concerning M12–M14 (details in the M12/M13 tabl
 2. Lemma 1.7 mixes `ℝ≥0∞` (Lemma 4) and real bounds; keep `K` explicit.
 3. M14 depends on sorry'd statements of M02 (`exists_clusterPt`, `norm_deriv_le`, `comp_sub`, `memBernstein_of_norm_le`), M03, M05 (`lemma4_strong`) and M13 (`exists_HA`).
 4. Lemmas 1.1–1.3 and 1.10–1.11 are general and belong to M03 (measures) and M09 (shifts, `IsInterpolating`); they are stated here because those modules do not provide them. **Reconcile** when M09 is merged (it may contain `IsInterpolating` shift lemmas).
+
+### Implementation record (branch `impl/impl-m14`, 2026-11-02)
+
+All 18 `sorry`s of `Sufficiency/Theorem1.lean` are proved. No frozen statement was changed: `scripts/check_statements.py reviewed-m12-m14 .` prints `OK`. Every M14 declaration depends only on `propext`, `Classical.choice` and `Quot.sound`, except `theorem1_sufficiency_of_im_ne_zero` and `theorem1_sufficiency`: they also show `sorryAx`, which comes only from M13 `exists_HA` (not yet merged). Size: 586 lines, against the estimate of ≈ 880.
+
+**Helpers added** (namespace `OCS`, in `Theorem1.lean`):
+- `finPolar_apply`: `σ_s(z) = if z ∈ s then c_z/|c_z| else 0`.
+- `integral_finMeasure`: `∫ g dν_s = Σ_{λ ∈ s} |c_λ| g(λ)`. It uses Mathlib's `integral_sum_dirac` (`ℂ` is finite-dimensional over `ℝ`), which needs no integrability hypothesis, and `Finset.tsum_subtype'`.
+- `integral_mul_dbar_eq_of_finMeasure`: the weak equation tested against an `α` whose support meets `s` only at `z` gives `∫ u ∂̄α = −α(z) c_z`.
+- `memBernstein_of_eq_mul_off_compact`: Lemma 1.7, step 3, stated separately.
+- `norm_div_deriv_mul_exp_le`: `|c_λ| e^{−ε|Im λ|} ≤ (π max(M, 0)/c)(1 + |Im λ|)`.
+- `norm_mul_le_of_lemma4_bound`: Lemma 1.7, step 4, stated separately.
+
+**Deviations from §1 / §4.**
+- Lemma 1.11 (`IsInterpolating.of_image_add`) is a single line, `(isInterpolating_image_add_ofReal_mul_I_iff hτ b).1 h`. M09 has since been merged into `main` and proved, and it is merged here; `Theorem1.lean` now imports `Interpolation.Basic`. This settles risk 4 for the shift of `IsInterpolating`. Lemmas 1.1–1.3 and 1.10 are still stated here.
+- Lemma 1.2 uses `lintegral_indicator` + `lintegral_sum_measure` + `lintegral_dirac`, followed by the same `tsum_subtype`/`indicator_indicator` reindexing as M03 `diracSum_apply`. It does not use `Measure.restrict_sum`.
+- Lemma 1.5:
+  - The Cauchy kernel is written `c_λ/(π(z − λ))`, so that `integral_holo_mul_dbar_div` applies verbatim, with `H` the constant `c_λ`.
+  - Its local integrability is `(locallyIntegrable_inv_sub λ).smul`.
+  - The disc `D(λ, r)` with `D(λ, r) ∩ s = {λ}` comes from `Metric.isOpen_iff` applied to the complement of the closed set `s.erase λ`.
+- Lemma 1.7, step 3: there is no explicit radius. `mem_cocompact`, applied to the conjunction of `|u| e^{−ε|Im|} ≤ 1` and `z ∉ s` (`IsCompact.compl_mem_cocompact`), gives a compact `K`. On `K`, `f` is bounded by `IsCompact.exists_bound_of_continuousOn`.
+- Lemma 1.7, constant: `K = C_L (C + (2/δ + 1)² · 2e^{ε} B · C e^{2(τ−ε)})` with `B = π max(M, 0)/c`. The count is the real number `(2/δ + 1)²` of `encard_inter_ball_le`, not its floor. The weights `c_λ ≤ B(1 + |Im λ|)e^{ε|Im λ|}` enter `lemma4_strong` with Carleson constant `K_Λ · B.toNNReal`.
+- Lemma 1.9: `Cardinal.not_countable_real` and `Set.ne_univ_iff_exists_notMem`.
+- Lemma 1.10: `Set.image_inter_preimage`, `Function.Injective.encard_image` and `limsup_le_limsup` (in `ℝ≥0∞` the boundedness autoparams are discharged automatically).
+
+**Lean / Mathlib v4.35 pitfalls met.**
+- `rw` sees through local definitions introduced by `set`. `rw [ENNReal.ofReal_mul h]` rewrote inside `ENNReal.ofReal T`, where `T` had been `set`. Give the instance of the pattern explicitly.
+- `gcongr` on `a * b * c ≤ d * e * f` pairs the factors by syntactic shape. Use `mul_le_mul` when the intended grouping differs.
+- After `tsum_fintype`, `Finset.sum_coe_sort` does not match sums over `↥(↑s : Set ℂ)`. Use `Finset.tsum_subtype'` instead.
+- `mul_le_mul_left'` does not exist. In `ℝ≥0∞`, `mul_le_mul_right h a : a * b ≤ a * c` (I-01).
+- `LocallyIntegrable.smul` concludes about `c • f` (a `Pi` smul). State the target as `c • fun y ↦ …`.
+- `Set.diff_subset` is deprecated in favour of `Set.sdiff_subset` (I-08).
+- `finInterp` is defined with `open scoped Classical`. `simp only [finInterp, h, ↓reduceIte]` needs `h : z ∉ (s : Set ℂ)` literally: a hypothesis `h : z ∈ (↑s)ᶜ` is not used, so restate it with `have`.

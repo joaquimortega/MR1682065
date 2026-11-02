@@ -1,0 +1,22 @@
+{
+  "challenge_module": "OCSChallenge",
+  "solution_module": "OCSSolution",
+  "theorem_names": [
+    "OCS.theorem1",
+    "OCS.theorem1_sufficiency",
+    "OCS.theorem1_necessity_separated_carleson",
+    "OCS.theorem1_necessity_density",
+    "OCS.lemma3",
+    "OCS.lemma4",
+    "OCS.theoremOCS",
+    "OCS.beurling_lemma1",
+    "OCS.lemma5",
+    "OCS.theorem2_necessity_le",
+    "OCS.theorem2_necessity"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
