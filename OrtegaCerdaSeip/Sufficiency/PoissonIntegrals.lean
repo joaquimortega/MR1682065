@@ -834,4 +834,98 @@ theorem abs_pconv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ ^ 2 +
   rw [Real.norm_eq_abs] at this
   simpa using this
 
+/-! ## The potential of one Poisson kernel -/
+
+theorem integrable_pconv_integrand {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    Integrable fun t : ℝ ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * pker s ξ t) := by
+  refine (integrable_pker hs ξ).mono' ?_ (ae_of_all _ fun t ↦ ?_)
+  · refine Measurable.aestronglyMeasurable ?_
+    exact (measurable_const.sub (measurable_one.indicator measurableSet_Icc)).mul
+      (measurable_inv.mul (continuous_pker hs ξ).measurable)
+  · by_cases ht : t ∈ Icc (-1 : ℝ) 1
+    · simp [indicator_of_mem ht, pker_nonneg hs.le]
+    · rw [indicator_of_notMem ht, sub_zero, one_mul]
+      refine abs_inv_mul_pker_le hs ξ ?_
+      simp only [mem_Icc, not_and_or, not_le] at ht
+      rcases ht with h | h
+      · rw [abs_of_neg (by linarith)]; linarith
+      · rw [abs_of_pos (by linarith)]; linarith
+
+/-- **Lemma 1.7** (explicit form): the potential of `P_s(· − ξ)`. -/
+theorem integral_multU_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
+    ∫ t : ℝ, (Real.log ‖1 - z / t‖ + (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (z / t).re) *
+        pker s ξ t =
+      Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * Complex.I‖ -
+        Real.log ‖(ξ : ℂ) + (s : ℂ) * Complex.I‖ + z.re * pconv s ξ := by
+  have hae : ∀ᵐ t : ℝ, (Real.log ‖1 - z / t‖ + (1 - (Icc (-1 : ℝ) 1).indicator 1 t) *
+      (z / t).re) * pker s ξ t = Real.log ‖z - t‖ * pker s ξ t -
+        Real.log ‖(0 : ℂ) - t‖ * pker s ξ t +
+        z.re * ((1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * pker s ξ t)) := by
+    filter_upwards [ae_ne_real 0, ae_ne_real z.re] with t ht0 htz
+    have hzt : z - t ≠ 0 := by
+      intro h
+      have := congrArg Complex.re h
+      simp only [Complex.sub_re, Complex.ofReal_re, Complex.zero_re] at this
+      exact htz (by linarith)
+    have ht0' : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht0
+    have h1 : (1 : ℂ) - z / t = -((z - t) / t) := by field_simp; ring
+    have h2 : Real.log ‖1 - z / t‖ = Real.log ‖z - t‖ - Real.log ‖(0 : ℂ) - t‖ := by
+      rw [h1, norm_neg, norm_div, Real.log_div (norm_ne_zero_iff.mpr hzt)
+        (norm_ne_zero_iff.mpr ht0'), zero_sub, norm_neg]
+    have h3 : (z / t).re = z.re * t⁻¹ := by
+      rw [Complex.div_ofReal_re, div_eq_mul_inv]
+    rw [h2, h3]
+    ring
+  rw [integral_congr_ae hae, integral_add, integral_sub, integral_const_mul,
+    integral_log_norm_sub_mul_pker hs, integral_log_norm_sub_mul_pker hs]
+  · rw [log_norm_add_mul_I, log_norm_add_mul_I, log_norm_add_mul_I, pconv]
+    simp only [Complex.zero_re, Complex.zero_im, abs_zero, zero_add, zero_sub, neg_sq]
+  · exact integrable_log_norm_sub_mul_pker hs ξ z
+  · exact integrable_log_norm_sub_mul_pker hs ξ 0
+  · exact (integrable_log_norm_sub_mul_pker hs ξ z).sub (integrable_log_norm_sub_mul_pker hs ξ 0)
+  · exact (integrable_pconv_integrand hs ξ).const_mul _
+
+/-! ## The limit for `U_1` -/
+
+/-- `S (log(x² + (b + S)²) − log S²) → 2b` as `S → ∞` (for `b ≥ 0`). -/
+theorem tendsto_mul_log_sub_log (x : ℝ) {b : ℝ} (hb : 0 ≤ b) :
+    Tendsto (fun S : ℝ ↦ S * (Real.log (x ^ 2 + (b + S) ^ 2) - Real.log (S ^ 2))) atTop
+      (𝓝 (2 * b)) := by
+  set v : ℝ → ℝ := fun S ↦ (x ^ 2 + (b + S) ^ 2) / S ^ 2 with hv_def
+  have hv : Tendsto v atTop (𝓝 1) := by
+    refine (tendsto_div_sq_ratio tendsto_inv_atTop_zero (eventually_ne_atTop 0) (-b) x 0 0).congr
+      fun S ↦ ?_
+    simp only [hv_def]
+    congr 1 <;> ring
+  have hu : Tendsto (fun S ↦ S * (v S - 1)) atTop (𝓝 (2 * b)) := by
+    have h : Tendsto (fun S : ℝ ↦ (x ^ 2 + b ^ 2) / S + 2 * b) atTop (𝓝 (0 + 2 * b)) :=
+      (tendsto_const_nhds.div_atTop tendsto_id).add tendsto_const_nhds
+    rw [zero_add] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with S hS
+    simp only [hv_def]
+    field_simp
+    ring
+  have hl : Tendsto (fun S ↦ S * (1 - (v S)⁻¹)) atTop (𝓝 (2 * b)) := by
+    have h := hu.div hv one_ne_zero
+    rw [div_one] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with S hS
+    have hv0 : 0 < v S := by simp only [hv_def]; positivity
+    simp only [Pi.div_apply]
+    field_simp
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hl hu ?_ ?_
+  · filter_upwards [eventually_gt_atTop 0] with S hS
+    have hv0 : 0 < v S := by simp only [hv_def]; positivity
+    have e : Real.log (x ^ 2 + (b + S) ^ 2) - Real.log (S ^ 2) = Real.log (v S) := by
+      rw [hv_def, Real.log_div (by positivity) (by positivity)]
+    rw [e]
+    exact mul_le_mul_of_nonneg_left (Real.one_sub_inv_le_log_of_pos hv0) hS.le
+  · filter_upwards [eventually_gt_atTop 0] with S hS
+    have hv0 : 0 < v S := by simp only [hv_def]; positivity
+    have e : Real.log (x ^ 2 + (b + S) ^ 2) - Real.log (S ^ 2) = Real.log (v S) := by
+      rw [hv_def, Real.log_div (by positivity) (by positivity)]
+    rw [e]
+    exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos hv0) hS.le
+
 end OCS

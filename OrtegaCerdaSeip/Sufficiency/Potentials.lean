@@ -143,17 +143,85 @@ theorem abs_poissonConv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ
 
 /-! ## Potentials -/
 
-/-- **`U_1(z) = π|Im z|`** (p. 408; NOTEBOOK N-02). -/
-theorem multU_one (z : ℂ) : multU (fun _ ↦ 1) 0 z = Real.pi * |z.im| := by
-  sorry
-
 /-- **The potential of one Poisson kernel**:
 `U_{P_s(·−ξ)}(z) = log|Re z − ξ + i(|Im z| + s)| − log|ξ + is| + Re z · c(s, ξ)`. -/
 theorem multU_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
     multU (poissonKer s ξ) 0 z =
       Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * I‖ -
         Real.log ‖(ξ : ℂ) + (s : ℂ) * I‖ + z.re * poissonConv s ξ := by
-  sorry
+  rw [multU, add_zero]
+  exact integral_multU_pker hs ξ z
+
+/-- Linearity of `m ↦ U_m` in a constant factor. -/
+theorem multU_const_mul (c : ℝ) (m : ℝ → ℝ) (z : ℂ) :
+    multU (fun t ↦ c * m t) 0 z = c * multU m 0 z := by
+  simp only [multU, add_zero]
+  rw [← integral_const_mul]
+  congr 1
+  funext t
+  ring
+
+theorem poissonConv_zero {S : ℝ} (hS : 0 < S) : poissonConv S 0 = 0 := by
+  rw [poissonConv_eq hS]
+  have : ∀ t : ℝ, poissonKer S 0 t - poissonKer S 0 (-t) = 0 := fun t ↦ by
+    simp [poissonKer]
+  simp [this]
+
+/-- **`U_1(z) = π|Im z|`** (p. 408; NOTEBOOK N-02). -/
+theorem multU_one (z : ℂ) : multU (fun _ ↦ 1) 0 z = Real.pi * |z.im| := by
+  have hw : IsMultWeight (fun _ : ℝ ↦ (1 : ℝ)) 1 1 :=
+    ⟨measurable_const, one_pos, fun _ ↦ le_rfl, fun _ ↦ le_rfl⟩
+  have hk := integrable_multUIntegrand hw z
+  set φ : ℝ → ℝ → ℝ := fun S t ↦ Real.pi * S * poissonKer S 0 t with hφ
+  have hφ1 : ∀ S, 0 < S → ∀ t, 0 ≤ φ S t ∧ φ S t ≤ 1 := by
+    intro S hS t
+    have hpi := Real.pi_pos
+    have hd : 0 < t ^ 2 + S ^ 2 := by positivity
+    have e : φ S t = S ^ 2 / (t ^ 2 + S ^ 2) := by
+      simp only [hφ, poissonKer, sub_zero]
+      field_simp
+    rw [e]
+    exact ⟨by positivity, (div_le_one hd).mpr (by nlinarith [sq_nonneg t])⟩
+  have hcongr : ∀ S, multUIntegrand (φ S) z = fun t ↦ multUIntegrand (fun _ ↦ 1) z t * φ S t := by
+    intro S
+    funext t
+    simp only [multUIntegrand, mul_one]
+  have hlim1 : Tendsto (fun S ↦ multU (φ S) 0 z) atTop (𝓝 (multU (fun _ ↦ 1) 0 z)) := by
+    simp only [multU_eq, add_zero]
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun t ↦ ‖multUIntegrand (fun _ ↦ 1) z t‖) ?_ ?_ hk.norm ?_
+    · refine Eventually.of_forall fun S ↦ ?_
+      rw [hcongr S]
+      refine hk.aestronglyMeasurable.mul (Measurable.aestronglyMeasurable ?_)
+      simp only [hφ, poissonKer]
+      fun_prop
+    · filter_upwards [eventually_gt_atTop 0] with S hS
+      refine ae_of_all _ fun t ↦ ?_
+      rw [hcongr S, norm_mul, Real.norm_of_nonneg (hφ1 S hS t).1]
+      exact mul_le_of_le_one_right (norm_nonneg _) (hφ1 S hS t).2
+    · refine ae_of_all _ fun t ↦ ?_
+      simp_rw [hcongr]
+      have h1 : Tendsto (fun S ↦ φ S t) atTop (𝓝 1) := by
+        refine (tendsto_div_sq_ratio tendsto_inv_atTop_zero (eventually_ne_atTop 0)
+          0 0 0 t).congr' ?_
+        filter_upwards [eventually_gt_atTop 0] with S hS
+        have hpi := Real.pi_pos
+        simp only [hφ, poissonKer, sub_zero]
+        field_simp
+        ring
+      have := h1.const_mul (multUIntegrand (fun _ ↦ 1) z t)
+      rw [mul_one] at this
+      exact this
+  have hlim2 : Tendsto (fun S ↦ multU (φ S) 0 z) atTop (𝓝 (Real.pi * |z.im|)) := by
+    have h := (tendsto_mul_log_sub_log z.re (abs_nonneg z.im)).const_mul (Real.pi / 2)
+    rw [show Real.pi / 2 * (2 * |z.im|) = Real.pi * |z.im| by ring] at h
+    refine h.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with S hS
+    rw [hφ, multU_const_mul (Real.pi * S) (poissonKer S 0), multU_poissonKer hS,
+      poissonConv_zero hS, log_norm_add_mul_I, log_norm_add_mul_I]
+    simp only [sub_zero, mul_zero, add_zero]
+    ring_nf
+  exact tendsto_nhds_unique hlim1 hlim2
 
 /-- `0 ≤ h_λ` and `|Im λ| ≤ h_λ ≤ |Im λ| + R`. -/
 theorem abs_im_le_liftHeight (A : ℝ) {R : ℝ} (hR : 0 ≤ R) (w : ℂ) :
@@ -270,7 +338,15 @@ theorem paperTerm_sub_multU_poissonKer {w : ℂ} (hw : w.im ≠ 0) (z : ℂ) :
     (Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + |w.im| : ℝ) : ℂ) * I‖ - Real.log ‖w‖ +
         z.re * (w⁻¹).re) - multU (poissonKer |w.im| w.re) 0 z =
       z.re * ∫ t in (0 : ℝ)..1, (poissonKer |w.im| w.re t - poissonKer |w.im| w.re (-t)) / t := by
-  sorry
+  have hs : 0 < |w.im| := abs_pos.mpr hw
+  rw [multU_poissonKer hs, poissonConv_eq hs]
+  have hnorm : Real.log ‖w‖ = Real.log ‖(w.re : ℂ) + ((|w.im| : ℝ) : ℂ) * I‖ := by
+    rw [log_norm_add_mul_I, sq_abs, ← log_norm_add_mul_I, Complex.re_add_im]
+  have hinv : (w⁻¹).re = w.re / (w.re ^ 2 + |w.im| ^ 2) := by
+    rw [Complex.inv_re, Complex.normSq_apply, sq_abs]
+    ring
+  rw [hnorm, hinv]
+  ring
 
 /-- `κ_λ > 0` for `Re λ > 0` (e.g. `λ = 1 + i`): so for `Λ = {1 + i}` the paper's
 `h(x) = κ_λ x` is unbounded on `ℝ` (NOTEBOOK N-04 confirmed). -/
