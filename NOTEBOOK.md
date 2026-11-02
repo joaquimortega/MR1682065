@@ -247,3 +247,9 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
 - **Bounded suprema `⨆ w ∈ Λ', …`.** Give `le_iSup₂` the function explicitly: `le_iSup₂ (f := fun w (_ : w ∈ Λ') ↦ …) w hw`.
 - **Zorn.** `zorn_subset` with upper bound `⋃₀ c` also covers the empty chain; maximality is used through `Maximal.eq_of_subset`.
 
+### I-10 — Lean pitfalls met in M09
+- `if_pos`/`dif_pos` are deprecated (`ite_eq_left`/`dite_eq_left`); inside `simp only` use `hw, ↓reduceIte` or `↓reduceDIte`.
+- The style linter flags `haveI` for a `Prop`; a plain `have` of an `IsClosed`/`CompleteSpace` fact is still found by instance search.
+- `intro x - h` is rejected; the `-` pattern needs `rintro`.
+- The open-mapping proof of the interpolation constant and the proof of Beurling's Lemma 1 are the referee's scratch proofs (rv3), used almost verbatim.
+
