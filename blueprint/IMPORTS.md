@@ -39,6 +39,7 @@ instances; `sorry` counts the `sorry` tokens outside comments.
 | M07 | `Lemma3/Main.lean` | 36 | 0 | `Products/Canonical`, `Lemma3/Potential` |
 | M07 | `Lemma3/Partition.lean` | 57 | 0 | `Defs` |
 | M07 | `Lemma3/Potential.lean` | 55 | 0 | `Lemma3/Partition` |
+| M19 | `Sampling/Sufficiency.lean` | 10 | 0 | `Necessity/Density` |
 | M08 | `Sampling/Density.lean` | 11 | 0 | `Sampling/Lemma5`, `Bernstein/Sinc` |
 | M08 | `Sampling/Lemma5.lean` | 8 | 0 | `Bernstein/Estimate` |
 | M09 | `Interpolation/Basic.lean` | 17 | 0 | `Bernstein/PhragmenLindelof` |
@@ -52,6 +53,8 @@ instances; `sorry` counts the `sorry` tokens outside comments.
 | M13 | `Sufficiency/HADensity.lean` | 2 | 0 | `Sufficiency/HAAux` |
 | M13 | `Sufficiency/HAPerturb.lean` | 2 | 0 | `Sufficiency/HAAux` |
 | M14 | `Sufficiency/Theorem1.lean` | 26 | 0 | `Sufficiency/HA`, `Lemma4/Main`, `Bernstein/NormalFamily`, `Foundations/Weyl`, `Foundations/HoloKernel`, `Interpolation/Basic` |
+| M16 | `Beurling/WeakLimits.lean` | 34 | 0 | `Necessity/SepCarleson`, `Bernstein/NormalFamily`, `Carleson/Sequences` |
+| M17 | `Beurling/Representation.lean` | 15 | 0 | `Bernstein/Sinc`, `Interpolation/Basic`, `Sampling/Lemma5` |
 | Main | `Main.lean` | 1 | 0 | `Necessity/Density`, `Sufficiency/Theorem1`, `Lemma3/Main`, `Lemma4/Main`, `Sampling/Density`, `Interpolation/Basic` |
 
 ## Modules
@@ -66,6 +69,7 @@ instances; `sorry` counts the `sorry` tokens outside comments.
 | M05 | Lemma 4 | 4 | 115 | 0 | M04 |
 | M06 | Products | 4 | 131 | 0 | M03 |
 | M07 | Lemma 3 | 3 | 148 | 0 | M06 |
+| M19 | Theorem 2, sufficiency | 1 | 10 | 0 | M11 |
 | M08 | Lemma 5, Theorem 2 | 2 | 19 | 0 | M02 |
 | M09 | Interpolation basics | 2 | 23 | 0 | M02 |
 | M10 | Necessity: separation, Carleson | 1 | 18 | 0 | M06, M08, M09 |
@@ -73,9 +77,12 @@ instances; `sorry` counts the `sorry` tokens outside comments.
 | M12 | Potentials | 2 | 121 | 0 | M07 |
 | M13 | The function H | 4 | 29 | 0 | M12 |
 | M14 | Sufficiency | 1 | 26 | 0 | M05, M09, M13 |
+| M16 | Weak limits | 1 | 34 | 0 | M10 |
+| M17 | Beurling's stability theorem | 1 | 15 | 0 | M08, M09 |
+| M18 | Beurling's Lemma 2 | 0 | 0 | 0 | Mathlib |
 | Main | Theorem 1 assembly | 1 | 1 | 0 | M11, M14 |
 
-Total: 45 files, 1022 declarations, 0 `sorry`.
+Total: 48 files, 1081 declarations, 0 `sorry`.
 
 ## Dependency graph (transitive reduction)
 
@@ -88,6 +95,7 @@ M04   ← M03
 M05   ← M04
 M06   ← M03
 M07   ← M06
+M19   ← M11
 M08   ← M02
 M09   ← M02
 M10   ← M06, M08, M09
@@ -95,6 +103,9 @@ M11   ← M10
 M12   ← M07
 M13   ← M12
 M14   ← M05, M09, M13
+M16   ← M10
+M17   ← M08, M09
+M18   ← Mathlib
 Main  ← M11, M14
 ```
 
@@ -109,6 +120,7 @@ M04   ← M00, M01, M03
 M05   ← M00, M01, M03, M04
 M06   ← M00, M01, M03
 M07   ← M00, M01, M03, M06
+M19   ← M00, M01, M02, M03, M06, M08, M09, M10, M11
 M08   ← M00, M02
 M09   ← M00, M02
 M10   ← M00, M01, M02, M03, M06, M08, M09
@@ -116,5 +128,8 @@ M11   ← M00, M01, M02, M03, M06, M08, M09, M10
 M12   ← M00, M01, M03, M06, M07
 M13   ← M00, M01, M03, M06, M07, M12
 M14   ← M00, M01, M02, M03, M04, M05, M06, M07, M09, M12, M13
+M16   ← M00, M01, M02, M03, M06, M08, M09, M10
+M17   ← M00, M02, M08, M09
+M18   ← 
 Main  ← M00, M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14
 ```
