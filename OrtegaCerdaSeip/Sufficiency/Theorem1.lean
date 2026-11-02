@@ -148,6 +148,28 @@ removable singularities, p. 410). -/
 def finInterp (H u : ℂ → ℂ) (s : Set ℂ) (a : ℂ → ℂ) (z : ℂ) : ℂ :=
   if z ∈ s then a z else H z * u z
 
+/-- Integrals against `finMeasure` are finite sums: `∫ g dν = Σ_{λ ∈ s} |c_λ| g(λ)`. -/
+theorem integral_finMeasure (s : Finset ℂ) (c : ℂ → ℂ) (g : ℂ → ℂ) :
+    ∫ z, g z ∂(finMeasure s c) = ∑ w ∈ s, (‖c w‖ : ℂ) * g w := by
+  rw [finMeasure, diracSum, integral_sum_dirac (fun _ ↦ ENNReal.ofReal_ne_top),
+    Finset.tsum_subtype' s (fun w ↦ (ENNReal.ofReal ‖c w‖).toReal • g w)]
+  refine Finset.sum_congr rfl fun w _ ↦ ?_
+  rw [ENNReal.toReal_ofReal (norm_nonneg _), Complex.real_smul]
+
+/-- The weak equation `∂̄u = Σ_{λ ∈ s} c_λ δ_λ` tested against `α` supported near one point
+`z ∈ s`: `∫ u ∂̄α = −c_z α(z)`. -/
+theorem integral_mul_dbar_eq_of_finMeasure {u c α : ℂ → ℂ} {s : Finset ℂ}
+    (hu : IsWeakDbarSolMeasure u (finMeasure s c) (finPolar s c)) (hα : ContDiff ℝ (⊤ : ℕ∞) α)
+    (hαc : HasCompactSupport α) {z : ℂ} (hz : z ∈ s) (hαs : ∀ w ∈ s, w ∈ tsupport α → w = z) :
+    ∫ y, u y * dbar α y = -(α z * c z) := by
+  rw [hu.2 α hα hαc, integral_finMeasure, Finset.sum_eq_single z]
+  · rw [show (‖c z‖ : ℂ) * (α z * finPolar s c z) = α z * (finPolar s c z * ‖c z‖) by ring,
+      finPolar_mul_norm s c hz]
+  · intro w hw hne
+    have : α w = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ hne (hαs w hw h)
+    simp [this]
+  · exact fun h ↦ absurd hz h
+
 /-- **`H u` is entire** (p. 410, "then `f = H_Λ u` is a holomorphic function such that
 `f(λ_k) = a_k`").  Near `λ ∈ s`, `u − c_λ/(π(z − λ))` is weakly holomorphic (the weak equation and
 `integral_holo_mul_dbar_div`), hence holomorphic (`weyl_dbar`), and
@@ -157,7 +179,91 @@ theorem differentiable_finInterp {H u a c : ℂ → ℂ} {s : Finset ℂ} (hH : 
     (hu : IsWeakDbarSolMeasure u (finMeasure s c) (finPolar s c))
     (hud : DifferentiableOn ℂ u (s : Set ℂ)ᶜ) :
     Differentiable ℂ (finInterp H u (s : Set ℂ) a) := by
-  sorry
+  classical
+  have hsc : IsClosed (s : Set ℂ) := s.finite_toSet.isClosed
+  intro z
+  by_cases hz : z ∈ s
+  swap
+  · -- off `s`, `f = H u` near `z`
+    have hzs : (s : Set ℂ)ᶜ ∈ 𝓝 z := hsc.isOpen_compl.mem_nhds (by simpa using hz)
+    have hev : finInterp H u (s : Set ℂ) a =ᶠ[𝓝 z] fun y ↦ H y * u y := by
+      filter_upwards [hzs] with y hy
+      have hy' : y ∉ (s : Set ℂ) := hy
+      simp only [finInterp, hy', ↓reduceIte]
+    exact ((hH z).mul (hud.differentiableAt hzs)).congr_of_eventuallyEq hev
+  -- a disc `D(z, r)` meeting `s` only at `z`
+  have hcl : IsClosed ((s.erase z : Finset ℂ) : Set ℂ) := (s.erase z).finite_toSet.isClosed
+  obtain ⟨r, hr, hrs⟩ := Metric.isOpen_iff.1 hcl.isOpen_compl z (by simp)
+  have hball : ∀ w ∈ s, w ∈ ball z r → w = z := by
+    intro w hw hwb
+    by_contra hne
+    exact hrs hwb (by simp [hne, hw])
+  have hzΩ : ball z r ∈ 𝓝 z := isOpen_ball.mem_nhds (mem_ball_self hr)
+  have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
+  -- `v = u − c_z/(π(· − z))` is weakly holomorphic on the disc
+  set k : ℂ → ℂ := fun y ↦ c z / ((Real.pi : ℂ) * (y - z)) with hk
+  have hk_li : LocallyIntegrable k := by
+    have : k = (c z / Real.pi) • fun y ↦ (y - z)⁻¹ := by
+      funext y
+      simp only [hk, Pi.smul_apply, smul_eq_mul, div_eq_mul_inv, mul_inv]
+      ring
+    rw [this]
+    exact (locallyIntegrable_inv_sub z).smul _
+  have hweak : ∀ α : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) α → HasCompactSupport α →
+      tsupport α ⊆ ball z r → ∫ y, (u - k) y * dbar α y = 0 := by
+    intro α hα hαc hαs
+    have hα1 := contDiff_one_of_top hα
+    have i1 := integrable_mul_dbar_of_locallyIntegrableOn (hu.1.locallyIntegrableOn _) hα1 hαc hαs
+    have i2 := integrable_mul_dbar_of_locallyIntegrableOn (hk_li.locallyIntegrableOn _) hα1 hαc hαs
+    have e1 := integral_mul_dbar_eq_of_finMeasure hu hα hαc hz
+      (fun w hw hwα ↦ hball w hw (hαs hwα))
+    have e2 := integral_holo_mul_dbar_div isOpen_ball (mem_ball_self hr)
+      (differentiableOn_const (c z)) hα hαc hαs
+    have e2' : ∫ y, k y * dbar α y = -(c z * α z) := by
+      rw [← e2]
+      refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
+      simp only [hk, div_eq_mul_inv]
+      ring
+    simp only [Pi.sub_apply, sub_mul]
+    rw [integral_sub i1 i2, e1, e2']
+    ring
+  obtain ⟨g, hg, hae⟩ := weyl_dbar isOpen_ball ((hu.1.sub hk_li).locallyIntegrableOn _) hweak
+  -- `v = g` pointwise on the punctured disc
+  have hsubO : ball z r \ {z} ⊆ (s : Set ℂ)ᶜ := by
+    rintro y ⟨hyb, hyz⟩ hys
+    exact hyz (hball y hys hyb)
+  have hv_cont : ContinuousOn (u - k) (ball z r \ {z}) := by
+    refine (hud.continuousOn.mono hsubO).sub (ContinuousOn.div continuousOn_const
+      (by fun_prop) ?_)
+    rintro y ⟨-, hyz⟩
+    exact mul_ne_zero hπ (sub_ne_zero.2 hyz)
+  have heq : EqOn (u - k) g (ball z r \ {z}) :=
+    Measure.eqOn_open_of_ae_eq (ae_restrict_of_ae_restrict_of_subset sdiff_subset hae)
+      (isOpen_ball.sdiff isClosed_singleton) hv_cont (hg.continuousOn.mono sdiff_subset)
+  -- `f = H g + (c_z/π) dslope H z` on the disc
+  set G : ℂ → ℂ := fun y ↦ H y * g y + (c z / Real.pi) * dslope H z y with hG
+  have hGd : DifferentiableOn ℂ G (ball z r) :=
+    (hH.differentiableOn.mul hg).add
+      (((differentiableOn_dslope hzΩ).2 hH.differentiableOn).const_mul _)
+  have hfG : EqOn (finInterp H u (s : Set ℂ) a) G (ball z r) := by
+    intro y hy
+    by_cases hyz : y = z
+    · subst hyz
+      simp only [finInterp, Finset.mem_coe, hz, ↓reduceIte, hG, dslope_same, hHs y hz,
+        zero_mul, zero_add]
+      have := hc y hz
+      field_simp
+      linear_combination -this
+    · have hys : y ∉ (s : Set ℂ) := hsubO ⟨hy, hyz⟩
+      have hyz' : y - z ≠ 0 := sub_ne_zero.2 hyz
+      simp only [finInterp, hys, ↓reduceIte, hG]
+      rw [dslope_of_ne _ hyz, slope_def_field, hHs z hz, sub_zero]
+      have := heq ⟨hy, hyz⟩
+      simp only [Pi.sub_apply, hk] at this
+      rw [← this]
+      field_simp
+      ring
+  exact (hGd.differentiableAt hzΩ).congr_of_eventuallyEq (eventuallyEq_of_mem hzΩ hfG)
 
 /-- **`|H(x)| ≤ L |x − λ|` near a zero** (`|Im λ| ≤ 1`, `x ∈ ℝ`), from the Cauchy estimate
 `|H'| ≤ C e^{τ'} e^{τ'|Im|}` (M02 `MemBernstein.norm_deriv_le`) on the segment `[λ, x]`. -/
