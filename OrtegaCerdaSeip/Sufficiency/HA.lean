@@ -258,14 +258,209 @@ theorem exists_perturbation (Γ : Set ℝ) {Λ : Set ℂ} (hsep : IsSeparated Λ
   choose δ hδ using key
   exact ⟨δ, d, hd, fun t ↦ (hδ t).1, fun γ _ w hw ↦ (hδ γ).2 w hw⟩
 
+/-! ### Indexing `Γ` and `Γ̃` by `ℤ` -/
+
+/-- `γ̃_j = γ_j + iδ(γ_j)`, `γ_j = multBary m j`. -/
+def pertPt (m δ : ℝ → ℝ) (j : ℤ) : ℂ :=
+  (multBary m j : ℂ) + (δ (multBary m j) : ℂ) * I
+
+theorem pertPt_re (m δ : ℝ → ℝ) (j : ℤ) : (pertPt m δ j).re = multBary m j := by
+  simp [pertPt]
+
+theorem perturbedGammaC_eq_range (m δ : ℝ → ℝ) :
+    perturbedGammaC m δ = range (pertPt m δ) := by
+  simp only [perturbedGammaC, multGamma, ← range_comp]
+  rfl
+
+theorem multGammaC_eq_range (m : ℝ → ℝ) :
+    multGammaC m = range fun j : ℤ ↦ (multBary m j : ℂ) := by
+  simp only [multGammaC, multGamma, ← range_comp]
+  rfl
+
+theorem injective_pertPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (δ : ℝ → ℝ) :
+    Function.Injective (pertPt m δ) := fun j k h ↦ by
+  have := congrArg Complex.re h
+  rw [pertPt_re, pertPt_re] at this
+  exact (strictMono_multBary hw).injective this
+
+theorem injective_ofReal_multBary {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
+    Function.Injective fun j : ℤ ↦ (multBary m j : ℂ) := fun _ _ h ↦
+  (strictMono_multBary hw).injective (Complex.ofReal_injective h)
+
+theorem multBary_ne_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+    multBary m j ≠ 0 := fun h ↦ zero_notMem_multGamma hw ⟨j, h⟩
+
+theorem pertPt_ne_zero {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (δ : ℝ → ℝ) (j : ℤ) :
+    pertPt m δ j ≠ 0 := fun h ↦ multBary_ne_zero hw j (by rw [← pertPt_re m δ, h, zero_re])
+
+theorem abs_multBary_le_norm_pertPt (m δ : ℝ → ℝ) (j : ℤ) :
+    |multBary m j| ≤ ‖pertPt m δ j‖ := by
+  rw [← pertPt_re m δ j]
+  exact Complex.abs_re_le_norm _
+
+/-- `log|γ̃_j| − log|γ_j| ≤ δ²/(2γ_j²) ≤ γ_j⁻²/8`, and it is `≥ 0`. -/
+theorem log_norm_pertPt_sub_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (j : ℤ) :
+    0 ≤ Real.log ‖pertPt m δ j‖ - Real.log ‖(multBary m j : ℂ)‖ ∧
+      Real.log ‖pertPt m δ j‖ - Real.log ‖(multBary m j : ℂ)‖ ≤ 1 / 8 * (multBary m j)⁻¹ ^ 2 := by
+  have hγ := multBary_ne_zero hw j
+  have hγpos : 0 < |multBary m j| := abs_pos.mpr hγ
+  have hle := abs_multBary_le_norm_pertPt m δ j
+  rw [Complex.norm_real, Real.norm_eq_abs]
+  refine ⟨sub_nonneg.mpr (Real.log_le_log hγpos hle), ?_⟩
+  have hp : 0 < ‖pertPt m δ j‖ := hγpos.trans_le hle
+  have hsq : ‖pertPt m δ j‖ ^ 2 = multBary m j ^ 2 + δ (multBary m j) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    simp [pertPt]
+    ring
+  rw [← Real.log_div hp.ne' hγpos.ne']
+  have h1 : Real.log (‖pertPt m δ j‖ / |multBary m j|) =
+      Real.log ((‖pertPt m δ j‖ / |multBary m j|) ^ 2) / 2 := by
+    rw [Real.log_pow]; push_cast; ring
+  rw [h1]
+  have h2 : (‖pertPt m δ j‖ / |multBary m j|) ^ 2 = 1 + δ (multBary m j) ^ 2 / multBary m j ^ 2 := by
+    rw [div_pow, hsq, sq_abs]
+    field_simp
+  rw [h2]
+  have h3 := Real.log_le_sub_one_of_pos (x := 1 + δ (multBary m j) ^ 2 / multBary m j ^ 2)
+    (by positivity)
+  have h4 : δ (multBary m j) ^ 2 ≤ 1 / 4 := by
+    have := hδ (multBary m j)
+    have h0 := abs_nonneg (δ (multBary m j))
+    rw [← sq_abs]; nlinarith
+  have h5 : δ (multBary m j) ^ 2 / multBary m j ^ 2 ≤ 1 / 4 * (multBary m j)⁻¹ ^ 2 := by
+    rw [inv_pow, ← div_eq_mul_inv]
+    gcongr
+  linarith
+
 theorem isGenusOneData_perturbedGammaC {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) :
     IsGenusOneData (perturbedGammaC m δ) (fun w ↦ ((w.re⁻¹ : ℝ) : ℂ)) := by
-  sorry
+  have hinj := injective_pertPt hw δ
+  have hsum := summable_multBary_inv_sq hw
+  rw [perturbedGammaC_eq_range]
+  refine ⟨?_, ?_, ?_⟩
+  · rintro ⟨j, hj⟩
+    exact pertPt_ne_zero hw δ j hj
+  · rw [← (Equiv.ofInjective _ hinj).summable_iff]
+    refine hsum.of_nonneg_of_le (fun _ ↦ sq_nonneg _) fun j ↦ ?_
+    simp only [Function.comp_apply, Equiv.ofInjective_apply]
+    have hγpos : 0 < |multBary m j| := abs_pos.mpr (multBary_ne_zero hw j)
+    rw [inv_pow, inv_pow, ← sq_abs (multBary m j)]
+    exact inv_anti₀ (by positivity)
+      (pow_le_pow_left₀ hγpos.le (abs_multBary_le_norm_pertPt m δ j) 2)
+  · rw [← (Equiv.ofInjective _ hinj).summable_iff]
+    refine (hsum.mul_left (1 / 2)).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun j ↦ ?_
+    simp only [Function.comp_apply, Equiv.ofInjective_apply, pertPt_re]
+    have hγ := multBary_ne_zero hw j
+    have hγpos : 0 < |multBary m j| := abs_pos.mpr hγ
+    have hp := pertPt_ne_zero hw δ j
+    have hle := abs_multBary_le_norm_pertPt m δ j
+    have heq : ((multBary m j)⁻¹ : ℝ) - (pertPt m δ j)⁻¹ =
+        (δ (multBary m j) : ℂ) * I / ((multBary m j : ℂ) * pertPt m δ j) := by
+      have hγ' : (multBary m j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hγ
+      push_cast
+      field_simp
+      simp [pertPt]
+    rw [heq, norm_div, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
+      Complex.norm_I, mul_one, Real.norm_eq_abs, Real.norm_eq_abs]
+    rw [div_le_iff₀ (by positivity)]
+    have h1 : (multBary m j)⁻¹ ^ 2 * (|multBary m j| * ‖pertPt m δ j‖) ≥ 1 := by
+      rw [inv_pow, ← sq_abs (multBary m j), ge_iff_le, ← div_eq_inv_mul,
+        le_div_iff₀ (by positivity), one_mul, sq]
+      exact mul_le_mul_of_nonneg_left hle (abs_nonneg _)
+    have h2 := hδ (multBary m j)
+    nlinarith
 
 theorem differentiable_perturbedF {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (C : ℝ) : Differentiable ℂ (perturbedF m C δ) := by
-  sorry
+  have h := differentiable_canonicalProd (isGenusOneData_perturbedGammaC hw hδ)
+  unfold perturbedF
+  fun_prop
+
+/-- Reindexing a canonical product over `range f` by `ℤ`. -/
+theorem hasProd_canonicalProd_range {f : ℤ → ℂ} (hf : Function.Injective f) {c : ℂ → ℂ}
+    (h : IsGenusOneData (range f) c) (z : ℂ) :
+    HasProd (fun j ↦ genusOneFactor (f j) (c (f j)) z) (canonicalProd (range f) c z) := by
+  have := (multipliable_genusOneFactor h z).hasProd
+  rw [← (Equiv.ofInjective f hf).hasProd_iff] at this
+  exact this
+
+/-- Reindexing `log|P(z)|` over `range f` by `ℤ`. -/
+theorem hasSum_log_norm_canonicalProd_range {f : ℤ → ℂ} (hf : Function.Injective f)
+    {c : ℂ → ℂ} (h : IsGenusOneData (range f) c) {z : ℂ} (hz : z ∉ range f) :
+    HasSum (fun j ↦ Real.log ‖1 - z / f j‖ + (z * c (f j)).re)
+      (Real.log ‖canonicalProd (range f) c z‖) := by
+  have := hasSum_log_norm_canonicalProd h hz
+  rw [← (Equiv.ofInjective f hf).hasSum_iff] at this
+  exact this
+
+/-- `(1 − z/γ̃)/(1 − z/γ) − 1 = z(γ̃ − γ)/(γ̃(γ − z))`, of modulus `≤ |z| γ⁻²` once
+`|γ| > 2|z| + 1`. -/
+theorem norm_pert_ratio_sub_one_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) {z : ℂ} {j : ℤ}
+    (hj : 2 * ‖z‖ + 1 < |multBary m j|) :
+    ‖(1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)) - 1‖ ≤
+      ‖z‖ * (multBary m j)⁻¹ ^ 2 := by
+  have hγ := multBary_ne_zero hw j
+  have hγ' : (multBary m j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hγ
+  have hp := pertPt_ne_zero hw δ j
+  have hle := abs_multBary_le_norm_pertPt m δ j
+  have hγz : ‖(multBary m j : ℂ) - z‖ ≥ |multBary m j| / 2 := by
+    have := norm_sub_norm_le (multBary m j : ℂ) z
+    rw [Complex.norm_real, Real.norm_eq_abs] at this
+    linarith
+  have hγz0 : (multBary m j : ℂ) - z ≠ 0 := by
+    intro h0; rw [h0, norm_zero] at hγz; linarith [abs_pos.mpr hγ]
+  have hz1 : 1 - z / (multBary m j : ℂ) ≠ 0 := by
+    rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq hγ']
+    exact fun h ↦ hγz0 (by rw [h, sub_self])
+  have heq : (1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)) - 1 =
+      z * ((δ (multBary m j) : ℂ) * I) / (pertPt m δ j * ((multBary m j : ℂ) - z)) := by
+    have hpγ : pertPt m δ j - (multBary m j : ℂ) = (δ (multBary m j) : ℂ) * I := by
+      simp [pertPt]
+    rw [← hpγ]
+    field_simp
+    ring
+  rw [heq, norm_div, norm_mul, norm_mul, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
+    Real.norm_eq_abs]
+  have hγpos : 0 < |multBary m j| := abs_pos.mpr hγ
+  have hden : |multBary m j| ^ 2 / 2 ≤ ‖pertPt m δ j‖ * ‖(multBary m j : ℂ) - z‖ := by
+    calc |multBary m j| ^ 2 / 2 = |multBary m j| * (|multBary m j| / 2) := by ring
+      _ ≤ _ := mul_le_mul hle hγz (by positivity) (norm_nonneg _)
+  rw [div_le_iff₀ (by positivity)]
+  have hu : (multBary m j)⁻¹ ^ 2 * |multBary m j| ^ 2 = 1 := by
+    rw [sq_abs, ← mul_pow, inv_mul_cancel₀ hγ, one_pow]
+  have h1 := hδ (multBary m j)
+  have h2 : 0 ≤ (multBary m j)⁻¹ ^ 2 := sq_nonneg _
+  have h3 := norm_nonneg z
+  have h4 : ‖z‖ * (multBary m j)⁻¹ ^ 2 * (|multBary m j| ^ 2 / 2) ≤
+      ‖z‖ * (multBary m j)⁻¹ ^ 2 * (‖pertPt m δ j‖ * ‖(multBary m j : ℂ) - z‖) :=
+    mul_le_mul_of_nonneg_left hden (by positivity)
+  have h5 : ‖z‖ * (multBary m j)⁻¹ ^ 2 * (|multBary m j| ^ 2 / 2) = ‖z‖ / 2 := by
+    rw [mul_assoc, ← mul_div_assoc, hu]
+    ring
+  nlinarith [abs_nonneg (δ (multBary m j))]
+
+/-- The ratios `(1 − z/γ̃_j)/(1 − z/γ_j)` form an absolutely convergent product. -/
+theorem multipliable_pert_ratio {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (z : ℂ) :
+    Multipliable fun j : ℤ ↦ (1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)) := by
+  have hsum := summable_multBary_inv_sq hw
+  have hev : ∀ᶠ j in cofinite, 2 * ‖z‖ + 1 < |multBary m j| := by
+    have h0 : (0 : ℝ) < (2 * ‖z‖ + 1) ^ 2 := by positivity
+    filter_upwards [hsum.tendsto_cofinite_zero.eventually (gt_mem_nhds (inv_pos.mpr h0))]
+      with j hj
+    have hγ := multBary_ne_zero hw j
+    rw [inv_pow, inv_lt_inv₀ (by positivity) h0, ← sq_abs (multBary m j)] at hj
+    exact lt_of_pow_lt_pow_left₀ 2 (abs_nonneg _) hj
+  have hs : Summable fun j : ℤ ↦
+      ‖(1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)) - 1‖ := by
+    refine Summable.of_norm_bounded_eventually (hsum.mul_left ‖z‖) ?_
+    filter_upwards [hev] with j hj
+    rw [norm_norm]
+    exact norm_pert_ratio_sub_one_le hw hδ hj
+  simpa using multipliable_one_add_of_summable hs
 
 /-- The paper's formula `F̃ = F ∏_{γ ∈ Γ} (1 − z/(γ + iδ_γ))/(1 − z/γ)` off `Γ`; the product
 converges absolutely (each factor is `1 + O(|z|/γ²)`, NOTEBOOK N-05). -/
@@ -273,7 +468,38 @@ theorem perturbedF_eq_mul_tprod {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight
     {δ : ℝ → ℝ} (hδ : ∀ t, |δ t| ≤ 1 / 2) (C : ℝ) {z : ℂ} (hz : z ∉ multGammaC m) :
     perturbedF m C δ z = multF m C z *
       ∏' γ : multGamma m, (1 - z / (((γ : ℝ) : ℂ) + (δ γ : ℂ) * I)) / (1 - z / ((γ : ℝ) : ℂ)) := by
-  sorry
+  have hg := isGenusOneData_perturbedGammaC hw hδ
+  have hg0 := isGenusOneData_multGammaC hw
+  rw [perturbedGammaC_eq_range] at hg
+  rw [multGammaC_eq_range] at hg0 hz
+  have hzγ : ∀ j : ℤ, z ≠ (multBary m j : ℂ) := fun j h ↦ hz ⟨j, h.symm⟩
+  -- the product of the ratios, indexed by `ℤ`
+  have hprod : ∏' γ : multGamma m,
+      (1 - z / (((γ : ℝ) : ℂ) + (δ γ : ℂ) * I)) / (1 - z / ((γ : ℝ) : ℂ)) =
+      ∏' j : ℤ, (1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)) :=
+    ((Equiv.ofInjective _ (strictMono_multBary hw).injective).tprod_eq
+      (fun γ : multGamma m ↦
+        (1 - z / (((γ : ℝ) : ℂ) + (δ γ : ℂ) * I)) / (1 - z / ((γ : ℝ) : ℂ)))).symm
+  rw [hprod]
+  have h1 := hasProd_canonicalProd_range (injective_pertPt hw δ) hg z
+  have h2 := hasProd_canonicalProd_range (injective_ofReal_multBary hw) hg0 z
+  have h3 := (multipliable_pert_ratio hw hδ z).hasProd
+  have h4 := h2.mul h3
+  have hfun : (fun j : ℤ ↦ genusOneFactor (multBary m j : ℂ) (multBary m j : ℂ)⁻¹ z *
+      ((1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)))) =
+      fun j ↦ genusOneFactor (pertPt m δ j) ((((pertPt m δ j).re)⁻¹ : ℝ) : ℂ) z := by
+    funext j
+    have hγ' : (multBary m j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (multBary_ne_zero hw j)
+    have hz1 : 1 - z / (multBary m j : ℂ) ≠ 0 := by
+      rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq hγ']
+      exact hzγ j
+    simp only [genusOneFactor, pertPt_re]
+    push_cast
+    field_simp
+    exact mul_div_cancel_left₀ _ (sub_ne_zero.mpr (hzγ j).symm)
+  rw [hfun] at h4
+  unfold perturbedF multF
+  rw [perturbedGammaC_eq_range, multGammaC_eq_range, h1.unique h4, mul_assoc]
 
 /-- **Estimate (2)–(3) for `F̃`**: `log|F̃(z)| − U(z) = log min(1, dist(z, Γ̃)) + O(1)` off
 `Γ ∪ Γ̃` (from `multF_estimate_two`, `log_norm_multF_sub_multU_eq_multG`, `norm_multG_le` and a
