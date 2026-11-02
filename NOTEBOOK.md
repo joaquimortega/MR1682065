@@ -140,8 +140,8 @@ With `σ(z, w) = |z−w|/(1+|z−w̄|)` the restriction is unnecessary. The ineq
 
 Confirmed by referee rv2, who also gives a proof with constant `3e^{2τ}` using only the Cauchy estimate on discs of radius `1 + Im ζ` and the mean value inequality. (An earlier version of this entry called the condition vacuous. That rested on a misreading of `σ` from a low-resolution render: the denominator is `1 + |z − ζ̄|`, not `1 + |z − ζ|`.)
 
-### N-11 (G, remark: outside the scope of the formalization) — p. 413: sufficiency in Theorem 2 is omitted
-"We omit this part of the proof because it is in essence identical to Beurling's proof for real sequences." Not formalized.
+### N-11 (G, superseded by N-42) — p. 413: sufficiency in Theorem 2 is omitted
+"We omit this part of the proof because it is in essence identical to Beurling's proof for real sequences." Not formalized in v1.0. Phase 2 proves it (N-42).
 
 ### N-13 (T, confirmed by referee rv2) — p. 412: the sampling inequality
 The display has `e^{−τ|Im|}` on the left; it should be `e^{−τ|Im z|}`.
@@ -167,10 +167,12 @@ The contradiction argument becomes a quantitative counting bound: for every samp
 
 ## §2: necessity in Theorem 1
 
-### N-12 (G, confirmed by referee rv3) — p. 403: Beurling's Lemmas 1 and 2 are stated without proof
+### N-12 (G, confirmed by referee rv3; caveat resolved in phase 2, N-40) — p. 403: Beurling's Lemmas 1 and 2 are stated without proof
 Lemma 1 is elementary: add `(a_x − f(x)) φ/φ(x)` to an interpolant on `Λ`. It is proved here (`beurling_lemma1`).
 
 Lemma 2 is used as the hypothesis `BeurlingLemma2`. In [B] the lemmas concern real sequences; the paper uses them for complex `Λ` without comment. **Caveat (referee rv3):** nothing in this project shows that `BeurlingLemma2`, the complex version, is true; the obvious derivations are circular. If it were false, `theorem1` and `theorem1_necessity_density` would hold vacuously, and comparator would still accept them. By contrast `BeurlingStability` is implied by Theorem 2 of the paper, so it is not vacuous if the paper is right.
+
+**Resolved (phase 2).** Both `BeurlingLemma2` and `BeurlingStability` are now proved for complex sequences (`beurling_lemma2`, `beurling_stability`; N-40, N-41). `theorem1` and `theorem1_necessity_density` no longer take the hypothesis; the conditional versions are kept as `theorem1_of_beurlingLemma2` and `theorem1_necessity_density_of_beurlingLemma2`.
 
 ### N-29 (T, confirmed by referee rv3) — p. 403: two misprints in the restriction to `H^∞`
 - `f = g e^{irz}` should be `f = g e^{iτz}`.
@@ -193,6 +195,59 @@ The pointwise bound `2(1 − |Im z|/s)⁺` integrated in `s` gives `2A − 2(log
 
 ### N-34 (T, confirmed by referee rv3) — p. 404: subscripts
 In `n_Λ(x, s)`, `m_Λ(x, s)` and `μ_Λ`, the subscript is `Λ` (the sequence), not the strip width `A`. The two letters look alike in print; checked at 300 dpi.
+
+---
+
+## Phase 2: Beurling's results for complex sequences
+
+Source for this section: A. Beurling, *Collected Works*, vol. 2 (Birkhäuser 1989), Mittag-Leffler lectures 1977–78:
+- Ch. IV, "Balayage of Fourier–Stieltjes transforms" (pp. 341–350);
+- Ch. V, "Interpolation for an interval on ℝ¹" (pp. 351–365).
+
+The paper's reference "[B, pp. 351–365]" is Ch. V. Its "Lemma 2 [B, p. 353]" is Beurling's Lemma 5, and its "[B, Theorem 4, p. 345]" is Ch. IV, Theorem 4. Beurling treats real sequences only.
+
+### N-40 (G, confirmed by the formalization and referee rv5) — p. 403: Beurling's Lemma 2 holds for complex sequences
+The paper applies Beurling's Lemma 2 to complex `Λ` without comment. In v1.0 it was the hypothesis `BeurlingLemma2`, with the caveat of N-12. It is now proved (`beurling_lemma2`, M18) by Beurling's argument.
+- **Lemma 1.** `K₀` is lower semicontinuous under weak limits of translates.
+- **Lemma 3.** An interpolating set is not a uniqueness set, so `ρ(x, Λ) > 0` off `Λ`.
+- **Lemma 4.** Adding a point; this is `beurling_lemma1`.
+- **Lemma 5.** Contradiction along a weak limit.
+
+One step does not transfer verbatim. Beurling's Lemma 3 shows that an interpolating uniqueness set would be sampling ("balayage possible"), and that sampling survives the removal of one point. For the second claim he uses his density characterization of sampling (Ch. IV, Theorem 5), and its complex analogue is exactly what the paper leaves out. Here that step comes from the stability theorem (N-41) instead.
+- The function `T(z) = csinc(δ(z−x₁))(z−w₁)/(x₁−w₁)` of type `δ` vanishes at the removed point.
+- Sampling for `𝓑_{τ+δ}`, applied to `fT`, controls `f(x₁)` by the values of `f` on `Λ∖{w₁}` (`IsSamplingConst.diff_singleton`).
+
+The interpolation half of Beurling's theory therefore rests on the sampling half, as in [B].
+
+### N-41 (G/S, confirmed by the formalization and referee rv5) — p. 413: Beurling's stability theorem holds for complex sequences, and Hahn–Banach replaces balayage
+The paper quotes the complex version of [B, Ch. IV, Thm 4] (`BeurlingStability`). It is now proved (`beurling_stability`, M17).
+
+Beurling's proof uses three ingredients for real sequences:
+- a duality between sampling and *balayage* of Fourier–Stieltjes transforms;
+- conditions (α) and (β), the latter spectral synthesis for an interval;
+- weak* limits of the balayage measures.
+
+None of this is in Mathlib. For complex points the "measures" would also involve Poisson kernels. The proof only needs a much weaker fact:
+
+  *if `Λ` is sampling with constant `C`, then `f ↦ f(x₀)` is represented on the decaying functions of `𝓑_τ` (those with `|f(z)|e^{-τ|Im z|} → 0`) by an `ℓ¹(Λ)` vector of norm `≤ C`.*
+
+This is Hahn–Banach on `ℓ^∞(Λ)`, with no Fourier analysis at all. The approximants `f((1−1/j)z)·csinc(τz/2j)²` are decaying and converge boundedly to `f`, so a representation on a weak limit `Λ*` extends to all of `𝓑_τ` by dominated convergence. Hence `Λ*` is sampling with the same constant (Beurling's Ch. IV, Theorem 1).
+
+**Order of limits.** The weak limit is taken first, then `j → ∞` with the coefficients fixed. Suprema cannot replace the linear representation: `f_j` and `f` differ on `Λ*` at distance `≈ j`.
+
+Stability then follows exactly as in [B]. If it failed, normal families along an ultrafilter would produce a nonzero `g ∈ 𝓑_τ` vanishing on a weak limit of translates.
+
+Referee rv5 also found a shorter route, and the code uses it (`isDecayingSamplingConst_ulimSet`, I-18). For decaying `f` the sampling inequality passes directly to weak limits, by W2 and the Lipschitz bound. Hahn–Banach is then needed only once, on the limit set.
+
+### N-42 (G, confirmed by the formalization) — p. 413: the omitted sufficiency in Theorem 2 (supersedes N-11)
+"We omit this part of the proof because it is in essence identical to Beurling's proof for real sequences." Confirmed: it is now proved (`theorem2_sufficiency`, M19) by Beurling's Ch. IV, Theorem 3 (⇐) and Theorem 5.
+- If `Λ' ⊆ Λ` is separated with `D⁻(Λ') > τ/π` and `Λ'` is not sampling, normal families give a nonzero `g ∈ 𝓑_τ` vanishing on a weak limit `Λ*` of translates of `Λ'`.
+- `Λ*` inherits the lower rectangle counts (heights grow by 1, widths shrink by 1).
+- Jensen's formula on discs centred on `ℝ` then forces `g ≡ 0`.
+
+For complex sets the only change is the counting. Points in `rect(x−(ρ−A), 2(ρ−A), A) ⊆ D̄(x, ρ)` are counted, and Jensen's sum is bounded below by geometric layering, `log(R/ρ) ≥ log(1/q)·#{k ≤ N : ρ ≤ Rq^k}`. With `q = 1 − ε`, `q^N < ε`, this gives the sharp constant `2dR(1 − O(ε))` against `2τR/π`.
+
+`theorem2` now states the full equivalence.
 
 ---
 
@@ -327,3 +382,16 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
   - `gcongr` can split `a + b ≤ (a + b) + c` wrongly.
   - `field_simp`, `nlinarith` and `ring` time out with many `set` variables in scope; use `clear_value` or move the inequality to a lemma.
 
+### I-18 — Phase 2 (M16–M19): techniques and pitfalls
+- **Weak limits as ultrafilter limit sets.** `ulimSet 𝒰 Λ = {z | ∀ ε > 0, ∀ᶠ i in 𝒰, ∃ λ ∈ Λ i, |λ − z| < ε}`. With `IsCompact.ultrafilter_le_nhds'` this avoids subsequence extraction and any topology on closed sets.
+  - W2 (no stray points), separation of the limit, and the lower semicontinuity of the interpolation constant are each short.
+  - Normal families along the same ultrafilter (`MemBernstein.exists_tendstoLocallyUniformly`) match the set limits.
+- **Stability, §3 route.** The code follows referee rv5:
+  1. `isDecayingSamplingConst_ulimSet`: for decaying `f`, the sampling bound passes to the limit set by suprema. This needs no separation and no Hahn–Banach.
+  2. `exists_coeff_of_submodule`: Hahn–Banach applied once, on the limit set, over `decayingSubmodule`.
+  3. `decayApprox`, then `tendsto_tsum_of_dominated_convergence`.
+
+  The blueprint's route through "partners" and limit coefficients is correct but longer.
+- **Constants.** The project's Lipschitz bound for `|f|e^{-τ|Im|}` is `e^{2τ} sup_ℝ|f|`, not the sharp Bernstein constant `τ sup|f|`. The blueprint's `η = 1/(4τ)` in "removing a point" was wrong for `τ < 1` (rv5). The code uses `η = e^{-2τ}/4`.
+- **Dividing out zeros.** `MemBernstein.dslope_mem`, then `HasFPowerSeriesAt.eq_pow_order_mul_iterate_dslope` and `iterate_dslope_fslope_ne_zero` for zeros of higher order. A lemma named `MemBernstein.dslope` would shadow `dslope` inside its own proof.
+- **Empty sets.** `IsInterpolatingWithConst τ ∅ K ↔ K = 0`, because the data bound `M` may be negative. `isInterpolatingWithConst_ulimSet` therefore assumes the limit set is nonempty, and M18 treats an empty limit separately.

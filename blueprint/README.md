@@ -25,26 +25,30 @@ This follows the workflow of the companion projects:
 
 **Status (2026-11-02):** all modules M01–M15 are proved; the repository contains no `sorry`, `axiom` or `native_decide`. The eleven main results depend only on `propext`, `Classical.choice` and `Quot.sound` and are checked by comparator (`comparator/README.md`). The statements were frozen after four independent referee reviews (`reviews/rv1`–`rv4`; git tags `reviewed-wave1`, `reviewed-m09-m11`, `reviewed-m12-m14`) and did not change during the implementation (`scripts/check_statements.py`). Where the formal proofs deviate from the blueprint, the module docs record it in their "Implementation notes" sections.
 
+**Phase 2 (2026-11-02):** modules M16–M19 (`PHASE2.md`) prove Beurling's Lemma 2 and his stability theorem for complex sequences, and the sufficiency half of Theorem 2. The external hypotheses are gone, and the main statements grow from 11 to 18 (the conditional versions are kept under `_of_…` names). The blueprints were refereed before and during implementation (`reviews/rv5_*`). Comparator accepts all 18.
+
 ## 1. What is formalized
 
 | Paper | Content | Lean (namespace `OCS`) | Module | External hypotheses |
 |---|---|---|---|---|
-| Thm 1 (p. 401) | interpolating ⟺ separated + two-sided Carleson + `D⁺ < τ/π` | `theorem1` | M15 | `BeurlingLemma2` (for necessity of `D⁺`) |
+| Thm 1 (p. 401) | interpolating ⟺ separated + two-sided Carleson + `D⁺ < τ/π` | `theorem1` (paper's route: `theorem1_of_beurlingLemma2`) | M15 | none (v1.0: `BeurlingLemma2`) |
 | Thm 1, ⇐ (§§3–4) | sufficiency | `theorem1_sufficiency` | M14 | none |
 | Thm 1, ⇒ (§2, p. 403) | separation + Carleson | `theorem1_necessity_separated_carleson` | M10 | none (Carleson's theorem, *easy half*, is proved) |
-| Thm 1, ⇒ (§2, pp. 403–405) | `D⁺(Λ) < τ/π` | `theorem1_necessity_density` | M11 | `BeurlingLemma2` |
+| Thm 1, ⇒ (§2, pp. 403–405) | `D⁺(Λ) < τ/π` | `theorem1_necessity_density` (M18); paper's route `theorem1_necessity_density_of_beurlingLemma2` (M11) | M11, M18 | none |
 | Lemma 1 (p. 403, Beurling) | `K(Λ ∪ {x}) ≤ (1 + 2K(Λ))/ρ(x,Λ)` | `beurling_lemma1` | M09 | none |
+| Lemma 2 (p. 403, Beurling) | `ρ(x, Λ) ≥ C(δ, k, τ)`, complex `Λ` | `beurling_lemma2` | M18 | none |
 | Lemma 3 (p. 405) | multiplier lemma | `lemma3` | M07 | none |
 | Lemma 4 (p. 409) | `∂̄u = μ` with uniform bounds on `ℝ` | `lemma4` | M05 | none (Jones' formula is proved, M04) |
 | Lemma 4, as quoted in MR1949832 | `OC.TheoremOCS` (verbatim copy) | `theoremOCS` | M05 | none |
 | Lemma 5 (p. 413) | sampling ⇒ separated sampling subsequence | `lemma5` | M08 | none |
+| Thm 2 (p. 413) | sampling ⟺ separated `Λ' ⊆ Λ` with `D⁻(Λ') > τ/π` | `theorem2` | M15 | none |
 | Thm 2, ⇒ (§6) | `D⁻(Λ') ≥ τ/π` | `theorem2_necessity_le` | M08 | none |
-| Thm 2, ⇒ (§6) | `D⁻(Λ') > τ/π`, as printed | `theorem2_necessity` | M08 | `BeurlingStability` (the paper's complex-sequence form of [B, Thm 4]) |
+| Thm 2, ⇒ (§6) | `D⁻(Λ') > τ/π`, as printed | `theorem2_necessity` (M17); paper's route `theorem2_necessity_of_beurlingStability` (M08) | M08, M17 | none |
+| Thm 2, ⇐ (omitted, p. 413) | sufficiency | `theorem2_sufficiency` | M19 | none |
+| [B, Thm 4] (p. 413) | stability, complex `Λ` | `beurling_stability` | M17 | none |
 
 **Not formalized.**
-- The sufficiency half of Theorem 2: the paper omits its proof ("in essence identical to Beurling's proof", p. 413).
 - §5, the second proof of sufficiency via Earl's interpolating Blaschke products. It is an alternative to §4 and relies on Earl's theorem [E], [G pp. 308–313].
-- Beurling's Lemma 2 and stability theorem [B, Thm 4]: quoted without proof. They enter as the explicit `Prop`s `BeurlingLemma2` and `BeurlingStability` (`Defs.lean`), never as axioms. Each `Prop` is implied by the source statement (M00 §3).
 
 ## 2. Global design decisions
 
@@ -75,7 +79,11 @@ This follows the workflow of the companion projects:
 | M12 | `M12_Potentials.md` | `Sufficiency/Potentials.lean` | `U_1(z) = π|Im z|`; Poisson identities; `Φ = log|F_A/B^±|` against `U_m` | pp. 407–408 | P4 |
 | M13 | `M13_HA.md` | `Sufficiency/HA.lean` | the function `H_A`: averaged `m_R`, `G = F F_A`, estimate (5), perturbation of `Γ`, `|H_A|`, `|H_A'(λ_k)|` | pp. 407–408 | P4 |
 | M14 | `M14_Sufficiency.md` | `Sufficiency/Theorem1.lean` | finite subsequences via Lemma 4 and Amar's extension; normal-family limit; `theorem1_sufficiency` | p. 410 | P4 |
-| M15 | — | `Main.lean` | `theorem1` and re-exports | — | P4 |
+| M15 | — | `Main.lean` | `theorem1`, `theorem2` and re-exports | — | P4 |
+| M16 | `M16_WeakLimits.md` | `Beurling/WeakLimits.lean` | ultrafilter weak limits of translates; normal-family extraction; `K₀` l.s.c.; counting | [B] IV §1, V Lemma 1 | phase 2 |
+| M17 | `M17_Stability.md` | `Beurling/Representation.lean`, `Beurling/Stability.lean` | Hahn–Banach representation; sampling constant l.s.c.; `beurling_stability`; removing a point; `theorem2_necessity` | [B] IV Thms 1, 4; p. 413 | phase 2 |
+| M18 | `M18_Lemma2.md` | `Beurling/Lemma2.lean` | interpolating ⇒ not a uniqueness set; `ρ > 0`; `beurling_lemma2`; `theorem1_necessity_density` | [B] V Lemmas 3–5; p. 403 | phase 2 |
+| M19 | `M19_SamplingSufficiency.md` | `Sampling/Sufficiency.lean` | Jensen uniqueness for `D⁻ > τ/π`; `theorem2_sufficiency` | [B] IV Thms 3, 5; p. 413 | phase 2 |
 
 ### Dependency graph
 
@@ -87,7 +95,8 @@ M00 ── M01 ─┬─ M02 ─┬─ M08 (Lemma 5, Thm 2 ⇒)
             │       └─ M07 (Lemma 3) ◄─ M06
             └─ M06 ── M12 ── M13 ◄─ M07
                               M14 ◄─ M13 M05 M02 M09
-                              M15 ◄─ M14 M10 M11
+                              M15 ◄─ M14 M10 M11 M17 M18 M19
+phase 2:  M16 ◄─ M02 M08 M09 M10      M17 ◄─ M16 M08      M18 ◄─ M16 M17 M09 M11      M19 ◄─ M16 M11
 ```
 
 **Priority.** P1 (M01–M05) comes first, since it is what MR1949832 needs. Then P2: Lemma 3 and Theorem 2. Then P3: the necessity in Theorem 1. Then P4: the sufficiency in Theorem 1.

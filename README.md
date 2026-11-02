@@ -4,7 +4,7 @@ A Lean 4 / Mathlib formalization of
 
 > J. Ortega-Cerdà, K. Seip, *Multipliers for entire functions and an interpolation problem of Beurling*, J. Funct. Anal. **162** (1999), 400–415. [doi:10.1006/jfan.1998.3357](https://doi.org/10.1006/jfan.1998.3357), MR1682065.
 
-Page references ("p. 405") are to the journal pagination. The PDF used during the work is not included in this repository.
+Page references ("p. 405") are to the journal pagination. The PDF used during the work, and Beurling's *Collected Works* vol. 2 ([B], the source for phase 2), are not included in this repository.
 
 ## What the paper proves
 
@@ -23,49 +23,60 @@ The necessity of the conditions follows from Carleson's interpolation theorem fo
 
 **Sampling sequences.** `Λ` is *sampling* if `sup_ℂ |f| e^{-τ|Im z|} ≲ sup_Λ |f(λ)| e^{-τ|Im λ|}` for all `f ∈ 𝓑_τ`. The paper characterizes these as well (**Theorem 2**): `Λ` is sampling if and only if it contains a separated subsequence whose lower uniform density exceeds `τ/π`. The paper proves the necessity and omits the sufficiency, which follows Beurling's real-line argument.
 
+**Beurling's results for complex sequences.** The paper quotes two results of Beurling, proved in [B] for real sequences, and applies them to complex sequences without proof:
+- *Lemma 2*: a uniform lower bound for `ρ(x, Λ)`, the size at `x` of functions vanishing on `Λ`;
+- the *stability theorem*: a sampling sequence for `𝓑_τ` is also sampling for `𝓑_{τ+δ}`.
+
+Both are proved here for complex sequences, following Beurling's Mittag-Leffler lectures (*Collected Works*, vol. 2, Ch. IV–V) with one new ingredient. Beurling's duality between sampling and balayage of Fourier–Stieltjes transforms is replaced by a Hahn–Banach representation of point evaluations on the decaying functions of `𝓑_τ`. This makes every result above unconditional.
+
 ## Status
 
-**All eleven main results are proved**, with no `sorry`. They depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`, and are checked by [comparator](https://github.com/leanprover/comparator) against the self-contained statement file `OCSChallenge.lean` (see `comparator/README.md`).
+**All main results are proved, with no external hypotheses** and no `sorry`. The 18 theorems in `comparator/statements.lean` depend only on the axioms `propext`, `Classical.choice` and `Quot.sound`. They are checked by [comparator](https://github.com/leanprover/comparator) against the self-contained statement file `OCSChallenge.lean` (see `comparator/README.md`).
 
-| Paper | Lean (namespace `OCS`) | External hypotheses |
-|---|---|---|
-| Theorem 1 (interpolation): `Λ` interpolating ⟺ separated + two-sided Carleson + `D⁺(Λ) < τ/π` | `theorem1` | Beurling's Lemma 2 (`BeurlingLemma2`) |
-| Theorem 1, sufficiency (§§3–4) | `theorem1_sufficiency` | none |
-| Theorem 1, necessity of separation and of the Carleson condition | `theorem1_necessity_separated_carleson` | none |
-| Theorem 1, necessity of `D⁺(Λ) < τ/π` | `theorem1_necessity_density` | `BeurlingLemma2` |
-| Lemma 3 (multiplier lemma) | `lemma3` | none |
-| Lemma 4 (`∂̄u = μ` with uniform bounds on ℝ) | `lemma4`, and `theoremOCS` (the form quoted in MR1949832) | none |
-| Beurling's Lemma 1 (quoted without proof in the paper) | `beurling_lemma1` | none |
-| Lemma 5 | `lemma5` | none |
-| Theorem 2, necessity: `D⁻(Λ') ≥ τ/π` | `theorem2_necessity_le` | none |
-| Theorem 2, necessity as printed: `D⁻(Λ') > τ/π` | `theorem2_necessity` | Beurling's stability theorem (`BeurlingStability`) |
+| Paper | Lean (namespace `OCS`) |
+|---|---|
+| Theorem 1 (interpolation): `Λ` interpolating ⟺ separated + two-sided Carleson + `D⁺(Λ) < τ/π` | `theorem1` |
+| Theorem 1, sufficiency (§§3–4) | `theorem1_sufficiency` |
+| Theorem 1, necessity of separation and of the Carleson condition | `theorem1_necessity_separated_carleson` |
+| Theorem 1, necessity of `D⁺(Λ) < τ/π` | `theorem1_necessity_density` |
+| Lemma 3 (multiplier lemma) | `lemma3` |
+| Lemma 4 (`∂̄u = μ` with uniform bounds on ℝ) | `lemma4`, and `theoremOCS` (the form quoted in MR1949832) |
+| Beurling's Lemma 1 (quoted without proof in the paper) | `beurling_lemma1` |
+| Beurling's Lemma 2, complex sequences (quoted without proof) | `beurling_lemma2` |
+| Lemma 5 | `lemma5` |
+| Theorem 2 (sampling): `Λ` sampling ⟺ it contains a separated `Λ'` with `D⁻(Λ') > τ/π` | `theorem2` |
+| Theorem 2, necessity, as printed: `D⁻(Λ') > τ/π` | `theorem2_necessity` (also `theorem2_necessity_le`: `≥`, without stability) |
+| Theorem 2, sufficiency (omitted in the paper) | `theorem2_sufficiency` |
+| Beurling's stability theorem, complex sequences (quoted without proof) | `beurling_stability` |
 
-**External results.**
-- Two results the paper quotes without proof enter as explicit `Prop` hypotheses, never as axioms: Beurling's Lemma 2 and Beurling's stability theorem, in the complex-sequence forms the paper uses.
-  - Caveat: [B] proves the real case. Nothing here shows that the complex version of Lemma 2 holds. If it did not, the two results that assume it would be vacuous (`NOTEBOOK.md`, N-12).
-- Results the paper quotes from the literature but that are **proved** here:
-  - the properties of Jones' explicit solution of `∂̄` in a half-plane;
-  - the half of Carleson's interpolation theorem that is used (interpolating ⇒ uniformly separated ⇒ Carleson);
-  - Beurling's Lemma 1;
-  - the existence of the interpolation constant (open mapping theorem).
+**The paper's route is kept.** `theorem1_of_beurlingLemma2`, `theorem1_necessity_density_of_beurlingLemma2` and `theorem2_necessity_of_beurlingStability` take Beurling's results as explicit hypotheses, the `Prop`s `BeurlingLemma2` and `BeurlingStability` of `Defs.lean`, exactly as the paper uses them. The unconditional theorems apply them to `beurling_lemma2` and `beurling_stability`.
 
-**Not formalized.** The sufficiency half of Theorem 2, whose proof the paper omits ("in essence identical to Beurling's proof"), and §5, an alternative proof of sufficiency via Earl's interpolating Blaschke products.
+**Results quoted from the literature and proved here:**
+- the properties of Jones' explicit solution of `∂̄` in a half-plane;
+- the half of Carleson's interpolation theorem that is used (interpolating ⇒ uniformly separated ⇒ Carleson);
+- Beurling's Lemmas 1 and 2 and his stability theorem, for complex sequences;
+- the existence of the interpolation constant (open mapping theorem).
 
-**Corrections to the paper** (details in `NOTEBOOK.md`, 39 entries checked by four independent referee agents).
+**Not formalized.** §5, an alternative proof of sufficiency via Earl's interpolating Blaschke products.
+
+**Corrections and gaps in the paper.** Details are in `NOTEBOOK.md`: 42 entries, checked by five rounds of independent referee agents.
 - Lemma 4 is applied on p. 410 to a measure that does not satisfy its hypothesis at small scales. The formalization proves a large-scale version (`lemma4_strong`) and applies that, with a missing factor `π` restored (N-20).
 - The function `h` of p. 408 is not constant for the printed `F_Λ` (N-04). The fix is corrected convergence factors.
 - Estimate (5) and `|U_m − U_{m_R}| ≲ 1` fail when `Λ` approaches the real axis (N-35, N-36). One-sided bounds suffice.
 - Several normalisation slips: N-01, N-02, N-03, N-09, N-23.
+- Beurling's Lemma 2 and his stability theorem, which the paper applies to complex sequences without comment, do hold for them (N-40, N-41). The omitted sufficiency half of Theorem 2 is indeed Beurling's argument (N-42).
+
+**History.** v1.0 (tag `v1.0`) proved 11 results, with `BeurlingLemma2` and `BeurlingStability` as hypotheses. Phase 2 (tag `v2.0`, `blueprint/PHASE2.md`, modules M16–M19) proved them and Theorem 2's sufficiency.
 
 ## Layout
 
 | Path | Content |
 |---|---|
 | `blueprint/` | The plan: one Markdown file per module, with a detailed proof, the Lean statements and explicit dependencies, plus implementation notes. Start with `blueprint/README.md`. |
-| `reviews/` | The four independent referee reports on the blueprint. |
+| `reviews/` | The independent referee reports on the blueprint (rv1–rv4 for v1.0, rv5 for phase 2). |
 | `OrtegaCerdaSeip/Defs.lean` | All definitions appearing in the main statements. Imports only Mathlib. |
-| `OrtegaCerdaSeip/**.lean` | The formalization (about 18,000 lines in 45 files). |
-| `OrtegaCerdaSeip/Main.lean` | Assembles Theorem 1 and imports every module with a main result. |
+| `OrtegaCerdaSeip/**.lean` | The formalization (about 20,000 lines in 50 files). `Beurling/` holds phase 2: weak limits, the stability theorem and Beurling's Lemma 2. |
+| `OrtegaCerdaSeip/Main.lean` | Assembles Theorems 1 and 2 and imports every module with a main result. |
 | `OCSChallenge.lean`, `OCSSolution.lean`, `comparator/` | The self-contained statement file and the comparator setup. |
 | `NOTEBOOK.md` | Errata, gaps, clarifications and simplifications found in the source (N-xx), and implementation notes (I-xx). |
 | `formalization.yaml` | Metadata in the [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) format. |

@@ -17,7 +17,7 @@ The paper applies Beurling's Lemma 2 (his Lemma 5) to complex sequences without 
   weak limit of translates (M16); Beurling's Lemma 4 is `beurling_lemma1` (M09).
 * `theorem1_necessity_density`: the necessity of `D⁺(Λ) < τ/π`, unconditionally.
 
-The proofs follow the referee draft `reviews/rv5_M18_M19` (rv5), which checked the blueprint
+The proofs follow the draft written by referee rv5 (`reviews/rv5_M18_M19.md`) to check the blueprint
 `blueprint/M18_Lemma2.md` by writing them out.
 -/
 

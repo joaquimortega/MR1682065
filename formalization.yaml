@@ -19,8 +19,8 @@ project:
     Beurling's theorem for real sequences.
       - Sufficiency, and necessity of separation and of the Carleson condition: proved
         unconditionally.
-      - Necessity of D⁺(Λ) < τ/π: proved from Beurling's Lemma 2 (complex form), which the paper
-        quotes without proof. It enters as an explicit Prop hypothesis.
+      - Necessity of D⁺(Λ) < τ/π: proved, including Beurling's Lemma 2 for complex sequences,
+        which the paper quotes without proof.
 
     The method. Lemma 3 (the multiplier lemma) builds entire functions with real separated zeros
     whose modulus behaves like e^U, for U subharmonic with Laplacian comparable to Lebesgue measure
@@ -28,10 +28,18 @@ project:
     a half-plane. Both lemmas are proved, and so are the properties of Jones' solution that the
     paper quotes.
 
-    Sampling (Theorem 2, necessity). A sampling sequence contains a separated sampling
-    subsequence (Lemma 5) with D⁻ ≥ τ/π (proved unconditionally) and D⁻ > τ/π (proved from
-    Beurling's stability theorem, as in the paper). The sufficiency half, whose proof the paper
-    omits, is not formalized.
+    Sampling (Theorem 2). Λ is sampling if and only if it contains a separated subsequence Λ'
+    with D⁻(Λ') > τ/π. Both directions are proved:
+      - the necessity uses Beurling's stability theorem, which the paper applies to complex
+        sequences without proof and which is proved here;
+      - the sufficiency, whose proof the paper omits, is proved by Beurling's weak-limit and
+        Jensen argument.
+
+    Beurling's results for complex sequences. Lemma 2 and the stability theorem follow Beurling's
+    Mittag-Leffler lectures (Collected Works vol. 2, Ch. IV–V). Weak limits of translates are
+    taken along ultrafilters. Beurling's duality with balayage of Fourier–Stieltjes transforms is
+    replaced by a Hahn–Banach representation of point evaluations on the decaying functions of
+    𝓑_τ.
 
     Lemma 4 is also proved in the form quoted in Ortega-Cerdà (2002) (OCS.theoremOCS). This makes
     Theorem 3 of the companion formalization MR1949832 unconditional.
@@ -51,34 +59,41 @@ sources:
       - "Kristian Seip"
     id: "J. Funct. Anal. 162 (1999), 400–415; doi:10.1006/jfan.1998.3357; MR1682065"
     type: "article"
-    location: "Theorem 1, Lemmas 1, 3, 4 and 5, necessity in Theorem 2 (Sections 2–4 and 6)"
+    location: "Theorems 1 and 2, Lemmas 1–5 (Sections 2–4 and 6)"
     relationship: "formalizes"
     note: >-
       Statements of the published version; page references are to the journal pagination.
-      Errata, gaps and simplifications found in the source (N-01–N-39, checked against 300-dpi
+      Errata, gaps and simplifications found in the source (N-01–N-42, checked against 300-dpi
       renders of the publisher's PDF) are recorded in NOTEBOOK.md. None of them makes a main
-      statement false; several proof steps are repaired (see fidelity.divergences). Not
-      formalized: the sufficiency half of Theorem 2 (omitted in the paper) and Section 5 (a
-      second proof of sufficiency via Earl's theorem).
+      statement false; several proof steps are repaired (see fidelity.divergences). The
+      sufficiency half of Theorem 2, omitted in the paper, is formalized. Not formalized:
+      Section 5, a second proof of sufficiency via Earl's theorem.
     author_endorsement: "participated"
   - title: "The Collected Works of Arne Beurling, Vol. 2 (Harmonic Analysis)"
     authors:
       - "Arne Beurling"
     id: "Birkhäuser, Boston, 1989 (cited as [B] in the article)"
     type: "book"
-    location: "Lemmas 1 and 2 (p. 353), quoted on p. 403 of the article; Theorem 4 (p. 345), used on p. 413"
-    relationship: "background"
+    location: "Ch. IV §1 (pp. 341–346: Theorems 1, 3, 4, 5) and Ch. V §1 (pp. 351–356: Lemmas 1–5), the Mittag-Leffler lectures; the article quotes Lemmas 4 and 5 of Ch. V (its Lemmas 1 and 2, p. 403) and Ch. IV, Theorem 4 (p. 413)"
+    relationship: "adapts"
     note: >-
-      Lemma 1 is not assumed: it is proved (OCS.beurling_lemma1). Lemma 2 is not proved. It is
-      the explicit Prop OCS.BeurlingLemma2, a hypothesis of OCS.theorem1 and
-      OCS.theorem1_necessity_density only, and is implied by Lemma 2 as quoted on p. 403. Caveat
-      (NOTEBOOK N-12, referee rv3): [B] states the lemma for real sequences, while the paper and
-      the Prop use it for complex Λ. Nothing in this project shows the complex version true; if
-      it were false, the two results that assume it would hold vacuously. Theorem 4 enters as the
-      Prop OCS.BeurlingStability, a hypothesis of OCS.theorem2_necessity only. For complex
-      separated Λ this is the paper's own extension of [B, Thm 4] ("we may apply the same
-      arguments", p. 413), not a quotation. It follows from Theorem 2 of the article itself, so
-      it is consistent with the paper, but it is not proved independently.
+      Not assumed; everything used is proved (phase 2, blueprint/PHASE2.md, modules M16–M19).
+      Beurling treats real sequences, while the article uses his results for complex sequences
+      without proof.
+        - Lemma 1 (Beurling's Lemma 4): OCS.beurling_lemma1.
+        - Lemma 2 (Beurling's Lemma 5): OCS.beurling_lemma2 proves the Prop OCS.BeurlingLemma2.
+          It follows Beurling's Lemmas 1, 3 and 5. "Interpolating sets are not uniqueness sets"
+          is derived from the stability theorem (removing a point keeps a sampling set sampling)
+          instead of from Beurling's density theorem.
+        - Stability (Ch. IV, Thm 4): OCS.beurling_stability proves the Prop
+          OCS.BeurlingStability. Beurling's duality with balayage (conditions (α), (β), spectral
+          synthesis) is replaced by a Hahn–Banach representation of point evaluations on decaying
+          functions in 𝓑_τ, with dominated convergence.
+        - The sufficiency of Theorem 2 follows Ch. IV, Theorems 3 and 5.
+      Weak limits of translates are ultrafilter limits of sets. The conditional theorems
+      OCS.theorem1_of_beurlingLemma2, OCS.theorem1_necessity_density_of_beurlingLemma2 and
+      OCS.theorem2_necessity_of_beurlingStability keep the article's route (NOTEBOOK N-12, N-40,
+      N-41, N-42).
     author_endorsement: "n/a"
   - title: "L^∞ estimates for the ∂̄ problem in a half-plane"
     authors:
@@ -147,25 +162,28 @@ classification:
 status:
   scope: >-
     Sections 2–4 and 6 of the article.
-      - Proved unconditionally: Theorem 1, sufficiency (OCS.theorem1_sufficiency); Theorem 1,
-        necessity of separation and of the two-sided Carleson condition
-        (OCS.theorem1_necessity_separated_carleson); Lemma 3 (OCS.lemma3); Lemma 4 as printed
-        (OCS.lemma4) and in the form quoted in MR1949832 (OCS.theoremOCS); Beurling's Lemma 1
-        (OCS.beurling_lemma1); Lemma 5 (OCS.lemma5); Theorem 2, necessity with D⁻ ≥ τ/π
-        (OCS.theorem2_necessity_le).
-      - Proved from explicit Prop hypotheses for the results the paper quotes from Beurling [B]:
-        Theorem 1 (OCS.theorem1) and the necessity of D⁺ < τ/π (OCS.theorem1_necessity_density)
-        from OCS.BeurlingLemma2; Theorem 2, necessity with D⁻ > τ/π as printed
-        (OCS.theorem2_necessity) from OCS.BeurlingStability. Never axioms.
-      - Results the paper quotes that are proved here: Jones' solution of ∂̄ in a half-plane and
-        its estimates [J] (M04); the easy half of Carleson's interpolation theorem (M10);
-        Beurling's Lemma 1 (M09); the interpolation constant via the open mapping theorem (M09).
-        Jensen's formula is Mathlib's.
-      - Not formalized: the sufficiency half of Theorem 2 (omitted in the paper, "in essence
-        identical to Beurling's proof", p. 413); Section 5 (an alternative proof of sufficiency
-        via Earl's interpolating Blaschke products [E]); Beurling's Lemma 2 and stability theorem.
-      - Size: about 18,000 lines of Lean in 45 files under OrtegaCerdaSeip/ (estimate including
-        M12; 16,287 lines in 44 files on main before its merge).
+      - Proved, with no hypotheses beyond Mathlib's three standard axioms:
+          - Theorem 1 (OCS.theorem1) and its three parts (OCS.theorem1_sufficiency,
+            OCS.theorem1_necessity_separated_carleson, OCS.theorem1_necessity_density);
+          - Theorem 2 (OCS.theorem2) and its two directions (OCS.theorem2_necessity,
+            OCS.theorem2_sufficiency), plus the non-strict OCS.theorem2_necessity_le;
+          - Lemma 3 (OCS.lemma3); Lemma 4 as printed (OCS.lemma4) and in the form quoted in
+            MR1949832 (OCS.theoremOCS); Lemma 5 (OCS.lemma5);
+          - the two results the article quotes from Beurling [B] for complex sequences,
+            OCS.beurling_lemma2 : OCS.BeurlingLemma2 and OCS.beurling_stability :
+            OCS.BeurlingStability; Beurling's Lemma 1 (OCS.beurling_lemma1).
+      - The article's route is kept as well: OCS.theorem1_of_beurlingLemma2,
+        OCS.theorem1_necessity_density_of_beurlingLemma2 and
+        OCS.theorem2_necessity_of_beurlingStability take Beurling's results as explicit Prop
+        hypotheses.
+      - Other results the article quotes and that are proved here: Jones' solution of ∂̄ in a
+        half-plane and its estimates [J] (M04); the easy half of Carleson's interpolation theorem
+        (M10); the interpolation constant via the open mapping theorem (M09). Jensen's formula and
+        Hahn–Banach are Mathlib's.
+      - Not formalized: Section 5 (an alternative proof of sufficiency via Earl's interpolating
+        Blaschke products [E]).
+      - Size: about 20,200 lines of Lean in 50 files under OrtegaCerdaSeip/; phase 2 (M16–M19)
+        is about 2,150 lines.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -175,8 +193,14 @@ status:
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theorem1_of_beurlingLemma2"
+      file: "OrtegaCerdaSeip/Main.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
       literature_dependencies:
-        - statement: "Beurling's Lemma 2 [B, p. 353] in the complex-sequence form used on p. 404 (if Λ is interpolating with constant k and x ∈ ℝ has distance ≥ δ from Λ, some φ ∈ 𝓑_τ vanishing on Λ with |φ| ≤ 1 on ℝ has |φ(x)| ≥ C(τ, δ, k) > 0); formalized as the hypothesis OCS.BeurlingLemma2. Used only for the necessity of D⁺(Λ) < τ/π. Caveat: [B] proves it for real sequences (NOTEBOOK N-12)."
+        - statement: "Beurling's Lemma 2 [B, p. 353] in the complex-sequence form used on p. 404, as the explicit hypothesis OCS.BeurlingLemma2 (the article's route). It is proved: OCS.beurling_lemma2."
           source: "The Collected Works of Arne Beurling, Vol. 2 (Harmonic Analysis)"
     - declaration: "OCS.theorem1_sufficiency"
       file: "OrtegaCerdaSeip/Sufficiency/Theorem1.lean"
@@ -191,12 +215,18 @@ status:
       comparator_config: "comparator/config.json"
       literature_dependencies: []
     - declaration: "OCS.theorem1_necessity_density"
+      file: "OrtegaCerdaSeip/Beurling/Lemma2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theorem1_necessity_density_of_beurlingLemma2"
       file: "OrtegaCerdaSeip/Necessity/Density.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies:
-        - statement: "Beurling's Lemma 2 [B, p. 353] in the complex-sequence form used on p. 404; formalized as the hypothesis OCS.BeurlingLemma2. Caveat: [B] proves it for real sequences (NOTEBOOK N-12)."
+        - statement: "Beurling's Lemma 2 [B, p. 353] in the complex-sequence form used on p. 404, as the explicit hypothesis OCS.BeurlingLemma2 (the article's route). It is proved: OCS.beurling_lemma2."
           source: "The Collected Works of Arne Beurling, Vol. 2 (Harmonic Analysis)"
     - declaration: "OCS.lemma3"
       file: "OrtegaCerdaSeip/Lemma3/Main.lean"
@@ -222,8 +252,20 @@ status:
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies: []
+    - declaration: "OCS.beurling_lemma2"
+      file: "OrtegaCerdaSeip/Beurling/Lemma2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
     - declaration: "OCS.lemma5"
       file: "OrtegaCerdaSeip/Sampling/Lemma5.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theorem2"
+      file: "OrtegaCerdaSeip/Main.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
@@ -235,14 +277,31 @@ status:
       comparator_config: "comparator/config.json"
       literature_dependencies: []
     - declaration: "OCS.theorem2_necessity"
+      file: "OrtegaCerdaSeip/Beurling/Stability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.theorem2_necessity_of_beurlingStability"
       file: "OrtegaCerdaSeip/Sampling/Density.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator/config.json"
       literature_dependencies:
-        - statement: "Beurling's stability theorem in the form used on p. 413: a separated sampling sequence for 𝓑_τ is sampling for 𝓑_{τ+δ} for some δ > 0; formalized as the hypothesis OCS.BeurlingStability. For complex Λ this is the paper's own extension of [B, Theorem 4, p. 345]; it is implied by Theorem 2 of the article."
+        - statement: "Beurling's stability theorem [B, Ch. IV, Thm 4] in the complex-sequence form used on p. 413, as the explicit hypothesis OCS.BeurlingStability (the article's route). It is proved: OCS.beurling_stability."
           source: "The Collected Works of Arne Beurling, Vol. 2 (Harmonic Analysis)"
-
+    - declaration: "OCS.theorem2_sufficiency"
+      file: "OrtegaCerdaSeip/Sampling/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "OCS.beurling_stability"
+      file: "OrtegaCerdaSeip/Beurling/Stability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
 automation:
   methods:
     - method: "agent"
@@ -264,13 +323,13 @@ automation:
         No Lean-specific plugins or retrieval tools were used: Mathlib was searched with grep, and
         exact?/apply?/simp? were used inside proofs.
 
-        Verification. leanprover/comparator with comparator/config.json: the 11 main theorems,
+        Verification. leanprover/comparator with comparator/config.json: the 18 main theorems,
         permitted axioms propext, Quot.sound and Classical.choice. The challenge module
         OCSChallenge.lean imports only Mathlib; scripts/make_challenge.py generates it from a
         verbatim copy of OrtegaCerdaSeip/Defs.lean and comparator/statements.lean. The solution
         module OCSSolution.lean imports the library.
       cost:
-        wall_time: "about 4.5 hours of activity: 2026-11-01 18:42–19:01 CET (plan), 21:31–00:48 CET (blueprint, scaffold, reviews, first implementation wave), and 2026-11-02 05:13–06:20 CET (rest of the implementation, comparator, documentation); two pauses for usage limits"
+        wall_time: "v1.0: about 4.5 hours of activity: 2026-11-01 18:42–19:01 CET (plan), 21:31–00:48 CET (blueprint, scaffold, reviews, first implementation wave), and 2026-11-02 05:13–06:20 CET (rest of the implementation, comparator, documentation); two pauses for usage limits. Phase 2: about 3 hours on 2026-11-02 morning (reading [B], blueprint M16–M19, two referees, six implementation agents, comparator)"
         hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
       prompting_notes: >-
         The user's prompt asked for:
@@ -284,7 +343,9 @@ automation:
           - a notebook of mistakes, clarifications and possible simplifications found in the
             source.
         Follow-up instructions asked to make the companion project MR1949832 unconditional once
-        TheoremOCS was proved, and to describe the mathematics in the README files.
+        TheoremOCS was proved, to describe the mathematics in the README files, and then (phase 2)
+        to prove Beurling's Lemma 2 and stability theorem for complex sequences. Beurling's
+        Collected Works vol. 2 was provided for phase 2.
 
         Workflow (blueprint/README.md §0):
           1. The coordinator wrote Defs.lean, the main statements, the blueprint index and the
@@ -300,6 +361,16 @@ automation:
              check, and transferred the agents' implementation notes to NOTEBOOK.md (I-01–I-16).
   spend_usd: "not tracked (subscription usage)"
   notes: >-
+    Phase 2 (M16–M19). The coordinator worked out the route from Beurling's text and wrote the
+    four blueprints and blueprint/PHASE2.md. The new idea is a Hahn–Banach representation instead
+    of balayage; the earlier attempt, a Seip-style perturbation argument, fails for Euclidean
+    geometry.
+      - Two referee agents reviewed the blueprints while the first implementation agents worked.
+        They found one wrong constant (the radius in "removing a point"), and supplied a shorter
+        route for the passage of sampling constants to weak limits, which was adopted. They also
+        wrote a complete Lean draft of M18, adapted into Beurling/Lemma2.lean.
+      - Six implementation agents worked in worktrees (M16; M17 in two parts; M19 in two parts).
+        The coordinator renamed the conditional theorems and merged.
     Problems caught by the process:
       - A misreading of the distance σ(z, ζ) = |z − ζ|/(1 + |z − ζ̄|) from a 110-dpi render (the
         conjugation bar was missed) was corrected before the reviews. sigmaDist and the dependent
@@ -307,7 +378,8 @@ automation:
         All claims about the printed text were then re-checked at 300–400 dpi.
       - The referees refuted two errata claimed in the blueprints (N-21, N-31: the paper is right)
         and confirmed the others. Referee rv3 pointed out that the complex form of Beurling's
-        Lemma 2 might be false, which would make the results assuming it vacuous (N-12).
+        Lemma 2 might be false, which would make the results assuming it vacuous (N-12). Phase 2
+        settled this by proving it (N-40).
       - The blueprint stage found where the paper's sufficiency proof needs repair (N-04, N-20,
         N-35, N-36); the repairs are internal to the proofs and do not change the main statements.
       - No frozen statement changed during implementation: every merge passed

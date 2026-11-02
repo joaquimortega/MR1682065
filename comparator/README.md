@@ -9,30 +9,40 @@
 
 | File | Role |
 |---|---|
-| `../OCSChallenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `OrtegaCerdaSeip/Defs.lean`), and states the eleven main theorems with `sorry`. |
+| `../OCSChallenge.lean` | **The self-contained file with the main results.** It imports only `Mathlib`, contains every definition used in the statements (a verbatim copy of `OrtegaCerdaSeip/Defs.lean`), and states the 18 main theorems with `sorry`. |
 | `statements.lean` | The main-theorem statements, copied verbatim into the challenge. |
 | `../scripts/make_challenge.py` | Regenerates `OCSChallenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. |
 | `../OCSSolution.lean` | `import OrtegaCerdaSeip`. The project proves the theorems with the same names (namespace `OCS`). |
-| `config.json` | The comparator configuration (11 theorems). |
+| `config.json` | The comparator configuration (18 theorems). |
 | `last_run.log` | The output of the last run. |
 
-## The eleven theorems
+## The 18 theorems
 
 | Name | Paper | External hypothesis |
 |---|---|---|
-| `OCS.theorem1` | Theorem 1: interpolating ⟺ separated + two-sided Carleson + `D⁺ < τ/π` | `BeurlingLemma2` |
+| `OCS.theorem1` | Theorem 1: interpolating ⟺ separated + two-sided Carleson + `D⁺ < τ/π` | — |
+| `OCS.theorem1_of_beurlingLemma2` | Theorem 1, along the paper's route | `BeurlingLemma2` |
 | `OCS.theorem1_sufficiency` | Theorem 1, ⇐ (§§3–4) | — |
 | `OCS.theorem1_necessity_separated_carleson` | Theorem 1, ⇒ separation and Carleson (§2) | — |
-| `OCS.theorem1_necessity_density` | Theorem 1, ⇒ `D⁺ < τ/π` (§2) | `BeurlingLemma2` |
+| `OCS.theorem1_necessity_density` | Theorem 1, ⇒ `D⁺ < τ/π` (§2) | — |
+| `OCS.theorem1_necessity_density_of_beurlingLemma2` | the same, along the paper's route | `BeurlingLemma2` |
 | `OCS.lemma3` | Lemma 3, the multiplier lemma | — |
 | `OCS.lemma4` | Lemma 4, `∂̄u = μ` with uniform bounds on ℝ | — |
 | `OCS.theoremOCS` | Lemma 4 in the form quoted by MR1949832 (`OC.TheoremOCS`) | — |
 | `OCS.beurling_lemma1` | Beurling's Lemma 1 | — |
 | `OCS.lemma5` | Lemma 5 | — |
 | `OCS.theorem2_necessity_le` | Theorem 2, ⇒ `D⁻(Λ') ≥ τ/π` | — |
-| `OCS.theorem2_necessity` | Theorem 2, ⇒ `D⁻(Λ') > τ/π`, as printed | `BeurlingStability` |
+| `OCS.theorem2_necessity` | Theorem 2, ⇒ `D⁻(Λ') > τ/π`, as printed | — |
+| `OCS.theorem2_necessity_of_beurlingStability` | the same, along the paper's route | `BeurlingStability` |
+| `OCS.theorem2_sufficiency` | Theorem 2, ⇐ (omitted in the paper) | — |
+| `OCS.theorem2` | Theorem 2: sampling ⟺ a separated `Λ'` with `D⁻(Λ') > τ/π` | — |
+| `OCS.beurling_lemma2` | `BeurlingLemma2`: Beurling's Lemma 2 for complex sequences | — |
+| `OCS.beurling_stability` | `BeurlingStability`: Beurling's stability theorem for complex sequences | — |
 
-`BeurlingLemma2` and `BeurlingStability` are `Prop`s defined in `Defs.lean` (results of Beurling that the paper quotes without proof). They are hypotheses of the theorems, not axioms, so comparator's axiom check is unaffected.
+`BeurlingLemma2` and `BeurlingStability` are `Prop`s defined in `Defs.lean`: the results of Beurling that the paper quotes without proof, in the complex form it uses.
+- The three `_of_…` theorems record the paper's route and take them as hypotheses.
+- `beurling_lemma2` and `beurling_stability` prove them.
+- The unconditional theorems apply the `_of_…` theorems to those proofs.
 
 ## How to run
 

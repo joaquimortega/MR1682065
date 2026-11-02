@@ -88,6 +88,8 @@ theorem IsSamplingConst.exists_representation (hτ : 0 < τ) {Λ : Set ℂ} {s :
 
 ## 3. The sampling constant passes to weak limits (Beurling Ch. IV, Theorem 1 via Lemma 2)
 
+> **Implemented by a shorter route (referee rv5).** For decaying `f` the sampling bound passes to the limit set directly, by W2 and the Lipschitz bound (`isDecayingSamplingConst_ulimSet`). Hahn–Banach is then applied once, on the limit set (`exists_coeff_of_submodule`), and Step 3 below finishes. Steps 1–2 (partners, limit coefficients) are correct but not used.
+
 **Theorem 3.1.** Let `τ > 0`, `C ≥ 0`, `s > 0`, `Λ : ι → Set ℂ` with `IsESep (Λ i) s` and `IsSamplingConst τ (Λ i) C` for all `i`, and `𝒰` an ultrafilter on `ι`. Then `IsSamplingConst τ (ulimSet 𝒰 Λ) C`.
 
 Only the following consequence is used, and it may be stated instead: *if `g ∈ 𝓑_τ` vanishes on `ulimSet 𝒰 Λ` then `g = 0`.*
@@ -143,6 +145,8 @@ theorem beurling_stability : BeurlingStability
 ```
 
 ## 5. Removing a point
+
+> **Correction (referee rv5).** `η = 1/(4τ)` below is wrong for `τ < 1`: the project's Lipschitz constant for `|f|e^{-τ|Im|}` is `e^{2τ}S`, not Bernstein's `τS`. Use the radius `η' = e^{-2τ}/4`. In addition, `T ∈ 𝓑_δ` follows from the explicit bound `|T(z)| ≤ (1 + 1/(δη')) e^{δ|Im z|}` (`norm_csinc_mul_sub_div_le`), not from type arithmetic. The implementation notes below record the final proof.
 
 **Lemma 5.1.** Let `τ, δ > 0`, `IsSamplingConst (τ + δ) Λ C`, `w₁ ∈ ℂ`. Then `Λ \ {w₁}` is sampling for `𝓑_τ`.
 
