@@ -2,8 +2,9 @@
 *.olean
 /build
 
-# Source papers are kept locally only.
+# Source papers and books are kept locally only.
 *.pdf
 
 # Claude Code session files
 .claude/
+*.djvu
