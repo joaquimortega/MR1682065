@@ -49,34 +49,443 @@ def multG (m : ℝ → ℝ) (z : ℂ) : ℂ :=
 
 /-! ## The potential `U` -/
 
+/-! ## General tools -/
+
+theorem hasSum_integral_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f) :
+    HasSum (fun j : ℤ ↦ ∫ t in multPt m j..multPt m (j + 1), f t) (∫ t, f t) := by
+  have hdisj : Pairwise (Function.onFun Disjoint fun j : ℤ ↦ Ico (multPt m j) (multPt m (j + 1))) := by
+    intro i k hik
+    refine Set.disjoint_left.2 fun t hi hk ↦ hik ?_
+    exact ((multIdx_eq_iff hw).2 hi).symm.trans ((multIdx_eq_iff hw).2 hk)
+  have hU : (⋃ j : ℤ, Ico (multPt m j) (multPt m (j + 1))) = univ :=
+    eq_univ_of_forall fun t ↦ mem_iUnion.2 ⟨multIdx m t, (multIdx_eq_iff hw).1 rfl⟩
+  have h := hasSum_integral_iUnion (fun j ↦ measurableSet_Ico) hdisj
+    (by rw [hU]; exact hf.integrableOn)
+  rw [hU, setIntegral_univ] at h
+  convert h using 2 with j
+  rw [intervalIntegral.integral_of_le (multPt_lt_succ hw j).le, integral_Ico_eq_integral_Ioc]
+
+theorem integrable_indicator_inv_sq {δ : ℝ} (hδ : 0 < δ) (x : ℝ) :
+    Integrable (fun t ↦ {s : ℝ | δ ≤ |s - x|}.indicator (fun s ↦ ((s - x) ^ 2)⁻¹) t) := by
+  have hint : Integrable (fun t : ℝ ↦ (1 + (δ ^ 2)⁻¹) * (1 + (t - x) ^ 2)⁻¹) :=
+    (integrable_inv_one_add_sq.comp_sub_right x).const_mul _
+  refine hint.mono' ?_ (ae_of_all _ fun t ↦ ?_)
+  · exact (Measurable.indicator (by fun_prop)
+      (measurableSet_le measurable_const (by fun_prop))).aestronglyMeasurable
+  · simp only [indicator, mem_ofPred_eq]
+    split_ifs with h
+    · have hu : δ ^ 2 ≤ (t - x) ^ 2 := by
+        rw [← sq_abs (t - x)]; exact pow_le_pow_left₀ hδ.le h 2
+      have hu0 : 0 < (t - x) ^ 2 := lt_of_lt_of_le (by positivity) hu
+      rw [Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hu0)]
+      rw [inv_le_iff_one_le_mul₀' hu0]
+      have : (t - x) ^ 2 * ((1 + (δ ^ 2)⁻¹) * (1 + (t - x) ^ 2)⁻¹) =
+          ((t - x) ^ 2 + (t - x) ^ 2 / δ ^ 2) / (1 + (t - x) ^ 2) := by
+        field_simp
+      rw [this, le_div_iff₀ (by positivity), one_mul]
+      have : 1 ≤ (t - x) ^ 2 / δ ^ 2 := by rw [le_div_iff₀ (by positivity)]; linarith
+      linarith
+    · simp only [norm_zero]; positivity
+
+theorem intervalIntegrable_log_norm_sub (z : ℂ) (u v : ℝ) :
+    IntervalIntegrable (fun t : ℝ ↦ Real.log ‖(t : ℂ) - z‖) volume u v := by
+  apply MeromorphicOn.intervalIntegrable_log_norm (f := fun t : ℝ ↦ (t : ℂ) - z)
+  intro t _
+  exact ((Complex.ofRealCLM.analyticAt t).sub analyticAt_const).meromorphicAt
+
+theorem log_norm_ofReal_sub (z : ℂ) (t : ℝ) :
+    Real.log ‖(t : ℂ) - z‖ = Real.log ((t - z.re) ^ 2 + z.im ^ 2) / 2 := by
+  rw [Complex.norm_eq_sqrt_sq_add_sq, Real.log_sqrt (by positivity)]
+  simp
+
+theorem ae_ne_real (c : ℝ) : ∀ᵐ t : ℝ, t ≠ c := by
+  simp [ae_iff, measure_singleton]
+
+/-- `log|1 − z/t| = log|t − z| − log|t|` for `t ∉ {0, Re z}`. -/
+theorem log_norm_one_sub_div (z : ℂ) {t : ℝ} (h0 : t ≠ 0) (hz : (t : ℂ) ≠ z) :
+    Real.log ‖1 - z / t‖ = Real.log ‖(t : ℂ) - z‖ - Real.log ‖(t : ℂ) - 0‖ := by
+  have ht : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr h0
+  have htz : (t : ℂ) - z ≠ 0 := sub_ne_zero.mpr hz
+  rw [show (1 : ℂ) - z / t = ((t : ℂ) - z) / t by field_simp, norm_div, sub_zero,
+    Real.log_div (norm_ne_zero_iff.mpr htz) (norm_ne_zero_iff.mpr ht)]
+
+/-- The truncated kernel `(1 − χ_{[−1,1]}(t)) t⁻¹` is bounded by `1`. -/
+theorem abs_one_sub_indicator_mul_inv_le (t : ℝ) :
+    |(1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹| ≤ 1 := by
+  by_cases h : t ∈ Icc (-1 : ℝ) 1
+  · simp [indicator_of_mem h]
+  · rw [indicator_of_notMem h, sub_zero, one_mul, abs_inv]
+    have : 1 < |t| := by
+      simp only [mem_Icc, not_and_or, not_le] at h
+      rcases h with h | h
+      · rw [abs_of_neg (by linarith)]; linarith
+      · rw [abs_of_pos (by linarith)]; exact h
+    exact inv_le_one_of_one_le₀ this.le
+
+theorem measurable_one_sub_indicator_mul_inv :
+    Measurable fun t : ℝ ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹ :=
+  (measurable_const.sub (measurable_const.indicator measurableSet_Icc)).mul measurable_inv
+
+theorem intervalIntegrable_one_sub_indicator_mul_inv (u v : ℝ) :
+    IntervalIntegrable (fun t : ℝ ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹) volume u v := by
+  have : IntervalIntegrable (fun _ : ℝ ↦ (1 : ℝ)) volume u v := intervalIntegrable_const
+  refine this.mono_fun measurable_one_sub_indicator_mul_inv.aestronglyMeasurable
+    (ae_of_all _ fun t ↦ ?_)
+  dsimp only
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_one]
+  exact abs_one_sub_indicator_mul_inv_le t
+
+theorem measurable_multUIntegrand {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) :
+    Measurable (multUIntegrand m z) := by
+  unfold multUIntegrand
+  refine Measurable.mul ?_ hw.measurable
+  refine Measurable.add ?_ ((measurable_const.sub (measurable_const.indicator measurableSet_Icc)).mul
+    ?_)
+  · exact Real.measurable_log.comp (measurable_const.sub (measurable_const.div
+      Complex.measurable_ofReal)).norm
+  · exact Complex.measurable_re.comp (measurable_const.div Complex.measurable_ofReal)
+
+/-- The integrand of `multU`, rewritten off the null set `{0, Re z}`. -/
+theorem multUIntegrand_eq {m : ℝ → ℝ} (z : ℂ) {t : ℝ} (h0 : t ≠ 0) (hz : t ≠ z.re) :
+    multUIntegrand m z t = (Real.log ‖(t : ℂ) - z‖ - Real.log ‖(t : ℂ) - 0‖) * m t +
+      z.re * ((1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹ * m t) := by
+  have hz' : (t : ℂ) ≠ z := by
+    intro h; apply hz; rw [← h, ofReal_re]
+  rw [multUIntegrand, log_norm_one_sub_div z h0 hz', Complex.div_ofReal_re]
+  ring
+
+theorem multUIntegrand_ae_eq {m : ℝ → ℝ} (z : ℂ) : ∀ᵐ t : ℝ, multUIntegrand m z t =
+    (Real.log ‖(t : ℂ) - z‖ - Real.log ‖(t : ℂ) - 0‖) * m t +
+      z.re * ((1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹ * m t) := by
+  filter_upwards [ae_ne_real 0, ae_ne_real z.re] with t h0 hz
+  exact multUIntegrand_eq z h0 hz
+
+theorem intervalIntegrable_multUIntegrand {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    (z : ℂ) (u v : ℝ) : IntervalIntegrable (multUIntegrand m z) volume u v := by
+  have h1 : IntervalIntegrable (fun t : ℝ ↦ (Real.log ‖(t : ℂ) - z‖ - Real.log ‖(t : ℂ) - 0‖) *
+      m t + z.re * ((1 - (Icc (-1 : ℝ) 1).indicator 1 t) * t⁻¹ * m t)) volume u v :=
+    (hw.intervalIntegrable_mul ((intervalIntegrable_log_norm_sub z u v).sub
+      (intervalIntegrable_log_norm_sub 0 u v))).add
+      ((hw.intervalIntegrable_mul (intervalIntegrable_one_sub_indicator_mul_inv u v)).const_mul _)
+  refine h1.congr_ae ?_
+  filter_upwards [ae_restrict_of_ae (multUIntegrand_ae_eq (m := m) z)] with t ht
+  exact ht.symm
+
+/-- Far from the origin: `|u_z(t)| ≤ 2b|z|²/(1 + t²)` for `|t| ≥ 2|z| + 2`. -/
+theorem abs_multUIntegrand_le_far {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ)
+    {t : ℝ} (ht : 2 * ‖z‖ + 2 ≤ |t|) :
+    |multUIntegrand m z t| ≤ 2 * b * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹ := by
+  have ht1 : 1 < |t| := by linarith [norm_nonneg z]
+  have ht0 : t ≠ 0 := by intro h; rw [h, abs_zero] at ht1; linarith
+  have hχ : t ∉ Icc (-1 : ℝ) 1 := by
+    intro h; have := abs_le.mpr ⟨h.1, h.2⟩; linarith
+  set w : ℂ := z / t with hw_def
+  have hwn : ‖w‖ = ‖z‖ / |t| := by rw [hw_def, norm_div, Complex.norm_real, Real.norm_eq_abs]
+  have hw2 : ‖w‖ ≤ 1 / 2 := by
+    rw [hwn, div_le_iff₀ (by linarith)]; linarith [norm_nonneg z]
+  have hlog : Real.log ‖1 - w‖ + w.re = ((Complex.log (1 + -w)) - (-w)).re := by
+    rw [sub_re, Complex.log_re, neg_re, ← sub_eq_add_neg]; ring
+  have hbd : |Real.log ‖1 - w‖ + w.re| ≤ ‖w‖ ^ 2 := by
+    rw [hlog]
+    refine (Complex.abs_re_le_norm _).trans ?_
+    have hn : ‖-w‖ < 1 := by rw [norm_neg]; linarith
+    refine (Complex.norm_log_one_add_sub_self_le hn).trans ?_
+    rw [norm_neg]
+    have h1 : (1 - ‖w‖)⁻¹ ≤ 2 := by
+      rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
+    have h2 : 0 ≤ ‖w‖ ^ 2 := by positivity
+    nlinarith
+  have hw2' : ‖w‖ ^ 2 ≤ 2 * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹ := by
+    rw [hwn, div_pow, sq_abs]
+    have htt : 1 ≤ t ^ 2 := by rw [← sq_abs]; nlinarith
+    rw [div_le_iff₀ (by positivity)]
+    have : 2 * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹ * t ^ 2 = ‖z‖ ^ 2 * (2 * t ^ 2 / (1 + t ^ 2)) := by
+      field_simp
+    rw [this]
+    have : 1 ≤ 2 * t ^ 2 / (1 + t ^ 2) := by rw [le_div_iff₀ (by positivity)]; linarith
+    nlinarith [sq_nonneg ‖z‖]
+  rw [multUIntegrand, indicator_of_notMem hχ, sub_zero, one_mul, abs_mul, abs_of_nonneg (hw.nonneg t)]
+  calc |Real.log ‖1 - w‖ + w.re| * m t ≤ (2 * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹) * b :=
+        mul_le_mul (hbd.trans hw2') (hw.ge t) (hw.nonneg t) (by positivity)
+    _ = 2 * b * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹ := by ring
+
 theorem integrable_multUIntegrand {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) :
     Integrable (multUIntegrand m z) := by
-  sorry
+  set R := 2 * ‖z‖ + 2 with hR
+  have hR0 : 0 ≤ R := by positivity
+  rw [← integrableOn_univ, ← Set.union_compl_self (Icc (-R) R)]
+  refine IntegrableOn.union ?_ ?_
+  · exact (intervalIntegrable_iff_integrableOn_Icc_of_le (by linarith)).mp
+      (intervalIntegrable_multUIntegrand hw z (-R) R)
+  · have hint : Integrable (fun t : ℝ ↦ 2 * b * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹) :=
+      integrable_inv_one_add_sq.const_mul _
+    refine hint.integrableOn.mono' (measurable_multUIntegrand hw z).aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Icc.compl] with t ht
+    rw [Real.norm_eq_abs]
+    refine abs_multUIntegrand_le_far hw z ?_
+    simp only [mem_compl_iff, mem_Icc, not_and_or, not_le] at ht
+    rcases ht with h | h
+    · rw [abs_of_neg (by linarith)]; linarith
+    · rw [abs_of_pos (by linarith)]; linarith
 
 /-- `U(z̄) = U(z)` (no hypothesis: the integrands agree pointwise). -/
 theorem multU_conj (m : ℝ → ℝ) (C : ℝ) (z : ℂ) : multU m C (conj z) = multU m C z := by
-  sorry
+  rw [multU_eq, multU_eq]
+  congr 1
+  refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
+  simp only [multUIntegrand]
+  have h : (starRingEnd ℂ) z / (t : ℂ) = (starRingEnd ℂ) (z / t) := by
+    rw [map_div₀, Complex.conj_ofReal]
+  have h2 : ‖1 - (starRingEnd ℂ) z / (t : ℂ)‖ = ‖1 - z / t‖ := by
+    rw [h, ← Complex.norm_conj, map_sub, map_one, Complex.conj_conj]
+  have h3 : ((starRingEnd ℂ) z / (t : ℂ)).re = (z / t).re := by rw [h, Complex.conj_re]
+  rw [h2, h3]
 
 /-- `U(z) − C = ∑_j ∫_{I_j} (…)`. -/
 theorem hasSum_multU {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
     HasSum (fun j : ℤ ↦ ∫ t in multPt m j..multPt m (j + 1), multUIntegrand m z t)
       (multU m C z - C) := by
-  sorry
+  rw [multU_eq, add_sub_cancel_right]
+  exact hasSum_integral_multPt hw (integrable_multUIntegrand hw z)
+
+/-! ## Second derivatives of `log|· − z|` and the far intervals -/
+
+theorem hasDerivAt_logDist (z : ℂ) {t : ℝ} (ht : (t - z.re) ^ 2 + z.im ^ 2 ≠ 0) :
+    HasDerivAt (fun s : ℝ ↦ Real.log ‖(s : ℂ) - z‖)
+      ((t - z.re) / ((t - z.re) ^ 2 + z.im ^ 2)) t := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ (s - z.re) ^ 2 + z.im ^ 2) (2 * (t - z.re)) t := by
+    have h := (hasDerivAt_id' t).sub_const z.re
+    have := (h.mul h).add_const (z.im ^ 2)
+    convert this using 1
+    · funext s; simp only [Pi.mul_apply]; ring
+    · ring
+  have h2 := (h1.log ht).div_const 2
+  convert h2 using 1
+  · funext s; exact log_norm_ofReal_sub z s
+  · field_simp
+
+theorem hasDerivAt_logDist_deriv (z : ℂ) {t : ℝ} (ht : (t - z.re) ^ 2 + z.im ^ 2 ≠ 0) :
+    HasDerivAt (fun s : ℝ ↦ (s - z.re) / ((s - z.re) ^ 2 + z.im ^ 2))
+      ((z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2) t := by
+  have h0 : HasDerivAt (fun s : ℝ ↦ s - z.re) 1 t := (hasDerivAt_id t).sub_const z.re
+  have h1 : HasDerivAt (fun s : ℝ ↦ (s - z.re) ^ 2 + z.im ^ 2) (2 * (t - z.re)) t := by
+    have h := (hasDerivAt_id' t).sub_const z.re
+    have := (h.mul h).add_const (z.im ^ 2)
+    convert this using 1
+    · funext s; simp only [Pi.mul_apply]; ring
+    · ring
+  convert h0.div h1 ht using 1
+  ring
+
+theorem abs_logDist_deriv2_le (z : ℂ) {t : ℝ} (ht : t ≠ z.re) :
+    |(z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2| ≤ ((t - z.re) ^ 2)⁻¹ := by
+  have hu : 0 < (t - z.re) ^ 2 := by
+    have : t - z.re ≠ 0 := sub_ne_zero.mpr ht
+    positivity
+  have hq : 0 < (t - z.re) ^ 2 + z.im ^ 2 := by positivity
+  rw [abs_div, abs_of_pos (pow_pos hq 2), div_le_iff₀ (pow_pos hq 2), inv_mul_eq_div,
+    le_div_iff₀ hu]
+  have h1 : |z.im ^ 2 - (t - z.re) ^ 2| ≤ (t - z.re) ^ 2 + z.im ^ 2 := by
+    rw [abs_le]; constructor <;> nlinarith [sq_nonneg z.im]
+  have h2 : (t - z.re) ^ 2 ≤ (t - z.re) ^ 2 + z.im ^ 2 := by nlinarith [sq_nonneg z.im]
+  calc |z.im ^ 2 - (t - z.re) ^ 2| * (t - z.re) ^ 2
+      ≤ ((t - z.re) ^ 2 + z.im ^ 2) * ((t - z.re) ^ 2 + z.im ^ 2) :=
+        mul_le_mul h1 h2 hu.le hq.le
+    _ = ((t - z.re) ^ 2 + z.im ^ 2) ^ 2 := by ring
+
+/-- An interval `I_j` with `|j − j(x)| ≥ 2` stays at distance `≥ 1/b` from `x`. -/
+theorem le_abs_sub_of_two_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {x : ℝ} {j : ℤ}
+    (hj : 2 ≤ |j - multIdx m x|) {t : ℝ} (ht : t ∈ Icc (multPt m j) (multPt m (j + 1))) :
+    1 / b ≤ |t - x| := by
+  set k := multIdx m x with hk_def
+  have hk : multPt m k ≤ x ∧ x < multPt m (k + 1) := multIdx_mem hw x
+  have hmono := (strictMono_multPt hw).monotone
+  have hb : 0 < 1 / b := one_div_pos.mpr hw.b_pos
+  rcases le_or_gt k j with h | h
+  · have hj' : k + 2 ≤ j := by rw [abs_of_nonneg (by omega)] at hj; omega
+    have h1 := (multPt_succ_sub_bounds hw (k + 1)).1
+    have h2 : multPt m (k + 1 + 1) ≤ multPt m j := hmono (by omega)
+    rw [abs_of_pos (by linarith [ht.1])]
+    linarith [ht.1]
+  · have hj' : j + 2 ≤ k := by rw [abs_of_neg (by omega)] at hj; omega
+    have h1 := (multPt_succ_sub_bounds hw (k - 1)).1
+    have h2 : multPt m (j + 1) ≤ multPt m (k - 1) := hmono (by omega)
+    have h3 : k - 1 + 1 = k := by ring
+    rw [h3] at h1
+    rw [abs_of_neg (by linarith [ht.2])]
+    linarith [ht.2]
+
+/-- The far intervals: `|E_j(log|· − z|)| ≤ (1/(2a)) ∫_{I_j} 1_{|t−x| ≥ 1/b} (t − x)⁻²`. -/
+theorem abs_multErr_logDist_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) {j : ℤ}
+    (hj : 2 ≤ |j - multIdx m z.re|) :
+    |multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j| ≤
+      1 / (2 * a) * ∫ t in multPt m j..multPt m (j + 1),
+        {s : ℝ | 1 / b ≤ |s - z.re|}.indicator (fun s ↦ ((s - z.re) ^ 2)⁻¹) t := by
+  have hb := hw.b_pos
+  have hx : multPt m j ≤ multPt m (j + 1) := (multPt_lt_succ hw j).le
+  have hfar : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), 1 / b ≤ |t - z.re| :=
+    fun t ht ↦ le_abs_sub_of_two_le hw hj ht
+  have hne : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), t ≠ z.re := by
+    intro t ht h
+    have := hfar t ht
+    rw [h, sub_self, abs_zero] at this
+    have : 0 < 1 / b := by positivity
+    linarith
+  have hq : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), (t - z.re) ^ 2 + z.im ^ 2 ≠ 0 := by
+    intro t ht
+    have : t - z.re ≠ 0 := sub_ne_zero.mpr (hne t ht)
+    positivity
+  set g'' : ℝ → ℝ := fun t ↦ (z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2
+  have hcont : ContinuousOn g'' (Icc (multPt m j) (multPt m (j + 1))) := by
+    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    intro t ht; exact pow_ne_zero 2 (hq t ht)
+  have hint : IntervalIntegrable g'' volume (multPt m j) (multPt m (j + 1)) :=
+    (hcont.mono (by rw [uIcc_of_le hx])).intervalIntegrable
+  refine (abs_multErr_le hw j (g' := fun t ↦ (t - z.re) / ((t - z.re) ^ 2 + z.im ^ 2))
+    (g'' := g'') (fun t ht ↦ hasDerivAt_logDist z (hq t ht))
+    (fun t ht ↦ hasDerivAt_logDist_deriv z (hq t ht)) hint).trans ?_
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity [hw.pos])
+  refine intervalIntegral.integral_mono_on hx hint.abs
+    ((integrable_indicator_inv_sq (one_div_pos.mpr hb) z.re).intervalIntegrable) fun t ht ↦ ?_
+  have hmem : t ∈ {s : ℝ | 1 / b ≤ |s - z.re|} := hfar t ht
+  rw [indicator_of_mem hmem]
+  exact abs_logDist_deriv2_le z (hne t ht)
+
+/-- Summability from bounds by integrals over the partition of an integrable function. -/
+theorem summable_abs_of_le_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    {F : ℝ → ℝ} (hF : Integrable F) {e : ℤ → ℝ} {C : ℝ}
+    (h : ∀ᶠ j in cofinite, |e j| ≤ C * ∫ t in multPt m j..multPt m (j + 1), F t) :
+    Summable fun j ↦ |e j| := by
+  refine Summable.of_norm_bounded_eventually
+    ((hasSum_integral_multPt hw hF).summable.mul_left C) ?_
+  filter_upwards [h] with j hj
+  rwa [Real.norm_eq_abs, abs_abs]
+
+theorem finite_setOf_not_two_le (k : ℤ) : {j : ℤ | ¬ 2 ≤ |j - k|}.Finite := by
+  refine (Set.finite_Icc (k - 1) (k + 1)).subset fun j hj ↦ ?_
+  simp only [Set.mem_ofPred_eq, not_le, abs_lt] at hj
+  exact ⟨by omega, by omega⟩
+
+theorem eventually_two_le (k : ℤ) : ∀ᶠ j in cofinite, 2 ≤ |j - k| := by
+  have := (finite_setOf_not_two_le k).compl_mem_cofinite
+  filter_upwards [this] with j hj
+  simp only [mem_compl_iff, mem_ofPred_eq, not_not] at hj
+  exact hj
+
+theorem multErr_log_eq (m : ℝ → ℝ) (j : ℤ) :
+    multErr m (fun t ↦ Real.log |t|) j = multErr m (fun t : ℝ ↦ Real.log ‖(t : ℂ) - 0‖) j := by
+  have : (fun t : ℝ ↦ Real.log |t|) = fun t : ℝ ↦ Real.log ‖(t : ℂ) - 0‖ := by
+    funext t; rw [sub_zero, Complex.norm_real, Real.norm_eq_abs]
+  rw [this]
+
+theorem multIdx_zero (m : ℝ → ℝ) : multIdx m 0 = 0 := by
+  rw [multIdx, multPrim_zero, Int.floor_zero]
+
+/-- The intervals away from `[−1, 1]`: for `b < j` or `j + 1 < −b`, `|t| > 1` on `Ī_j`. -/
+theorem one_lt_abs_of_far {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j : ℤ}
+    (hj : b < j ∨ (j : ℝ) + 1 < -b) {t : ℝ} (ht : t ∈ Icc (multPt m j) (multPt m (j + 1))) :
+    1 < |t| := by
+  have hb := hw.b_pos
+  have hmono := (strictMono_multPt hw).monotone
+  rcases hj with hj | hj
+  · have hj0 : (0 : ℤ) ≤ j := by
+      have : (0 : ℝ) < j := hb.trans hj
+      exact_mod_cast this.le
+    have h1 : multPt m 0 ≤ multPt m j := hmono hj0
+    rw [multPt_zero hw] at h1
+    have h2 := abs_multPt_ge hw j
+    rw [abs_of_nonneg h1, abs_of_nonneg (by exact_mod_cast hj0)] at h2
+    have h3 : 1 < (j : ℝ) / b := by rw [lt_div_iff₀ hb]; linarith
+    rw [abs_of_pos (by linarith [ht.1])]
+    linarith [ht.1]
+  · have hj0 : j + 1 ≤ (0 : ℤ) := by
+      have : (j : ℝ) + 1 < 0 := by linarith
+      exact_mod_cast this.le
+    have h1 : multPt m (j + 1) ≤ multPt m 0 := hmono hj0
+    rw [multPt_zero hw] at h1
+    have h2 := abs_multPt_ge hw (j + 1)
+    rw [abs_of_nonpos h1, abs_of_nonpos (by exact_mod_cast hj0)] at h2
+    push_cast at h2
+    have h3 : 1 < -((j : ℝ) + 1) / b := by rw [lt_div_iff₀ hb]; linarith
+    rw [abs_of_neg (by linarith [ht.2])]
+    linarith [ht.2]
+
+theorem eventually_far_one {b : ℝ} : ∀ᶠ j : ℤ in cofinite, b < j ∨ (j : ℝ) + 1 < -b := by
+  have hfin : {j : ℤ | ¬ (b < j ∨ (j : ℝ) + 1 < -b)}.Finite := by
+    refine (Set.finite_Icc (-⌈b⌉ - 1) ⌈b⌉).subset fun j hj ↦ ?_
+    simp only [Set.mem_ofPred_eq, not_or, not_lt] at hj
+    have h1 : (j : ℝ) ≤ ⌈b⌉ := hj.1.trans (Int.le_ceil b)
+    have h2 : -(⌈b⌉ : ℝ) ≤ j + 1 := by linarith [Int.le_ceil b, hj.2]
+    have h3 : ((-⌈b⌉ - 1 : ℤ) : ℝ) ≤ j := by push_cast; linarith
+    exact ⟨by exact_mod_cast h3, by exact_mod_cast h1⟩
+  filter_upwards [hfin.compl_mem_cofinite] with j hj
+  simp only [mem_compl_iff, mem_ofPred_eq, not_not] at hj
+  exact hj
 
 /-- `∑ |c_j| < ∞` (`c_j = −∫_{I_j} (t − γ_j)² m/(γ_j² t) = O(|j|⁻³)` once `I_j ∩ [−1,1] = ∅`). -/
 theorem summable_multLinCoeff {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     Summable fun j : ℤ ↦ |multLinCoeff m j| := by
-  sorry
+  refine summable_abs_of_le_integral hw ((integrable_indicator_inv_sq one_pos 0).const_mul 2)
+    (C := 1 / (2 * a)) ?_
+  filter_upwards [eventually_far_one (b := b)] with j hj
+  have hx : multPt m j ≤ multPt m (j + 1) := (multPt_lt_succ hw j).le
+  have h1 : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), 1 < |t| :=
+    fun t ht ↦ one_lt_abs_of_far hw hj ht
+  have h0 : ∀ t ∈ Icc (multPt m j) (multPt m (j + 1)), t ≠ 0 := by
+    intro t ht h; have := h1 t ht; rw [h, abs_zero] at this; linarith
+  -- `c_j = E_j(t⁻¹)` on such intervals
+  have hc : multLinCoeff m j = multErr m (fun t ↦ t⁻¹) j := by
+    rw [multLinCoeff, multErr]
+    congr 1
+    refine intervalIntegral.integral_congr fun t ht ↦ ?_
+    rw [uIcc_of_le hx] at ht
+    have : t ∉ Icc (-1 : ℝ) 1 := by
+      intro h; have := abs_le.mpr ⟨h.1, h.2⟩; linarith [h1 t ht]
+    simp only [indicator_of_notMem this, sub_zero, one_mul]
+  set g'' : ℝ → ℝ := fun t ↦ 2 * t / (t ^ 2) ^ 2
+  have hcont : ContinuousOn g'' (Icc (multPt m j) (multPt m (j + 1))) := by
+    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    intro t ht; exact pow_ne_zero 2 (pow_ne_zero 2 (h0 t ht))
+  have hint : IntervalIntegrable g'' volume (multPt m j) (multPt m (j + 1)) :=
+    (hcont.mono (by rw [uIcc_of_le hx])).intervalIntegrable
+  rw [hc]
+  refine (abs_multErr_le hw j (g' := fun t ↦ -(t ^ 2)⁻¹) (g'' := g'')
+    (fun t ht ↦ hasDerivAt_inv (h0 t ht)) (fun t ht ↦ ?_) hint).trans ?_
+  · convert ((hasDerivAt_pow 2 t).inv (pow_ne_zero 2 (h0 t ht))).neg using 1
+    simp only [g'', Nat.cast_ofNat, neg_div, neg_neg]; ring
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity [hw.pos])
+  refine intervalIntegral.integral_mono_on hx hint.abs
+    (((integrable_indicator_inv_sq one_pos 0).const_mul 2).intervalIntegrable) fun t ht ↦ ?_
+  have ht1 := h1 t ht
+  have hmem : t ∈ {s : ℝ | 1 ≤ |s - 0|} := by
+    show 1 ≤ |t - 0|; rw [sub_zero]; exact ht1.le
+  rw [indicator_of_mem hmem, sub_zero]
+  have ht2 : 0 < t ^ 2 := by positivity [h0 t ht]
+  simp only [g'']
+  rw [abs_div, abs_mul, abs_two, abs_of_pos (pow_pos ht2 2), ← sq_abs t]
+  rw [div_le_iff₀ (by positivity)]
+  have : 0 < |t| := by linarith
+  have e : 2 * (|t| ^ 2)⁻¹ * (|t| ^ 2) ^ 2 = 2 * |t| ^ 2 := by field_simp
+  rw [e]
+  nlinarith
 
 /-- `∑ |E_j(log|·|)| < ∞` (Peano bound for `|j| ≥ 2`). -/
 theorem summable_multErr_log {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     Summable fun j : ℤ ↦ |multErr m (fun t ↦ Real.log |t|) j| := by
-  sorry
+  simp_rw [multErr_log_eq m]
+  refine summable_abs_of_le_integral hw
+    (integrable_indicator_inv_sq (one_div_pos.mpr hw.b_pos) (0 : ℂ).re) (C := 1 / (2 * a)) ?_
+  filter_upwards [eventually_two_le (multIdx m (0 : ℂ).re)] with j hj
+  exact abs_multErr_logDist_le hw 0 hj
 
 /-- For every `z`, `∑_j |E_j(log|· − z|)| < ∞`. -/
 theorem summable_multErr_logDist {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) :
     Summable fun j : ℤ ↦ |multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j| := by
-  sorry
+  refine summable_abs_of_le_integral hw
+    (integrable_indicator_inv_sq (one_div_pos.mpr hw.b_pos) z.re) (C := 1 / (2 * a)) ?_
+  filter_upwards [eventually_two_le (multIdx m z.re)] with j hj
+  exact abs_multErr_logDist_le hw z hj
 
 /-- The decomposition of the summand of `hasSum_multU`: for every `j` and `z ∉ Γ`,
 `log|1 − z/γ_j| + Re z/γ_j − ∫_{I_j}(…) = E_j(log|· − z|) − E_j(log|·|) + c_j Re z`. -/
