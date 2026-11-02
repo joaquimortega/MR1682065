@@ -1,5 +1,5 @@
-import OrtegaCerdaSeip.Sufficiency.Potentials
-import OrtegaCerdaSeip.Lemma3.Main
+import OrtegaCerdaSeip.Sufficiency.HADensity
+import OrtegaCerdaSeip.Sufficiency.HAPerturb
 
 /-!
 # M13 (Sufficiency) — the function `H_Λ`
