@@ -245,6 +245,111 @@ theorem suffWeight_le (τ ε A : ℝ) {R : ℝ} (hR : 0 ≤ R) (Λ : Set ℂ) (t
       (abs_im_le_liftHeight A hR (w : ℂ)).1) _ _
   linarith
 
+/-! ### Uniform sums over separated two-sided Carleson sequences -/
+
+/-- Real summability and a bound on the sum from a bound on the `ℝ≥0∞`-sum. -/
+theorem summable_and_tsum_le_of_ofReal {ι : Type*} {f : ι → ℝ} (hf : ∀ i, 0 ≤ f i) {B : ℝ}
+    (hB : 0 ≤ B) (h : ∑' i, ENNReal.ofReal (f i) ≤ ENNReal.ofReal B) :
+    Summable f ∧ ∑' i, f i ≤ B := by
+  have hfin : ∑' i, ENNReal.ofReal (f i) ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top h
+  have hs : Summable f :=
+    (ENNReal.summable_toReal hfin).congr fun i ↦ ENNReal.toReal_ofReal (hf i)
+  refine ⟨hs, ?_⟩
+  rw [← ENNReal.ofReal_le_ofReal_iff hB, ENNReal.ofReal_tsum_of_nonneg hf hs]
+  exact h
+
+/-- The Poisson sums of `Σ_λ (1 + |Im λ|) δ_λ` are bounded uniformly at every height `T ≥ 1`
+(M03 `isCarlesonLarge_diracSum`, `IsCarlesonLarge.lintegral_poisson_le`). -/
+theorem exists_tsum_poisson_le {Λ : Set ℂ} (hsep : IsSeparated Λ)
+    (hC : IsTwoSidedCarlesonSeq Λ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ x : ℝ, ∀ T : ℝ, 1 ≤ T →
+      ∑' w : Λ, ENNReal.ofReal ((1 + |(w : ℂ).im|) * (T / (‖(w : ℂ) - x‖ ^ 2 + T ^ 2))) ≤
+        ENNReal.ofReal K := by
+  obtain ⟨K, hK⟩ := isCarlesonLarge_diracSum hsep hC
+  have hν := hK Λ subset_rfl (fun w ↦ ENNReal.ofReal (1 + |w.im|)) fun w _ ↦ le_rfl
+  refine ⟨3 * K, by positivity, fun x T hT ↦ ?_⟩
+  have h := hν.lintegral_poisson_le x hT
+  rw [lintegral_diracSum] at h
+  have hT0 : 0 < T := by linarith
+  calc ∑' w : Λ, ENNReal.ofReal ((1 + |(w : ℂ).im|) * (T / (‖(w : ℂ) - x‖ ^ 2 + T ^ 2)))
+      = ∑' w : Λ, ENNReal.ofReal (1 + |(w : ℂ).im|) *
+          ENNReal.ofReal (T / (‖(w : ℂ) - x‖ ^ 2 + T ^ 2)) :=
+        tsum_congr fun w ↦ ENNReal.ofReal_mul (by positivity)
+    _ ≤ 3 * K := h
+    _ = ENNReal.ofReal (3 * K) := by
+        rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_coe_nnreal]
+        norm_num
+
+theorem norm_sub_ofReal_sq (w : ℂ) (t : ℝ) : ‖w - t‖ ^ 2 = (t - w.re) ^ 2 + w.im ^ 2 := by
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.sub_re, Complex.ofReal_re, Complex.sub_im, Complex.ofReal_im, sub_zero]
+  ring
+
+/-- `P_{h_λ}(t − ξ) ≤ C (1 + |η|)/(|λ − t|² + 1)`. -/
+theorem poissonKer_liftHeight_le {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (w : ℂ) (t : ℝ) :
+    poissonKer (liftHeight A R w) w.re t ≤
+      (1 + 1 / A ^ 2 + (A + R) * (1 + (A ^ 2 + 1) / R ^ 2)) *
+        ((1 + |w.im|) * (1 / (‖w - t‖ ^ 2 + 1 ^ 2))) := by
+  unfold poissonKer liftHeight
+  rw [norm_sub_ofReal_sq]
+  have hη2 : w.im ^ 2 = |w.im| ^ 2 := (sq_abs _).symm
+  rw [hη2]
+  set u := (t - w.re) ^ 2 with hu
+  have hu0 : 0 ≤ u := sq_nonneg _
+  have hpi := Real.pi_gt_three
+  have hc1 : 0 ≤ 1 / A ^ 2 := by positivity
+  have hc2 : 0 ≤ (A + R) * (1 + (A ^ 2 + 1) / R ^ 2) := by positivity
+  set η := |w.im| with hη
+  have hη0 : 0 ≤ η := abs_nonneg _
+  have hD : 0 < u + η ^ 2 + 1 ^ 2 := by positivity
+  split_ifs with hlow
+  · -- low point: height `η + R`
+    have h1 : (η + R) / (Real.pi * (u + (η + R) ^ 2)) ≤ (A + R) / (u + R ^ 2) := by
+      refine div_le_div₀ (by positivity) (by linarith) (by positivity) ?_
+      nlinarith [sq_nonneg η, mul_nonneg hη0 hR.le]
+    have h2 : (A + R) / (u + R ^ 2) ≤ (A + R) * (1 + (A ^ 2 + 1) / R ^ 2) / (u + η ^ 2 + 1 ^ 2) := by
+      rw [div_le_div_iff₀ (by positivity) hD, mul_assoc]
+      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+      have e : (1 + (A ^ 2 + 1) / R ^ 2) * (u + R ^ 2) =
+          u + R ^ 2 + (A ^ 2 + 1) * u / R ^ 2 + (A ^ 2 + 1) := by
+        field_simp
+        ring
+      rw [e]
+      have : 0 ≤ (A ^ 2 + 1) * u / R ^ 2 := by positivity
+      nlinarith [sq_nonneg η, abs_nonneg w.im]
+    calc (η + R) / (Real.pi * (u + (η + R) ^ 2))
+        ≤ (A + R) * (1 + (A ^ 2 + 1) / R ^ 2) / (u + η ^ 2 + 1 ^ 2) := h1.trans h2
+      _ ≤ (1 + 1 / A ^ 2 + (A + R) * (1 + (A ^ 2 + 1) / R ^ 2)) * (1 + η) /
+            (u + η ^ 2 + 1 ^ 2) :=
+          div_le_div_of_nonneg_right (by nlinarith) hD.le
+      _ = _ := by ring
+  · -- high point: height `η ≥ A`
+    push Not at hlow
+    rw [add_zero]
+    have hηA : A ≤ η := hlow
+    have hη0' : 0 < η := hA.trans_le hηA
+    have h1 : η / (Real.pi * (u + η ^ 2)) ≤ (1 + 1 / A ^ 2) * η / (u + η ^ 2 + 1 ^ 2) := by
+      rw [div_le_div_iff₀ (by positivity) hD]
+      have hA2 : A ^ 2 ≤ η ^ 2 := by nlinarith
+      have key : u + η ^ 2 + 1 ^ 2 ≤ (1 + 1 / A ^ 2) * (u + η ^ 2) := by
+        have e : (1 + 1 / A ^ 2) * (u + η ^ 2) = u + η ^ 2 + (u + η ^ 2) / A ^ 2 := by
+          field_simp
+        rw [e]
+        have : 1 ≤ (u + η ^ 2) / A ^ 2 := by
+          rw [le_div_iff₀ (by positivity)]; linarith
+        linarith
+      calc η * (u + η ^ 2 + 1 ^ 2) ≤ η * ((1 + 1 / A ^ 2) * (u + η ^ 2)) :=
+            mul_le_mul_of_nonneg_left key hη0
+        _ ≤ (1 + 1 / A ^ 2) * η * (Real.pi * (u + η ^ 2)) := by
+            have : 0 ≤ (1 + 1 / A ^ 2) * η * (u + η ^ 2) := by positivity
+            nlinarith
+    calc η / (Real.pi * (u + η ^ 2)) ≤ (1 + 1 / A ^ 2) * η / (u + η ^ 2 + 1 ^ 2) := h1
+      _ ≤ (1 + 1 / A ^ 2 + (A + R) * (1 + (A ^ 2 + 1) / R ^ 2)) * (1 + η) /
+            (u + η ^ 2 + 1 ^ 2) :=
+          div_le_div_of_nonneg_right (mul_le_mul (by linarith) (by linarith) hη0 (by positivity))
+            hD.le
+      _ = _ := by ring
+
 /-- `Σ_λ P_{h_λ}(t − ξ)` is bounded on `ℝ` for separated two-sided Carleson `Λ`: points with
 `|η| < A` are counted in unit boxes (separation), the others are controlled by the Carleson
 condition (M03 `IsCarlesonLarge.lintegral_abs_im_ge_le`). -/
@@ -252,7 +357,27 @@ theorem exists_tsum_poissonKer_liftHeight_le {Λ : Set ℂ} (hsep : IsSeparated 
     (hC : IsTwoSidedCarlesonSeq Λ) {A R : ℝ} (hA : 0 < A) (hR : 0 < R) :
     ∃ B : ℝ, ∀ t : ℝ, Summable (fun w : Λ ↦ poissonKer (liftHeight A R w) (w : ℂ).re t) ∧
       ∑' w : Λ, poissonKer (liftHeight A R w) (w : ℂ).re t ≤ B := by
-  sorry
+  obtain ⟨K, hK0, hK⟩ := exists_tsum_poisson_le hsep hC
+  set C := 1 + 1 / A ^ 2 + (A + R) * (1 + (A ^ 2 + 1) / R ^ 2) with hC_def
+  have hC0 : 0 ≤ C := by positivity
+  refine ⟨C * K, fun t ↦ ?_⟩
+  have h : ∑' w : Λ, ENNReal.ofReal (poissonKer (liftHeight A R w) (w : ℂ).re t) ≤
+      ENNReal.ofReal (C * K) := by
+    calc ∑' w : Λ, ENNReal.ofReal (poissonKer (liftHeight A R w) (w : ℂ).re t)
+        ≤ ∑' w : Λ, ENNReal.ofReal C *
+            ENNReal.ofReal ((1 + |(w : ℂ).im|) * (1 / (‖(w : ℂ) - t‖ ^ 2 + 1 ^ 2))) :=
+          ENNReal.tsum_le_tsum fun w ↦ by
+            rw [← ENNReal.ofReal_mul hC0]
+            exact ENNReal.ofReal_le_ofReal (poissonKer_liftHeight_le hA hR w t)
+      _ = ENNReal.ofReal C *
+            ∑' w : Λ, ENNReal.ofReal ((1 + |(w : ℂ).im|) * (1 / (‖(w : ℂ) - t‖ ^ 2 + 1 ^ 2))) :=
+          ENNReal.tsum_mul_left
+      _ ≤ ENNReal.ofReal C * ENNReal.ofReal K := by
+          gcongr
+          exact hK t 1 le_rfl
+      _ = ENNReal.ofReal (C * K) := (ENNReal.ofReal_mul hC0).symm
+  exact summable_and_tsum_le_of_ofReal
+    (fun w : Λ ↦ poissonKer_nonneg (liftHeight_pos hA hR (w : ℂ)).le _ _) (by positivity) h
 
 /-- **Superposition**: `(τ − ε)|Im z| − U_m(z) = Σ_λ U_{P_{h_λ}(·−ξ)}(z)` (from `multU_one`,
 linearity, and `integral_tsum`). -/
