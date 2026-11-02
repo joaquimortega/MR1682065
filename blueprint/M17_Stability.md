@@ -253,3 +253,97 @@ Private: `samplingOp hτ Λ : bernsteinSubmodule τ →ₗ[ℂ] lp (fun _ : Λ �
 - Step 2: use the **truncation estimate** (second conjunct) directly, with `F` the `Finset (Λ i)` of partners of the points of `Λ* ∩ closedBall 0 R` (a `Finset.image` of the partner map, which is injective) and `ε` the bound of `|f| e^{-τ|Im|}` for `‖λ‖ > R − 1` (`IsDecaying.exists_norm_mul_exp_le`). This avoids tails of `tsum`s over `Λ i`. Reindex the finite sum with `Finset.sum_image`.
 - Step 3: for `f ∈ 𝓑_τ` with `|f| ≤ M` on `ℝ`, the approximants satisfy `memBernstein_decayApprox hτ.le hf j`, `isDecaying_decayApprox hτ hf j`, the uniform domination `norm_decayApprox_mul_exp_le hτ.le hf hM j z` (bound `M` for all `j`, `z`), and `tendsto_decayApprox hf z` (at `z ∈ Λ*` and at `z = x₀`). The dominating function for `tendsto_tsum_of_dominated_convergence` is `fun z ↦ ‖b z‖ * M`.
 - The representation is stated for `x₀ : ℝ`; `f x₀` means `f (x₀ : ℂ)`.
+
+### Implementation notes (§§3–6, Stability.lean)
+
+Branch `impl/impl-m17b`. File `OrtegaCerdaSeip/Beurling/Stability.lean`, imports `Beurling/Representation`, `Beurling/WeakLimits`, `Sampling/Density`. Added to `OrtegaCerdaSeip.lean` after `Beurling.WeakLimits`; `blueprint/IMPORTS.md` regenerated. No `sorry`; `#print axioms` of `beurling_stability`, `theorem2_necessity`, `isSamplingConst_ulimSet`, `IsSampling.diff_singleton`, `IsSamplingConst.eq_zero_of_eq_zero_on` gives only `propext`, `Classical.choice`, `Quot.sound`.
+
+**§3 follows the referee's route (rv5, finding F2), not Steps 1–2 of the body.** No partners, no limit coefficients `b_i → b`, no per-`i` Hahn–Banach:
+- (A) for *decaying* `f ∈ 𝓑_τ` the sampling inequality passes to `ulimSet` by suprema: off a disc of radius `R`, `|f|e ≤ ε`; by W2 every point of `Λ i` in the disc is close to the limit set, so `|f|e ≤ B + ε` on `Λ i` (`MemBernstein.abs_sub_le`). No separation is used.
+- (B) Hahn–Banach once, on the limit set, over the submodule of decaying functions (generalized `exists_coeff_of_submodule`, see below). `Λ*` is locally finite by `isESep_ulimSet` and `IsESep.finite_inter_ball`.
+- (C) is the body's Step 3: `decayApprox` and `tendsto_tsum_of_dominated_convergence` with the coefficients fixed.
+
+The NOTEBOOK entry should read: *the decaying sampling inequality passes to weak limits by suprema; Hahn–Banach is used once, on the limit set, to pass from decaying functions to all of `𝓑_τ`; the `j → ∞` limit needs the linear representation (with suprema, `f_j` and `f` differ on `Λ*` far away).*
+
+**Change to `Representation.lean`** (no declaration removed; all previous signatures unchanged):
+- the private `samplingOp` now takes a submodule `D` and `hD : ∀ f ∈ D, MemBernstein τ f`;
+- new `exists_coeff_of_submodule` (the former body of `IsSamplingConst.exists_coeff`, for any `D`); `IsSamplingConst.exists_coeff` is now its case `D = bernsteinSubmodule τ`;
+- new `hasSum_of_truncation` (the `HasSum` step formerly inside `exists_representation`, now shared).
+
+```lean
+theorem exists_coeff_of_submodule (hτ : 0 ≤ τ) {Λ : Set ℂ} {C : ℝ≥0}
+    (D : Submodule ℂ (ℂ → ℂ)) (hD : ∀ f ∈ D, MemBernstein τ f) (x₀ : ℝ)
+    (hC : ∀ f ∈ D, ∀ B : ℝ, 0 ≤ B → (∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B) →
+      ‖f x₀‖ ≤ C * B) :
+    ∃ a : Λ → ℂ, (∀ F : Finset Λ, ∑ w ∈ F, ‖a w‖ ≤ C) ∧
+      ∀ f ∈ D, ∀ (F : Finset Λ) {ε : ℝ}, 0 ≤ ε →
+        (∀ w : Λ, w ∉ F → ‖f w‖ * Real.exp (-τ * |(w : ℂ).im|) ≤ ε) →
+        ‖f x₀ - ∑ w ∈ F, a w * (f w * Real.exp (-τ * |(w : ℂ).im|))‖ ≤ C * ε
+theorem hasSum_of_truncation {Λ : Set ℂ} (hfin : ∀ R : ℝ, (Λ ∩ closedBall 0 R).Finite)
+    {C : ℝ≥0} {a : Λ → ℂ} {x₀ : ℝ} (hdec : IsDecaying τ f)
+    (hest : ∀ (F : Finset Λ) {ε : ℝ}, 0 ≤ ε →
+      (∀ w : Λ, w ∉ F → ‖f w‖ * Real.exp (-τ * |(w : ℂ).im|) ≤ ε) →
+      ‖f x₀ - ∑ w ∈ F, a w * (f w * Real.exp (-τ * |(w : ℂ).im|))‖ ≤ C * ε) :
+    HasSum (fun w : Λ ↦ a w * (f w * Real.exp (-τ * |(w : ℂ).im|))) (f x₀)
+```
+
+**Declarations of `Stability.lean`** (namespace `OCS`). Variables: §3 general part `{τ : ℝ} {Λ : Set ℂ} {C : ℝ≥0}`; §3 limits `{ι : Type*} {𝒰 : Ultrafilter ι} {Λ : ι → Set ℂ} {τ : ℝ}`; §5 `{τ δ : ℝ} {Λ : Set ℂ}`.
+
+```lean
+theorem IsSamplingConst.eq_zero_of_eq_zero_on (hS : IsSamplingConst τ Λ C) (_hτ : 0 ≤ τ)
+    {g : ℂ → ℂ} (hg : MemBernstein τ g) (h0 : ∀ w ∈ Λ, g w = 0) : ∀ z, g z = 0
+theorem isSamplingConst_of_norm_le (hτ : 0 ≤ τ)
+    (h : ∀ f, MemBernstein τ f → ∀ B : ℝ, 0 ≤ B →
+      (∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B) → ∀ x : ℝ, ‖f x‖ ≤ C * B) :
+    IsSamplingConst τ Λ C
+def IsDecayingSamplingConst (τ : ℝ) (Λ : Set ℂ) (C : ℝ≥0) : Prop :=
+  ∀ f : ℂ → ℂ, MemBernstein τ f → IsDecaying τ f → ∀ B : ℝ, 0 ≤ B →
+    (∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B) → ∀ x : ℝ, ‖f x‖ ≤ C * B
+theorem IsSamplingConst.isDecayingSamplingConst (h : IsSamplingConst τ Λ C) :
+    IsDecayingSamplingConst τ Λ C
+def decayingSubmodule (τ : ℝ) : Submodule ℂ (ℂ → ℂ)   -- carrier {f | MemBernstein τ f ∧ IsDecaying τ f}
+theorem IsDecayingSamplingConst.exists_representation (hτ : 0 ≤ τ)
+    (hfin : ∀ R : ℝ, (Λ ∩ closedBall 0 R).Finite) (hC : IsDecayingSamplingConst τ Λ C)
+    (x₀ : ℝ) :
+    ∃ a : Λ → ℂ, (∀ F : Finset Λ, ∑ w ∈ F, ‖a w‖ ≤ C) ∧
+      ∀ f, MemBernstein τ f → IsDecaying τ f →
+        HasSum (fun w : Λ ↦ a w * (f w * Real.exp (-τ * |(w : ℂ).im|))) (f x₀)
+theorem IsDecayingSamplingConst.isSamplingConst (hτ : 0 < τ)
+    (hfin : ∀ R : ℝ, (Λ ∩ closedBall 0 R).Finite) (hC : IsDecayingSamplingConst τ Λ C) :
+    IsSamplingConst τ Λ C
+theorem isDecayingSamplingConst_ulimSet (hτ : 0 ≤ τ) {C : ℝ≥0}
+    (hS : ∀ i, IsSamplingConst τ (Λ i) C) : IsDecayingSamplingConst τ (ulimSet 𝒰 Λ) C
+theorem isSamplingConst_ulimSet (hτ : 0 < τ) {s : ℝ} (hs : 0 < s) {C : ℝ≥0}
+    (hsep : ∀ i, IsESep (Λ i) s) (hS : ∀ i, IsSamplingConst τ (Λ i) C) :
+    IsSamplingConst τ (ulimSet 𝒰 Λ) C
+theorem beurling_stability : BeurlingStability
+theorem norm_csinc_mul_sub_div_le (hδ : 0 < δ) (x₁ : ℝ) {w₁ : ℂ} (hd : 0 < ‖(x₁ : ℂ) - w₁‖)
+    (z : ℂ) :
+    ‖csinc (δ * (z - x₁)) * ((z - w₁) / (x₁ - w₁))‖ ≤
+      (1 / (δ * ‖(x₁ : ℂ) - w₁‖) + 1) * Real.exp (δ * |z.im|)
+theorem IsSamplingConst.diff_singleton (hτ : 0 ≤ τ) (hδ : 0 < δ) {C : ℝ≥0}
+    (h : IsSamplingConst (τ + δ) Λ C) (w₁ : ℂ) : IsSampling τ (Λ \ {w₁})
+theorem IsSampling.diff_singleton (hτ : 0 < τ) (hsep : IsSeparated Λ) (h : IsSampling τ Λ)
+    (w₁ : ℂ) : IsSampling τ (Λ \ {w₁})
+theorem theorem2_necessity {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampling τ Λ) :
+    ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ'
+```
+
+**Deviations and notes.**
+1. **§3 route:** see above (rv5 F2). `isSamplingConst_ulimSet` keeps the blueprint signature verbatim and is `(isDecayingSamplingConst_ulimSet hτ.le hS).isSamplingConst hτ (fun R ↦ (isESep_ulimSet hs hsep).finite_inter_ball hs 0 R)`. `isDecayingSamplingConst_ulimSet` needs neither separation nor `0 < τ`.
+2. **`eq_zero_of_eq_zero_on`:** `0 ≤ τ` is not needed. The hypothesis is kept in the blueprint position as `_hτ` (the M16 convention for unused hypotheses), so positional calls `hS.eq_zero_of_eq_zero_on hτ hg h0` work.
+3. **`isSamplingConst_of_norm_le`** *(new)*: the real form of the sampling inequality implies `IsSamplingConst` (`MemBernstein.iSup_eq`; the sup over `Λ` is finite, so no `⊤` case). It is used for Step (C) and is available to M18 Lemma 1.1 (`isSamplingConst_of_unique`).
+4. **§4:** as in the body, with the ultrafilter `Ultrafilter.of atTop` on `ℕ`, `τi m = τ + 1/(m+1)`, `T = τ + 1`, and witness constant `(m : ℝ≥0) + 1`. As rv5 F4 says, `IsSampling` is destructured through `isSampling_iff_exists_isSamplingConst.1`, and the remark "`C > 0`" is not used.
+5. **§5, the error in the body (rv5 F1):**
+   - `η = 1/(4τ)` is wrong with the project's Lipschitz constant `e^{2τ}S`; the proof uses `η = e^{-2τ}/4`;
+   - the witness is taken in the normalised form `exists_witness_of_not_isSamplingConst` (`|f| ≤ 1` on `ℝ`, `|f(x₀)| ≥ 1/2`, `|f|e ≤ 2/C'` on `Λ ∖ {w₁}`), and the proof is by contradiction;
+   - `x₁ := x₀` if `|x₀ − Re w₁| ≥ η/2`, else `x₁ := x₀ + η`. So `|x₁ − x₀| ≤ η` and `|x₁ − w₁| ≥ η/2`;
+   - the constant is `C' = 16 (C + 1) (2/(δη) + 1)`.
+6. **§5, `T ∈ 𝓑_δ` (rv5 F3):** no type arithmetic. The explicit bound `norm_csinc_mul_sub_div_le` (from `norm_csinc_mul_norm_le` and `norm_csinc_le_exp_abs_im`), then `memBernstein_of_norm_le`. The weighted bound `|T| e^{-δ|Im|} ≤ K` follows directly from the bound.
+7. **`IsSamplingConst.diff_singleton` takes `0 ≤ τ`** (rv5 F4); `IsSampling.diff_singleton` keeps `0 < τ`, which stability needs.
+8. `comparator/statements.lean` is not changed on this branch (PHASE2 §5, step 3): it still has the old conditional `theorem2_necessity (hB : BeurlingStability) …`.
+
+**Notes for M18.**
+- `IsSampling.diff_singleton hτ hsep h w₁ : IsSampling τ (Λ \ {w₁})` with `hτ : 0 < τ`, `hsep : IsSeparated Λ` (from `IsInterpolatingWithConst.isSeparated`). To get a constant, use `isSampling_iff_exists_isSamplingConst.1`.
+- `IsSamplingConst.eq_zero_of_eq_zero_on hS hτ hg h0 : ∀ z, g z = 0`, with `h0 : ∀ w ∈ Λ, g w = 0`. For `Λ \ {w₁}`, `h0` is `fun w hw ↦ …` with `hw : w ∈ Λ ∧ w ∉ {w₁}` (`Set.mem_diff`).
+- `isSamplingConst_of_norm_le` is the convenient way to prove `IsSamplingConst` in M18 Lemma 1.1. Its hypothesis: for every `f ∈ 𝓑_τ` and `B ≥ 0` with `|f|e ≤ B` on `Λ`, `|f(x)| ≤ C B` at real `x`.

@@ -19,10 +19,13 @@ functions of `𝓑_τ` by an `ℓ¹(Λ)` vector of norm `≤ C`.
 * §2. `exists_clm_comp_eq_of_norm_le`: a linear functional dominated by `C ‖T x‖` factors through
   `T` via a continuous functional of norm `≤ C` (Hahn–Banach on `range T`).  Applied to
   `T f = (f(λ) e^{-τ|Im λ|})_{λ ∈ Λ} ∈ ℓ^∞(Λ)` (`lp (fun _ : Λ ↦ ℂ) ∞`) and `φ f = f(x₀)` on
-  `𝓑_τ`, it gives coefficients `a(λ) = ψ(e_λ)` with `∑_F |a| ≤ C` and the truncation estimate
+  a submodule `D ⊆ 𝓑_τ` on which the sampling inequality at `x₀` holds, it gives coefficients
+  `a(λ) = ψ(e_λ)` with `∑_F |a| ≤ C` and the truncation estimate
   `|f(x₀) − ∑_{λ ∈ F} a(λ) f(λ) e^{-τ|Im λ|}| ≤ C sup_{Λ ∖ F} |f| e^{-τ|Im|}` for **every**
-  `f ∈ 𝓑_τ` (`IsSamplingConst.exists_coeff`).  For decaying `f` and locally finite `Λ` the
-  right side tends to `0`, which is the `HasSum` of `IsSamplingConst.exists_representation`.
+  `f ∈ D` (`exists_coeff_of_submodule`; for `D = 𝓑_τ`, `IsSamplingConst.exists_coeff`).  For
+  decaying `f` and locally finite `Λ` the right side tends to `0` (`hasSum_of_truncation`),
+  which is the `HasSum` of `IsSamplingConst.exists_representation`.  (M17 §3 uses
+  `D` = the decaying functions of `𝓑_τ`, see `Beurling/Stability.lean`.)
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -226,49 +229,51 @@ theorem norm_mul_ofReal_exp (z : ℂ) (t : ℝ) :
     ‖z * (Real.exp t : ℂ)‖ = ‖z‖ * Real.exp t := by
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
 
-/-- The weighted restriction `R f = (f(λ) e^{-τ|Im λ|})_{λ ∈ Λ}`, as an element of `ℓ^∞(Λ)`. -/
-private def samplingOp (hτ : 0 ≤ τ) (Λ : Set ℂ) :
-    bernsteinSubmodule τ →ₗ[ℂ] lp (fun _ : Λ ↦ ℂ) ∞ where
+/-- The weighted restriction `R f = (f(λ) e^{-τ|Im λ|})_{λ ∈ Λ}`, as an element of `ℓ^∞(Λ)`, on a
+submodule `D ⊆ 𝓑_τ`. -/
+private def samplingOp (hτ : 0 ≤ τ) (Λ : Set ℂ) (D : Submodule ℂ (ℂ → ℂ))
+    (hD : ∀ f ∈ D, MemBernstein τ f) : D →ₗ[ℂ] lp (fun _ : Λ ↦ ℂ) ∞ where
   toFun f := ⟨fun w ↦ (f : ℂ → ℂ) w * Real.exp (-τ * |(w : ℂ).im|), memℓp_infty <| by
-    obtain ⟨M, -, hM⟩ := (f.2 : MemBernstein τ f).exists_bound
+    obtain ⟨M, -, hM⟩ := (hD f f.2).exists_bound
     refine ⟨M, ?_⟩
     rintro _ ⟨w, rfl⟩
     dsimp only
     rw [norm_mul_ofReal_exp]
-    exact (f.2 : MemBernstein τ f).norm_mul_exp_le hτ hM w⟩
+    exact (hD f f.2).norm_mul_exp_le hτ hM w⟩
   map_add' f g := lp.ext <| funext fun w ↦ by
-    change ((f + g : bernsteinSubmodule τ) : ℂ → ℂ) w * _ =
-      (f : ℂ → ℂ) w * _ + (g : ℂ → ℂ) w * _
+    change ((f + g : D) : ℂ → ℂ) w * _ = (f : ℂ → ℂ) w * _ + (g : ℂ → ℂ) w * _
     rw [Submodule.coe_add, Pi.add_apply, add_mul]
   map_smul' c f := lp.ext <| funext fun w ↦ by
-    change ((c • f : bernsteinSubmodule τ) : ℂ → ℂ) w * _ = c * ((f : ℂ → ℂ) w * _)
+    change ((c • f : D) : ℂ → ℂ) w * _ = c * ((f : ℂ → ℂ) w * _)
     rw [Submodule.coe_smul, Pi.smul_apply, smul_eq_mul, mul_assoc]
 
-private theorem samplingOp_apply (hτ : 0 ≤ τ) (Λ : Set ℂ) (f : bernsteinSubmodule τ) (w : Λ) :
-    samplingOp hτ Λ f w = (f : ℂ → ℂ) w * Real.exp (-τ * |(w : ℂ).im|) :=
+private theorem samplingOp_apply (hτ : 0 ≤ τ) (Λ : Set ℂ) (D : Submodule ℂ (ℂ → ℂ))
+    (hD : ∀ f ∈ D, MemBernstein τ f) (f : D) (w : Λ) :
+    samplingOp hτ Λ D hD f w = (f : ℂ → ℂ) w * Real.exp (-τ * |(w : ℂ).im|) :=
   rfl
 
-/-- **Lemma 2.1, coefficients and truncation estimate.** A sampling sequence with constant `C`
-carries coefficients `a : Λ → ℂ` with `∑_{λ ∈ F} |a(λ)| ≤ C` for every finite `F`, such that for
-**every** `f ∈ 𝓑_τ`, every finite `F ⊆ Λ` and every `ε ≥ 0` bounding `|f| e^{-τ|Im|}` on
+/-- **Lemma 2.1, coefficients and truncation estimate, on a submodule `D ⊆ 𝓑_τ`.** If every
+`f ∈ D` satisfies the sampling inequality at `x₀` (`|f(x₀)| ≤ C B` whenever `|f| e^{-τ|Im|} ≤ B` on
+`Λ`), there are coefficients `a : Λ → ℂ` with `∑_{λ ∈ F} |a(λ)| ≤ C` for every finite `F`, such
+that for every `f ∈ D`, every finite `F ⊆ Λ` and every `ε ≥ 0` bounding `|f| e^{-τ|Im|}` on
 `Λ ∖ F`: `|f(x₀) − ∑_{λ ∈ F} a(λ) f(λ) e^{-τ|Im λ|}| ≤ C ε`.  (Hahn–Banach on `ℓ^∞(Λ)`;
-`a(λ) = ψ(e_λ)`.) -/
-theorem IsSamplingConst.exists_coeff (hτ : 0 ≤ τ) {Λ : Set ℂ} {C : ℝ≥0}
-    (hC : IsSamplingConst τ Λ C) (x₀ : ℝ) :
+`a(λ) = ψ(e_λ)`.)  `D = bernsteinSubmodule τ` gives `IsSamplingConst.exists_coeff`; M17 §3 uses
+the decaying functions. -/
+theorem exists_coeff_of_submodule (hτ : 0 ≤ τ) {Λ : Set ℂ} {C : ℝ≥0}
+    (D : Submodule ℂ (ℂ → ℂ)) (hD : ∀ f ∈ D, MemBernstein τ f) (x₀ : ℝ)
+    (hC : ∀ f ∈ D, ∀ B : ℝ, 0 ≤ B → (∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B) →
+      ‖f x₀‖ ≤ C * B) :
     ∃ a : Λ → ℂ, (∀ F : Finset Λ, ∑ w ∈ F, ‖a w‖ ≤ C) ∧
-      ∀ f, MemBernstein τ f → ∀ (F : Finset Λ) {ε : ℝ}, 0 ≤ ε →
+      ∀ f ∈ D, ∀ (F : Finset Λ) {ε : ℝ}, 0 ≤ ε →
         (∀ w : Λ, w ∉ F → ‖f w‖ * Real.exp (-τ * |(w : ℂ).im|) ≤ ε) →
         ‖f x₀ - ∑ w ∈ F, a w * (f w * Real.exp (-τ * |(w : ℂ).im|))‖ ≤ C * ε := by
   classical
-  let T := samplingOp hτ Λ
-  let φ : bernsteinSubmodule τ →ₗ[ℂ] ℂ :=
-    LinearMap.proj (R := ℂ) (φ := fun _ : ℂ ↦ ℂ) (x₀ : ℂ) ∘ₗ (bernsteinSubmodule τ).subtype
-  have hφ : ∀ f, ‖φ f‖ ≤ C * ‖T f‖ := by
-    intro f
-    have := hC.norm_mul_exp_le (f := (f : ℂ → ℂ)) f.2 (norm_nonneg (T f)) (fun w hw ↦ by
+  let T := samplingOp hτ Λ D hD
+  let φ : D →ₗ[ℂ] ℂ := LinearMap.proj (R := ℂ) (φ := fun _ : ℂ ↦ ℂ) (x₀ : ℂ) ∘ₗ D.subtype
+  have hφ : ∀ f, ‖φ f‖ ≤ C * ‖T f‖ := fun f ↦
+    hC f f.2 _ (norm_nonneg (T f)) fun w hw ↦ by
       have := lp.norm_apply_le_norm ENNReal.top_ne_zero (T f) ⟨w, hw⟩
-      rwa [samplingOp_apply, norm_mul_ofReal_exp] at this) (x₀ : ℂ)
-    simpa [φ] using this
+      rwa [samplingOp_apply, norm_mul_ofReal_exp] at this
   obtain ⟨ψ, hψC, hψ⟩ := exists_clm_comp_eq_of_norm_le T φ C.coe_nonneg hφ
   set a : Λ → ℂ := fun w ↦ ψ (lp.single ∞ w 1)
   -- `ψ (∑_F c_λ e_λ) = ∑_F c_λ a_λ`, and the coordinates of `∑_F c_λ e_λ`
@@ -306,7 +311,7 @@ theorem IsSamplingConst.exists_coeff (hτ : 0 ≤ τ) {Λ : Set ℂ} {C : ℝ≥
       _ ≤ C * 1 := mul_le_mul hψC hv (norm_nonneg _) C.coe_nonneg
       _ = C := mul_one _
   · -- (ii) `|f(x₀) − ∑_F a R f| = |ψ (R f − ∑_F (R f)_λ e_λ)| ≤ C ε`
-    set g : bernsteinSubmodule τ := ⟨f, hf⟩
+    set g : D := ⟨f, hf⟩
     set v := ∑ w ∈ F, lp.single ∞ w (T g w)
     have hTg : ψ (T g) = f x₀ := hψ g
     have hv : ψ v = ∑ w ∈ F, a w * (f w * Real.exp (-τ * |(w : ℂ).im|)) := by
@@ -322,6 +327,47 @@ theorem IsSamplingConst.exists_coeff (hτ : 0 ≤ τ) {Λ : Set ℂ} {C : ℝ≥
         = ‖ψ (T g - v)‖ := by rw [map_sub, hTg, hv]
       _ ≤ ‖ψ‖ * ‖T g - v‖ := ψ.le_opNorm _
       _ ≤ C * ε := mul_le_mul hψC hdiff (norm_nonneg _) C.coe_nonneg
+
+/-- **Lemma 2.1, coefficients and truncation estimate.** A sampling sequence with constant `C`
+carries coefficients `a : Λ → ℂ` with `∑_{λ ∈ F} |a(λ)| ≤ C` for every finite `F`, such that for
+**every** `f ∈ 𝓑_τ`, every finite `F ⊆ Λ` and every `ε ≥ 0` bounding `|f| e^{-τ|Im|}` on
+`Λ ∖ F`: `|f(x₀) − ∑_{λ ∈ F} a(λ) f(λ) e^{-τ|Im λ|}| ≤ C ε`.  (`exists_coeff_of_submodule` with
+`D = 𝓑_τ`.) -/
+theorem IsSamplingConst.exists_coeff (hτ : 0 ≤ τ) {Λ : Set ℂ} {C : ℝ≥0}
+    (hC : IsSamplingConst τ Λ C) (x₀ : ℝ) :
+    ∃ a : Λ → ℂ, (∀ F : Finset Λ, ∑ w ∈ F, ‖a w‖ ≤ C) ∧
+      ∀ f, MemBernstein τ f → ∀ (F : Finset Λ) {ε : ℝ}, 0 ≤ ε →
+        (∀ w : Λ, w ∉ F → ‖f w‖ * Real.exp (-τ * |(w : ℂ).im|) ≤ ε) →
+        ‖f x₀ - ∑ w ∈ F, a w * (f w * Real.exp (-τ * |(w : ℂ).im|))‖ ≤ C * ε :=
+  exists_coeff_of_submodule hτ (bernsteinSubmodule τ) (fun _ hf ↦ hf) x₀ fun f hf _ hB0 hB ↦ by
+    simpa using hC.norm_mul_exp_le hf hB0 hB (x₀ : ℂ)
+
+/-- **From the truncation estimate to the series.**  If `Λ` is locally finite, `f` is decaying,
+and the truncation estimate of `exists_coeff_of_submodule` holds for `f`, then
+`f(x₀) = ∑_{λ ∈ Λ} a(λ) f(λ) e^{-τ|Im λ|}`. -/
+theorem hasSum_of_truncation {Λ : Set ℂ} (hfin : ∀ R : ℝ, (Λ ∩ closedBall 0 R).Finite)
+    {C : ℝ≥0} {a : Λ → ℂ} {x₀ : ℝ} (hdec : IsDecaying τ f)
+    (hest : ∀ (F : Finset Λ) {ε : ℝ}, 0 ≤ ε →
+      (∀ w : Λ, w ∉ F → ‖f w‖ * Real.exp (-τ * |(w : ℂ).im|) ≤ ε) →
+      ‖f x₀ - ∑ w ∈ F, a w * (f w * Real.exp (-τ * |(w : ℂ).im|))‖ ≤ C * ε) :
+    HasSum (fun w : Λ ↦ a w * (f w * Real.exp (-τ * |(w : ℂ).im|))) (f x₀) := by
+  rw [HasSum, SummationFilter.unconditional_filter, Metric.tendsto_atTop]
+  intro ε hε
+  -- `η` with `C η < ε`, and `R` beyond which `|f| e^{-τ|Im|} ≤ η`
+  set η : ℝ := ε / (C + 1) with hη_def
+  have hη : 0 < η := by positivity
+  have hCη : (C : ℝ) * η < ε := by
+    rw [hη_def, mul_div_assoc', div_lt_iff₀ (by positivity)]
+    nlinarith
+  obtain ⟨R, hR⟩ := hdec.exists_norm_mul_exp_le hη
+  -- the finitely many points of `Λ` in `closedBall 0 R`
+  have hfinR : {w : Λ | (w : ℂ) ∈ Λ ∩ closedBall 0 R}.Finite :=
+    (hfin R).preimage Subtype.val_injective.injOn
+  refine ⟨hfinR.toFinset, fun F hF ↦ ?_⟩
+  rw [dist_comm, dist_eq_norm]
+  refine lt_of_le_of_lt (hest F hη.le fun w hw ↦ hR w ?_) hCη
+  by_contra h
+  exact hw (hF (hfinR.mem_toFinset.2 ⟨w.2, mem_closedBall_zero_iff.2 (not_lt.1 h)⟩))
 
 /-- **Lemma 2.1** (Hahn–Banach replaces balayage).  Let `Λ` be locally finite and sampling for
 `𝓑_τ` with constant `C`, and `x₀ ∈ ℝ`.  There are `a : Λ → ℂ` with `∑_{λ ∈ F} |a(λ)| ≤ C` for
@@ -339,23 +385,7 @@ theorem IsSamplingConst.exists_representation (hτ : 0 ≤ τ) {Λ : Set ℂ}
       ∀ f, MemBernstein τ f → IsDecaying τ f →
         HasSum (fun w : Λ ↦ a w * (f w * Real.exp (-τ * |(w : ℂ).im|))) (f x₀) := by
   obtain ⟨a, ha, hest⟩ := hC.exists_coeff hτ x₀
-  refine ⟨a, ha, hest, fun f hf hdec ↦ ?_⟩
-  rw [HasSum, SummationFilter.unconditional_filter, Metric.tendsto_atTop]
-  intro ε hε
-  -- `η` with `C η < ε`, and `R` beyond which `|f| e^{-τ|Im|} ≤ η`
-  set η : ℝ := ε / (C + 1) with hη_def
-  have hη : 0 < η := by positivity
-  have hCη : (C : ℝ) * η < ε := by
-    rw [hη_def, mul_div_assoc', div_lt_iff₀ (by positivity)]
-    nlinarith
-  obtain ⟨R, hR⟩ := hdec.exists_norm_mul_exp_le hη
-  -- the finitely many points of `Λ` in `closedBall 0 R`
-  have hfinR : {w : Λ | (w : ℂ) ∈ Λ ∩ closedBall 0 R}.Finite :=
-    (hfin R).preimage Subtype.val_injective.injOn
-  refine ⟨hfinR.toFinset, fun F hF ↦ ?_⟩
-  rw [dist_comm, dist_eq_norm]
-  refine lt_of_le_of_lt (hest f hf F hη.le fun w hw ↦ hR w ?_) hCη
-  by_contra h
-  exact hw (hF (hfinR.mem_toFinset.2 ⟨w.2, mem_closedBall_zero_iff.2 (not_lt.1 h)⟩))
+  exact ⟨a, ha, hest, fun f hf hdec ↦ hasSum_of_truncation hfin hdec fun F _ hε hF ↦
+    hest f hf F hε hF⟩
 
 end OCS
