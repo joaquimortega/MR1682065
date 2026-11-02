@@ -288,6 +288,148 @@ theorem norm_le_mul_norm_sub_of_eq_zero {τ' C : ℝ} {H : ℂ → ℂ} (hτ' : 
     (fun p _ ↦ hH.1 p) hbound (left_mem_segment ℝ w (x : ℂ)) (right_mem_segment ℝ w (x : ℂ))
   rwa [hw, sub_zero] at this
 
+/-- **Type of `H u`** (p. 410): if `f` is entire, `f = H u` off a compact set,
+`|H(z)| ≤ C e^{(τ−ε)|Im z|}` and `|u(z)| e^{−ε|Im z|} → 0` at `∞`, then `f ∈ 𝓑_τ`. -/
+theorem memBernstein_of_eq_mul_off_compact {τ ε C : ℝ} (hτ : 0 ≤ τ) {f H u : ℂ → ℂ} {L : Set ℂ}
+    (hL : IsCompact L) (hfd : Differentiable ℂ f) (hfL : ∀ z ∉ L, f z = H z * u z)
+    (hHle : ∀ z : ℂ, ‖H z‖ ≤ C * Real.exp ((τ - ε) * |z.im|))
+    (hu : Tendsto (fun z ↦ ‖u z‖ * Real.exp (-ε * |z.im|)) (cocompact ℂ) (𝓝 0)) :
+    MemBernstein τ f := by
+  have hC0 : 0 ≤ C := by
+    have := hHle 0
+    simp only [zero_im, abs_zero, mul_zero, Real.exp_zero, mul_one] at this
+    exact (norm_nonneg _).trans this
+  have hev : ∀ᶠ z in cocompact ℂ, ‖u z‖ * Real.exp (-ε * |z.im|) ≤ 1 ∧ z ∉ L :=
+    (hu.eventually (Iic_mem_nhds one_pos)).and hL.compl_mem_cocompact
+  obtain ⟨K, hK, hKsub⟩ := mem_cocompact.1 hev
+  obtain ⟨B₁, hB₁⟩ := hK.exists_bound_of_continuousOn hfd.continuous.continuousOn
+  refine memBernstein_of_norm_le hfd hτ (M := max C B₁) fun z ↦ ?_
+  have hexp : 1 ≤ Real.exp (τ * |z.im|) := Real.one_le_exp (by positivity)
+  by_cases hz : z ∈ K
+  · calc ‖f z‖ ≤ B₁ := hB₁ z hz
+      _ ≤ max C B₁ := le_max_right _ _
+      _ ≤ max C B₁ * Real.exp (τ * |z.im|) :=
+          le_mul_of_one_le_right (hC0.trans (le_max_left _ _)) hexp
+  · obtain ⟨h1, h2⟩ := hKsub hz
+    have hu' : ‖u z‖ ≤ Real.exp (ε * |z.im|) := by
+      have h3 : ‖u z‖ = ‖u z‖ * Real.exp (-ε * |z.im|) * Real.exp (ε * |z.im|) := by
+        rw [mul_assoc, ← Real.exp_add, show -ε * |z.im| + ε * |z.im| = 0 by ring,
+          Real.exp_zero, mul_one]
+      rw [h3]
+      exact mul_le_of_le_one_left (Real.exp_pos _).le h1
+    rw [hfL z h2, norm_mul]
+    calc ‖H z‖ * ‖u z‖ ≤ C * Real.exp ((τ - ε) * |z.im|) * Real.exp (ε * |z.im|) :=
+          mul_le_mul (hHle z) hu' (norm_nonneg _) (by positivity)
+      _ = C * Real.exp (τ * |z.im|) := by
+          rw [mul_assoc, ← Real.exp_add]
+          ring_nf
+      _ ≤ max C B₁ * Real.exp (τ * |z.im|) := by gcongr; exact le_max_left _ _
+
+/-- The weights `c_λ = π a(λ)/H'(λ)` satisfy `|c_λ| e^{−ε|Im λ|} ≤ (πM/c)(1 + |Im λ|)`. -/
+theorem norm_div_deriv_mul_exp_le {τ ε c M : ℝ} (hc : 0 < c) {H a : ℂ → ℂ} {w : ℂ}
+    (ha : ‖a w‖ * Real.exp (-τ * |w.im|) ≤ M)
+    (hH' : c * Real.exp ((τ - ε) * |w.im|) / (1 + |w.im|) ≤ ‖deriv H w‖) :
+    ‖(Real.pi : ℂ) * a w / deriv H w‖ * Real.exp (-ε * |w.im|) ≤
+      Real.pi * max M 0 / c * (1 + |w.im|) := by
+  set y := |w.im| with hy
+  have hy0 : 0 ≤ y := abs_nonneg _
+  have hlow : 0 < c * Real.exp ((τ - ε) * y) / (1 + y) := by positivity
+  have hD : 0 < ‖deriv H w‖ := hlow.trans_le hH'
+  rw [norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
+    div_mul_eq_mul_div, div_le_iff₀ hD]
+  have hπ := Real.pi_pos
+  calc Real.pi * ‖a w‖ * Real.exp (-ε * y)
+      = Real.pi * (‖a w‖ * Real.exp (-τ * y)) * Real.exp ((τ - ε) * y) := by
+        rw [mul_assoc Real.pi, mul_assoc, mul_assoc, ← Real.exp_add]
+        ring_nf
+    _ ≤ Real.pi * max M 0 * Real.exp ((τ - ε) * y) := by
+        gcongr
+        exact ha.trans (le_max_left _ _)
+    _ = Real.pi * max M 0 / c * (1 + y) * (c * Real.exp ((τ - ε) * y) / (1 + y)) := by
+        field_simp
+    _ ≤ Real.pi * max M 0 / c * (1 + y) * ‖deriv H w‖ := by gcongr
+
+/-- **The bound on `ℝ`** (p. 410): Lemma 4's estimate for `u`, with
+`∫_{D(x,1)} dν(w)/|x − w| = Σ_{λ ∈ s ∩ D(x,1)} |c_λ|/|x − λ|` (at most `(2/δ + 1)²` terms, each
+`|c_λ| ≤ 2e^{ε}B`) and `|H(x)| ≤ L|x − λ|` (`norm_le_mul_norm_sub_of_eq_zero`), gives
+`|H(x)u(x)| ≤ C_L(C + (2/δ + 1)² · 2e^{ε}B L)`. -/
+theorem norm_mul_le_of_lemma4_bound {τ ε C B δ : ℝ} {CL : ℝ≥0} (hε : 0 ≤ ε) (hτε : 0 ≤ τ - ε)
+    (hB : 0 ≤ B) {H u cc : ℂ → ℂ} {Λ : Set ℂ} {s : Finset ℂ} (hs : (s : Set ℂ) ⊆ Λ)
+    (hδ : 0 < δ) (hΛδ : ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → δ ≤ ‖a - b‖)
+    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hHB : MemBernstein (τ - ε) H) (hHr : ∀ x : ℝ, ‖H x‖ ≤ C)
+    (hH0 : ∀ w ∈ Λ, H w = 0)
+    (hcc : ∀ w ∈ Λ, ‖cc w‖ * Real.exp (-ε * |w.im|) ≤ B * (1 + |w.im|)) (x : ℝ)
+    (hu : ENNReal.ofReal ‖u x‖ ≤
+      CL * (1 + ∫⁻ z in ball (x : ℂ) 1, (‖(x : ℂ) - z‖₊ : ℝ≥0∞)⁻¹ ∂(finMeasure s cc))) :
+    ‖H x‖ * ‖u x‖ ≤
+      CL * (C + (2 / δ + 1) ^ 2 * (2 * Real.exp ε * B * (C * Real.exp (2 * (τ - ε))))) := by
+  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hHr 0)
+  set T := 2 * Real.exp ε * B * (C * Real.exp (2 * (τ - ε))) with hTdef
+  have hT : 0 ≤ T := by positivity
+  rw [finMeasure, setLIntegral_diracSum _ _ measurableSet_ball] at hu
+  have hterm : ∀ w : ↥((s : Set ℂ) ∩ ball (x : ℂ) 1),
+      ENNReal.ofReal ‖H x‖ * (ENNReal.ofReal ‖cc w‖ * (‖(x : ℂ) - w‖₊ : ℝ≥0∞)⁻¹) ≤
+        ENNReal.ofReal T := by
+    rintro ⟨w, hws, hwb⟩
+    have hwΛ := hs hws
+    have him : |w.im| < 1 := abs_im_lt_of_mem_ball hwb
+    have hne : (x : ℂ) ≠ w := fun h ↦ hreal w hwΛ (by rw [← h]; simp)
+    have hpos : 0 < ‖(x : ℂ) - w‖ := norm_pos_iff.2 (sub_ne_zero.2 hne)
+    have hinv : (‖(x : ℂ) - w‖₊ : ℝ≥0∞)⁻¹ = ENNReal.ofReal ‖(x : ℂ) - w‖⁻¹ := by
+      rw [ENNReal.ofReal_inv_of_pos hpos, ofReal_norm, enorm_eq_nnnorm]
+    have hHx := norm_le_mul_norm_sub_of_eq_zero hτε hHB hHr (hH0 w hwΛ) him.le x
+    have hcw : ‖cc w‖ ≤ 2 * Real.exp ε * B := by
+      have h1 := hcc w hwΛ
+      have h2 : ‖cc w‖ = ‖cc w‖ * Real.exp (-ε * |w.im|) * Real.exp (ε * |w.im|) := by
+        rw [mul_assoc, ← Real.exp_add, show -ε * |w.im| + ε * |w.im| = 0 by ring,
+          Real.exp_zero, mul_one]
+      have h3 : Real.exp (ε * |w.im|) ≤ Real.exp ε :=
+        Real.exp_le_exp.2 (by nlinarith [abs_nonneg w.im])
+      rw [h2]
+      calc ‖cc w‖ * Real.exp (-ε * |w.im|) * Real.exp (ε * |w.im|)
+          ≤ B * (1 + |w.im|) * Real.exp ε := by gcongr
+        _ ≤ B * 2 * Real.exp ε := by gcongr; linarith
+        _ = 2 * Real.exp ε * B := by ring
+    simp only
+    rw [hinv, ← ENNReal.ofReal_mul (norm_nonneg _), ← ENNReal.ofReal_mul (norm_nonneg _)]
+    apply ENNReal.ofReal_le_ofReal
+    calc ‖H x‖ * (‖cc w‖ * ‖(x : ℂ) - w‖⁻¹) = ‖H x‖ * ‖(x : ℂ) - w‖⁻¹ * ‖cc w‖ := by ring
+      _ ≤ C * Real.exp (2 * (τ - ε)) * (2 * Real.exp ε * B) :=
+          mul_le_mul ((mul_inv_le_iff₀ hpos).2 hHx) hcw (norm_nonneg _) (by positivity)
+      _ = T := by rw [hTdef]; ring
+  have hcount : (((s : Set ℂ) ∩ ball (x : ℂ) 1).encard : ℝ≥0∞) ≤
+      ENNReal.ofReal ((2 / δ + 1) ^ 2) := by
+    have h1 : ((s : Set ℂ) ∩ ball (x : ℂ) 1).encard ≤ (Λ ∩ ball (x : ℂ) 1).encard :=
+      encard_le_encard (inter_subset_inter_left _ hs)
+    have h2 := encard_inter_ball_le hδ hΛδ (x : ℂ) 1
+    rw [mul_one] at h2
+    exact (by exact_mod_cast h1 : (((s : Set ℂ) ∩ ball (x : ℂ) 1).encard : ℝ≥0∞) ≤
+      ((Λ ∩ ball (x : ℂ) 1).encard : ℝ≥0∞)).trans h2
+  have key : ENNReal.ofReal (‖H x‖ * ‖u x‖) ≤ ENNReal.ofReal (CL * (C + (2 / δ + 1) ^ 2 * T)) := by
+    rw [ENNReal.ofReal_mul (norm_nonneg _)]
+    calc ENNReal.ofReal ‖H x‖ * ENNReal.ofReal ‖u x‖
+        ≤ ENNReal.ofReal ‖H x‖ * (CL * (1 + ∑' w : ↥((s : Set ℂ) ∩ ball (x : ℂ) 1),
+            ENNReal.ofReal ‖cc w‖ * (‖(x : ℂ) - w‖₊ : ℝ≥0∞)⁻¹)) := mul_le_mul_right hu _
+      _ = CL * (ENNReal.ofReal ‖H x‖ + ∑' w : ↥((s : Set ℂ) ∩ ball (x : ℂ) 1),
+            ENNReal.ofReal ‖H x‖ * (ENNReal.ofReal ‖cc w‖ * (‖(x : ℂ) - w‖₊ : ℝ≥0∞)⁻¹)) := by
+          rw [ENNReal.tsum_mul_left]
+          ring
+      _ ≤ CL * (ENNReal.ofReal C +
+            ∑' _ : ↥((s : Set ℂ) ∩ ball (x : ℂ) 1), ENNReal.ofReal T) := by
+          gcongr with w
+          · exact hHr x
+          · exact hterm w
+      _ = CL * (ENNReal.ofReal C +
+            (((s : Set ℂ) ∩ ball (x : ℂ) 1).encard : ℝ≥0∞) * ENNReal.ofReal T) := by
+          rw [ENNReal.tsum_set_const]
+      _ ≤ CL * (ENNReal.ofReal C + ENNReal.ofReal ((2 / δ + 1) ^ 2) * ENNReal.ofReal T) := by
+          gcongr
+      _ = ENNReal.ofReal (CL * (C + (2 / δ + 1) ^ 2 * T)) := by
+          rw [ENNReal.ofReal_mul CL.coe_nonneg, ENNReal.ofReal_coe_nnreal,
+            ENNReal.ofReal_add hC0 (by positivity),
+            ENNReal.ofReal_mul (show (0 : ℝ) ≤ (2 / δ + 1) ^ 2 by positivity)]
+  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 key
+
 /-- **Interpolation on finite subsets with uniform bounds** (p. 410).  Given `H` as in
 `exists_HA` and a bound `M` for the data, there is `K` such that every datum `a` with
 `|a(λ)| e^{−τ|Im λ|} ≤ M` on `Λ` is interpolated on every finite `s ⊆ Λ` by some `f ∈ 𝓑_τ` with
@@ -300,7 +442,56 @@ theorem exists_finite_interp {τ ε C c : ℝ} (hτ : 0 < τ) (hε : 0 < ε) (h�
     ∃ K : ℝ, ∀ a : ℂ → ℂ, (∀ w ∈ Λ, ‖a w‖ * Real.exp (-τ * |w.im|) ≤ M) →
       ∀ s : Finset ℂ, (s : Set ℂ) ⊆ Λ →
         ∃ f : ℂ → ℂ, MemBernstein τ f ∧ (∀ w ∈ s, f w = a w) ∧ ∀ x : ℝ, ‖f x‖ ≤ K := by
-  sorry
+  classical
+  -- constants independent of `a` and `s`
+  have hτε : 0 ≤ τ - ε := by linarith
+  have hHB : MemBernstein (τ - ε) H := memBernstein_of_norm_le hHd hτε hHle
+  have hHr : ∀ x : ℝ, ‖H x‖ ≤ C := fun x ↦ by simpa using hHle x
+  obtain ⟨δ, hδ, hΛδ⟩ := hsep.exists_pos_le_norm_sub
+  obtain ⟨KΛ, hKΛ⟩ := exists_isCarlesonLarge_diracSum_le_mul hsep hC
+  set B : ℝ := Real.pi * max M 0 / c with hBdef
+  have hB : 0 ≤ B := by positivity
+  obtain ⟨CL, hCL⟩ := lemma4_strong hε (KΛ * B.toNNReal)
+  refine ⟨CL * (C + (2 / δ + 1) ^ 2 * (2 * Real.exp ε * B * (C * Real.exp (2 * (τ - ε))))),
+    fun a ha s hs ↦ ?_⟩
+  -- the weights `c_λ = π a(λ)/H'(λ)`
+  have hH'ne : ∀ w ∈ Λ, deriv H w ≠ 0 := by
+    intro w hw h
+    have h1 := hH' w hw
+    rw [h, norm_zero] at h1
+    have h2 : 0 < c * Real.exp ((τ - ε) * |w.im|) / (1 + |w.im|) := by positivity
+    linarith
+  set cc : ℂ → ℂ := fun w ↦ (Real.pi : ℂ) * a w / deriv H w with hccdef
+  have hcc_eq : ∀ w ∈ s, cc w * deriv H w = Real.pi * a w := fun w hw ↦
+    div_mul_cancel₀ _ (hH'ne w (hs hw))
+  have hcc_le : ∀ w ∈ Λ, ‖cc w‖ * Real.exp (-ε * |w.im|) ≤ B * (1 + |w.im|) := fun w hw ↦
+    norm_div_deriv_mul_exp_le hc (ha w hw) (hH' w hw)
+  -- Lemma 4 for `ν = Σ |c_λ| δ_λ`, `σ = c_λ/|c_λ|`
+  have hνfin := isFiniteMeasure_finMeasure s cc
+  have hCar : IsCarlesonLarge (expImMeasure ε (finMeasure s cc)) (KΛ * B.toNNReal) := by
+    rw [finMeasure, expImMeasure_diracSum]
+    refine hKΛ _ hs _ _ fun w hw ↦ ?_
+    change _ ≤ ENNReal.ofReal B * _
+    rw [← ENNReal.ofReal_mul (norm_nonneg _), ← ENNReal.ofReal_mul hB]
+    exact ENNReal.ofReal_le_ofReal (hcc_le w (hs hw))
+  obtain ⟨hweak, hdiff, htend, hbound⟩ := hCL (finMeasure s cc) (finPolar s cc) s hνfin
+    s.finite_toSet.isCompact (finMeasure_compl s cc) (measurable_finPolar s cc)
+    (norm_finPolar_le_one s cc) hCar
+  -- `f = H u` off `s`, `f = a` on `s`
+  set u := lemma4Sol ε (finMeasure s cc) (finPolar s cc)
+  have hfd : Differentiable ℂ (finInterp H u (s : Set ℂ) a) :=
+    differentiable_finInterp hHd (fun w hw ↦ hH0 w (hs hw)) hcc_eq hweak hdiff
+  have hfoff : ∀ z ∉ (s : Set ℂ), finInterp H u (s : Set ℂ) a z = H z * u z := fun z hz ↦ by
+    simp only [finInterp, hz, ↓reduceIte]
+  refine ⟨finInterp H u (s : Set ℂ) a,
+    memBernstein_of_eq_mul_off_compact hτ.le s.finite_toSet.isCompact hfd hfoff hHle htend,
+    fun w hw ↦ ?_, fun x ↦ ?_⟩
+  · have hw' : w ∈ (s : Set ℂ) := hw
+    simp only [finInterp, hw', ↓reduceIte]
+  · have hxs : (x : ℂ) ∉ (s : Set ℂ) := fun h ↦ hreal _ (hs h) (by simp)
+    rw [hfoff _ hxs, norm_mul]
+    exact norm_mul_le_of_lemma4_bound hε.le hτε hB hs hδ hΛδ hreal hHB hHr hH0 hcc_le x
+      (hbound x)
 
 /-- **From finite to infinite interpolation** (p. 410, "by using a normal family argument"):
 cluster points along `atTop : Filter (Finset Λ)` (M02 `MemBernstein.exists_clusterPt`). -/
