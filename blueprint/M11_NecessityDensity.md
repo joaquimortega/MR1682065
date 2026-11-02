@@ -475,7 +475,7 @@ Moderate.
 
 ### 4.5 Implementation record (branch `impl/impl-m11`, 2026-11-02)
 
-All 21 `sorry`s of `Necessity/Density.lean` are proved, including `theorem1_necessity_density`. No frozen statement was changed: `scripts/check_statements.py reviewed-m09-m11 .` prints `OK`. The kernel, Jensen and density lemmas depend only on `propext`, `Classical.choice` and `Quot.sound`. `theorem1_necessity_density` also depends on `sorryAx`, through M10 (`Necessity/SepCarleson.lean`, still being proved in parallel). Size: 905 lines (722 inserted), against the estimate of ≈ 745.
+All 21 `sorry`s of `Necessity/Density.lean` are proved, including `theorem1_necessity_density`. No frozen statement was changed: `scripts/check_statements.py reviewed-m09-m11 .` prints `OK`. After merging `main` (M09 proved), every declaration up to and including `exists_sum_jensenKernel_le` and `sum_le_of_forall_sum_jensenKernel_le` depends only on `propext`, `Classical.choice` and `Quot.sound`. `exists_encard_inter_rect_le`, `exists_upperDensity_inter_strip_le` and `theorem1_necessity_density` also depend on `sorryAx`, only through M10 `theorem1_necessity_separated_carleson` (`Necessity/SepCarleson.lean`, still being proved in parallel). Size: 907 lines (724 inserted), against the estimate of ≈ 745.
 
 **Helpers added** (namespace `OCS`, all in `Density.lean`):
 - `intervalIntegrable_jensenKernel`, `integral_jensenKernel_zero` (`∫₀^A k_A(v, 0) dv = A − 1`), `integral_jensenKernel_zero_ge` (`∫₀^A k_A(u, y) du ≥ A − 1 − y log A`);
