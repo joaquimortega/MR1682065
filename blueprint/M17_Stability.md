@@ -187,4 +187,69 @@ theorem theorem2_necessity {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampl
 
 ## 7. Implementation notes
 
-(To be filled in by the implementer.)
+### Implementation notes (§§1–2, Representation.lean)
+
+Branch `impl/impl-m17a`. File `OrtegaCerdaSeip/Beurling/Representation.lean`, imports `Bernstein/Sinc`, `Interpolation/Basic`, `Sampling/Lemma5` (no M16 import). No `sorry`; the main declarations depend only on `propext`, `Classical.choice`, `Quot.sound`.
+
+**Declarations** (namespace `OCS`, `{f : ℂ → ℂ} {τ : ℝ}`):
+
+```lean
+def IsDecaying (τ : ℝ) (f : ℂ → ℂ) : Prop :=
+  Tendsto (fun z ↦ ‖f z‖ * Real.exp (-τ * |z.im|)) (cocompact ℂ) (𝓝 0)
+theorem IsDecaying.exists_norm_mul_exp_le (h : IsDecaying τ f) {ε : ℝ} (hε : 0 < ε) :
+    ∃ R, ∀ z : ℂ, R < ‖z‖ → ‖f z‖ * Real.exp (-τ * |z.im|) ≤ ε
+def decayApprox (τ : ℝ) (f : ℂ → ℂ) (j : ℕ) (z : ℂ) : ℂ :=
+  f ((1 - 1 / ((j : ℝ) + 1) : ℝ) * z) * csinc ((τ / (2 * ((j : ℝ) + 1)) : ℝ) * z) ^ 2
+theorem differentiable_decayApprox (hf : Differentiable ℂ f) (j : ℕ) :
+    Differentiable ℂ (decayApprox τ f j)
+theorem norm_csinc_mul_norm_le (w : ℂ) : ‖csinc w‖ * ‖w‖ ≤ Real.exp |w.im|
+theorem norm_decayApprox_le (hτ : 0 ≤ τ) (hf : MemBernstein τ f) {M : ℝ}
+    (hM : ∀ x : ℝ, ‖f x‖ ≤ M) (j : ℕ) (z : ℂ) :
+    ‖decayApprox τ f j z‖ ≤ M * Real.exp (τ * |z.im|)
+theorem norm_decayApprox_mul_exp_le (hτ : 0 ≤ τ) (hf : MemBernstein τ f) {M : ℝ}
+    (hM : ∀ x : ℝ, ‖f x‖ ≤ M) (j : ℕ) (z : ℂ) :
+    ‖decayApprox τ f j z‖ * Real.exp (-τ * |z.im|) ≤ M
+theorem memBernstein_decayApprox (hτ : 0 ≤ τ) (hf : MemBernstein τ f) (j : ℕ) :
+    MemBernstein τ (decayApprox τ f j)
+theorem isDecaying_decayApprox (hτ : 0 < τ) (hf : MemBernstein τ f) (j : ℕ) :
+    IsDecaying τ (decayApprox τ f j)
+theorem tendsto_decayApprox (hf : MemBernstein τ f) (z : ℂ) :
+    Tendsto (fun j ↦ decayApprox τ f j z) atTop (𝓝 (f z))
+theorem exists_clm_comp_eq_of_norm_le {𝕜 X E : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] (T : X →ₗ[𝕜] E) (φ : X →ₗ[𝕜] 𝕜) {C : ℝ}
+    (hC : 0 ≤ C) (h : ∀ x, ‖φ x‖ ≤ C * ‖T x‖) :
+    ∃ ψ : E →L[𝕜] 𝕜, ‖ψ‖ ≤ C ∧ ∀ x, ψ (T x) = φ x
+def bernsteinSubmodule (τ : ℝ) : Submodule ℂ (ℂ → ℂ)   -- carrier {f | MemBernstein τ f}
+theorem norm_mul_ofReal_exp (z : ℂ) (t : ℝ) : ‖z * (Real.exp t : ℂ)‖ = ‖z‖ * Real.exp t
+theorem IsSamplingConst.exists_coeff (hτ : 0 ≤ τ) {Λ : Set ℂ} {C : ℝ≥0}
+    (hC : IsSamplingConst τ Λ C) (x₀ : ℝ) :
+    ∃ a : Λ → ℂ, (∀ F : Finset Λ, ∑ w ∈ F, ‖a w‖ ≤ C) ∧
+      ∀ f, MemBernstein τ f → ∀ (F : Finset Λ) {ε : ℝ}, 0 ≤ ε →
+        (∀ w : Λ, w ∉ F → ‖f w‖ * Real.exp (-τ * |(w : ℂ).im|) ≤ ε) →
+        ‖f x₀ - ∑ w ∈ F, a w * (f w * Real.exp (-τ * |(w : ℂ).im|))‖ ≤ C * ε
+theorem IsSamplingConst.exists_representation (hτ : 0 ≤ τ) {Λ : Set ℂ}
+    (hfin : ∀ R : ℝ, (Λ ∩ closedBall 0 R).Finite) {C : ℝ≥0} (hC : IsSamplingConst τ Λ C)
+    (x₀ : ℝ) :
+    ∃ a : Λ → ℂ, (∀ F : Finset Λ, ∑ w ∈ F, ‖a w‖ ≤ C) ∧
+      (∀ f, MemBernstein τ f → ∀ (F : Finset Λ) {ε : ℝ}, 0 ≤ ε →
+        (∀ w : Λ, w ∉ F → ‖f w‖ * Real.exp (-τ * |(w : ℂ).im|) ≤ ε) →
+        ‖f x₀ - ∑ w ∈ F, a w * (f w * Real.exp (-τ * |(w : ℂ).im|))‖ ≤ C * ε) ∧
+      ∀ f, MemBernstein τ f → IsDecaying τ f →
+        HasSum (fun w : Λ ↦ a w * (f w * Real.exp (-τ * |(w : ℂ).im|))) (f x₀)
+```
+
+Private: `samplingOp hτ Λ : bernsteinSubmodule τ →ₗ[ℂ] lp (fun _ : Λ ↦ ℂ) ∞` (the operator `R`) and its `rfl` lemma.
+
+**Deviations from §§1–2.**
+1. **Local finiteness instead of separation.** `exists_representation` takes `hfin : ∀ R, (Λ ∩ closedBall 0 R).Finite` instead of `hs : 0 < s` and `hsep : IsESep Λ s` (`IsESep` is defined in M16, which this file does not import). From M16: `fun R ↦ hsep.finite_inter_ball hs 0 R`.
+2. **`0 ≤ τ`** everywhere except `isDecaying_decayApprox`, which needs `0 < τ` (for `τ = 0` the `csinc` factor is `1`).
+3. **Hahn–Banach on all of `𝓑_τ`.** The domain of the functional is `bernsteinSubmodule τ` (all of `𝓑_τ`), not the decaying functions. The bound `|f(x₀)| ≤ C ‖R f‖_∞` holds on all of `𝓑_τ`, so this costs nothing, and no closure lemmas for `IsDecaying` are needed. The gain: the **truncation estimate** `|f(x₀) − ∑_{λ∈F} a(λ)(Rf)_λ| = |ψ(Rf − v_F)| ≤ C ε` holds for every `f ∈ 𝓑_τ`. It is a separate theorem without `hfin` (`IsSamplingConst.exists_coeff`) and the second conjunct of `exists_representation`. `HasSum` for decaying `f` follows from it: `F_η` is the finite set `Λ ∩ closedBall 0 R`, with `R` from `IsDecaying.exists_norm_mul_exp_le`.
+4. **Lemma 1.1 (1)–(2) via Phragmén–Lindelöf, not type arithmetic.** `norm_decayApprox_le` combines `MemBernstein.norm_le` at the point `(1 − 1/(j+1)) z` with `norm_csinc_le_exp_abs_im`. Then `memBernstein_of_norm_le` gives `f_j ∈ 𝓑_τ`, and `MemBernstein.norm_mul_exp_le` the weighted bound. Lemma 1.1 (3) uses `norm_csinc_mul_norm_le` (`|csinc w| |w| ≤ e^{|Im w|}`): `|f_j(z)| e^{-τ|Im z|} ≤ M (2(j+1)/τ)² / |z|²`.
+5. **The weight** is `((Real.exp (-τ * |(w : ℂ).im|) : ℝ) : ℂ)`, as in the blueprint. Caution: `simp` rewrites `↑(Real.exp t)` to `cexp ↑t` (`Complex.ofReal_exp`). To take norms use `norm_mul_ofReal_exp` (or `norm_mul`, `Complex.norm_real`, `Real.norm_of_nonneg`) rather than a bare `simp`.
+6. Mathlib API: `exists_extension_norm_eq` (on `LinearMap.range T`, with `φ` descended through `(ker T).liftQ` and `T.quotKerEquivRange.symm`), `LinearMap.mkContinuous_norm_le`, `lp.single`, `lp.single_smul`, `lp.coeFn_sum`, `lp.norm_le_of_forall_le`, `lp.norm_apply_le_norm`, `memℓp_infty`. `HasSum` now carries a `SummationFilter`: `rw [HasSum, SummationFilter.unconditional_filter, Metric.tendsto_atTop]`. Coefficients `a w = ψ (lp.single ∞ w 1)`. For (i) the test vector is `∑_{w∈F} lp.single ∞ w (‖a w‖ / a w)`.
+
+**Notes for §3** (`isSamplingConst_ulimSet`).
+- Step 1: `ha : ∀ F, ∑ w ∈ F, ‖a w‖ ≤ C` gives `Summable (fun w ↦ ‖a w‖)` by `summable_of_sum_le (fun _ ↦ norm_nonneg _) ha`, and `∑' w, ‖a w‖ ≤ C` by `Real.tsum_le_of_sum_le (fun _ ↦ norm_nonneg _) ha`. The same two lemmas serve for the limit coefficients `b`.
+- Step 2: use the **truncation estimate** (second conjunct) directly, with `F` the `Finset (Λ i)` of partners of the points of `Λ* ∩ closedBall 0 R` (a `Finset.image` of the partner map, which is injective) and `ε` the bound of `|f| e^{-τ|Im|}` for `‖λ‖ > R − 1` (`IsDecaying.exists_norm_mul_exp_le`). This avoids tails of `tsum`s over `Λ i`. Reindex the finite sum with `Finset.sum_image`.
+- Step 3: for `f ∈ 𝓑_τ` with `|f| ≤ M` on `ℝ`, the approximants satisfy `memBernstein_decayApprox hτ.le hf j`, `isDecaying_decayApprox hτ hf j`, the uniform domination `norm_decayApprox_mul_exp_le hτ.le hf hM j z` (bound `M` for all `j`, `z`), and `tendsto_decayApprox hf z` (at `z ∈ Λ*` and at `z = x₀`). The dominating function for `tendsto_tsum_of_dominated_convergence` is `fun z ↦ ‖b z‖ * M`.
+- The representation is stated for `x₀ : ℝ`; `f x₀` means `f (x₀ : ℂ)`.
