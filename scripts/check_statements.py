@@ -2,7 +2,7 @@
 """Check that no declaration statement changed between a reference commit and a target tree.
 
 Usage: python3 scripts/check_statements.py [REF] [TARGET_DIR]
-  REF         git ref of the reviewed scaffold (default: scaffold-reviewed)
+  REF         git ref of the reviewed scaffold (e.g. reviewed-wave1, reviewed-m09-m11, reviewed-m12-m14)
   TARGET_DIR  working tree to compare (default: repository root)
 
 For every `theorem`/`lemma`/`def`/`abbrev`/`structure`/`instance` in `OrtegaCerdaSeip/**`
@@ -55,10 +55,7 @@ def files_at_ref():
 
 # Coordinator-approved removals/changes of non-main helper statements found false during
 # implementation (each recorded in NOTEBOOK.md, implementation log).
-APPROVED = {
-    "integral_bumpPot_mul_laplacian": "false as parsed (∫ z, a - b), unused; intended statement is the primed lemma (NOTEBOOK I-03)",
-    "lintegral_FR_near": "false for s > 1, unused; replaced by lintegral_FR_near_of_le_one (NOTEBOOK I-01)",
-}
+APPROVED = {}  # name -> reason, for deliberate statement changes approved by the project lead
 
 bad = 0
 for path, old in files_at_ref():
