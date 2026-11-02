@@ -1,14 +1,16 @@
 import OrtegaCerdaSeip.Necessity.Density
+import OrtegaCerdaSeip.Beurling.WeakLimits
 
 /-!
-# M19 (Theorem 2, sufficiency) — Uniqueness sets of large lower density
+# M19 — Theorem 2, sufficiency
 
-See `blueprint/M19_SamplingSufficiency.md`, §1 and Lemma 2.1.
+See `blueprint/M19_SamplingSufficiency.md`, §§1–2.
 
 Paper, p. 413: the sufficiency half of Theorem 2 is omitted there ("in essence identical to
-Beurling's proof [B]").  The source is Beurling, *Collected Works* vol. 2, Ch. IV, Theorem 5
-(p. 346), "first assume `l.u.d.(Λ) > a/π`": by Jensen's formula, a function of type `a` that
-vanishes on a set of lower density `> a/π` vanishes identically.
+Beurling's proof [B]").  The source is Beurling, *Collected Works* vol. 2, Ch. IV: Theorem 5
+(p. 346), "first assume `l.u.d.(Λ) > a/π`" (by Jensen's formula, a function of type `a` that
+vanishes on a set of lower density `> a/π` vanishes identically), and the converse half of
+Theorem 3 (p. 345: if every weak limit of translates is a uniqueness set, `Λ` is sampling).
 
 * **Theorem 1.1** (`eq_zero_of_dense_zeros`).  Let `g ∈ 𝓑_τ` vanish on `Λ₀`, where every rectangle
   `rect t r A` with `r ≥ r₀` contains at least `d r` points of `Λ₀`, `d > τ/π`.  Then `g ≡ 0`.
@@ -24,6 +26,14 @@ vanishes on a set of lower density `> a/π` vanishes identically.
   `d > θ` and `r₀` with `d r ≤ #(Λ ∩ rect t r A)` for all `t` and all `r ≥ r₀`.
 * `exists_ofReal_mul_le_encard_of_sub`: a loss in the width, `d₁ (r − w) ≤ #(…)`, is absorbed by
   any smaller `d < d₁` (the step after M16, Corollary 5.2, in Theorem 2.2).
+* **Theorem 2.2** (`theorem2_sufficiency`).  If `Λ' ⊆ Λ` is separated and `D⁻(Λ') > τ/π`, then
+  `Λ` is sampling for `𝓑_τ`.  It suffices that `Λ'` is sampling.  If not, M16 gives normalised
+  witnesses `f_m` for the constants `m + 1`, translated so that `|f_m(0)| ≥ 1/2`
+  (`exists_witness_zero_of_not_isSamplingConst`), and their limit along the ultrafilter
+  `hyperfilter ℕ` is some `g ∈ 𝓑_τ` with `|g(0)| ≥ 1/2` vanishing on the limit set `Λ*` of the
+  translates `Λ' − x_m` (`exists_memBernstein_eq_zero_on_ulimSet`).  Lemma 2.1 for `Λ'` passes to
+  the translates (`encard_translate_inter_rect`) and to `Λ*` (M16, Corollary 5.2,
+  `ofReal_mul_le_encard_inter_rect_ulimSet`), so Theorem 1.1 gives `g ≡ 0`: a contradiction.
 
 The counting property is always stated as
 `∀ t : ℝ, ∀ r ≥ r₀, ENNReal.ofReal (d * r) ≤ ((Λ ∩ rect t r A).encard : ℝ≥0∞)`.
@@ -325,3 +335,66 @@ theorem exists_ofReal_mul_le_encard_of_sub {Λ : Set ℂ} {A d₁ r₁ w : ℝ}
   have h1 : d₁ * w / (d₁ - d) ≤ r := le_of_max_le_right hr
   rw [div_le_iff₀ (by linarith)] at h1
   linarith
+
+/-! ## Theorem 2.2: Theorem 2, sufficiency -/
+
+/-- **Theorem 2, sufficiency** (p. 413, omitted in the paper; Beurling, Ch. IV, Theorems 3 and 5;
+M19, Theorem 2.2).  If `Λ` contains a separated subsequence `Λ'` with `D⁻(Λ') > τ/π`, then `Λ` is a
+sampling sequence for `𝓑_τ`.
+
+If `Λ'` is not sampling, for every `m` there is a normalised witness `f_m` for the constant `m + 1`,
+translated so that `|f_m(0)| ≥ 1/2` (M16, `exists_witness_zero_of_not_isSamplingConst`).  Along a
+free ultrafilter on `ℕ` the `f_m` converge to `g ∈ 𝓑_τ` with `|g(0)| ≥ 1/2` that vanishes on the
+weak limit `Λ*` of the translates `Λ' − x_m` (M16, `exists_memBernstein_eq_zero_on_ulimSet`).  The
+counting property of `Λ'` (Lemma 2.1) passes to the translates and then to `Λ*` (M16,
+Corollary 5.2), so `g ≡ 0` by Theorem 1.1: a contradiction. -/
+theorem theorem2_sufficiency {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) {Λ' : Set ℂ} (hsub : Λ' ⊆ Λ)
+    (hsep : IsSeparated Λ') (hd : ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ') :
+    IsSampling τ Λ := by
+  -- it suffices to show that `Λ'` is sampling
+  suffices h : IsSampling τ Λ' by
+    obtain ⟨C, hC⟩ := h
+    refine ⟨C, fun f hf ↦ (hC f hf).trans ?_⟩
+    gcongr
+    exact iSup_const_mono (@hsub _)
+  by_contra hns
+  have hns' : ∀ C, ¬ IsSamplingConst τ Λ' C := fun C hC ↦ hns ⟨C, hC⟩
+  -- normalised witnesses for the constants `m + 1`, translated to `0`
+  choose F x hF hF1 hF0 hFs using fun m : ℕ ↦
+    exists_witness_zero_of_not_isSamplingConst hτ.le (C := (m : ℝ≥0) + 1) (by positivity)
+      (hns' _)
+  set 𝒰 : Ultrafilter ℕ := hyperfilter ℕ
+  have hsmall : ∀ η > 0, ∀ᶠ m in (𝒰 : Filter ℕ), ∀ w ∈ (· - (x m : ℂ)) '' Λ',
+      ‖F m w‖ * Real.exp (-τ * |w.im|) ≤ η := by
+    intro η hη
+    obtain ⟨m₀, hm₀⟩ := exists_nat_gt (2 / η)
+    have hev : ∀ᶠ m : ℕ in atTop, (2 : ℝ) / ((m : ℝ) + 1) ≤ η := by
+      refine eventually_atTop.2 ⟨m₀, fun m hm ↦ ?_⟩
+      rw [div_le_iff₀ (by positivity)]
+      rw [div_lt_iff₀ hη] at hm₀
+      have : (m₀ : ℝ) ≤ m := by exact_mod_cast hm
+      nlinarith
+    filter_upwards [hev.filter_mono Nat.hyperfilter_le_atTop] with m hm w hw
+    have h1 := hFs m w hw
+    push_cast at h1
+    exact h1.trans hm
+  -- the limit function
+  obtain ⟨g, hg, -, hg0, h0⟩ := exists_memBernstein_eq_zero_on_ulimSet (𝒰 := 𝒰)
+    (Λ := fun m ↦ (· - (x m : ℂ)) '' Λ') hτ.le (τi := fun _ ↦ τ) (T := τ)
+    (fun _ ↦ ⟨le_rfl, le_rfl⟩) tendsto_const_nhds hF hF1 hF0 hsmall
+  -- the counting property of `Λ'`, of its translates, and of the limit set
+  obtain ⟨s, hs, hE⟩ := hsep.exists_isESep
+  obtain ⟨A₁, d₁, r₁, hA₁, hd₁, hc⟩ := exists_ofReal_mul_le_encard_of_lt_lowerDensity hd
+  have hθ : 0 ≤ τ / Real.pi := (div_pos hτ Real.pi_pos).le
+  have hcount : ∀ m : ℕ, ∀ t : ℝ, ∀ r ≥ r₁, ENNReal.ofReal (d₁ * r) ≤
+      (((· - (x m : ℂ)) '' Λ' ∩ rect t r A₁).encard : ℝ≥0∞) := by
+    intro m t r hr
+    rw [encard_translate_inter_rect]
+    exact hc (t + x m) r hr
+  have hlim := ofReal_mul_le_encard_inter_rect_ulimSet (𝒰 := 𝒰)
+    (Λ := fun m ↦ (· - (x m : ℂ)) '' Λ') hs (fun m ↦ hE.translate (x m)) (by linarith) hcount
+  obtain ⟨r₀, hr₀⟩ := exists_ofReal_mul_le_encard_of_sub (w := 1) hlim
+    (d := (τ / Real.pi + d₁) / 2) (by linarith)
+  have hz := eq_zero_of_dense_zeros hτ.le hg h0 (by linarith) (by linarith) hr₀ 0
+  rw [hz, norm_zero] at hg0
+  norm_num at hg0

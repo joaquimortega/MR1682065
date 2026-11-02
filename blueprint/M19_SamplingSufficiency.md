@@ -102,11 +102,37 @@ theorem theorem2 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
 
 ## 4. Implementation notes
 
-(To be filled in by the implementer.)
+### Implementation notes (§2, Theorem 2.2)
+
+File `OrtegaCerdaSeip/Sampling/Sufficiency.lean`, which now imports `OrtegaCerdaSeip.Necessity.Density` (M11) **and** `OrtegaCerdaSeip.Beurling.WeakLimits` (M16). There is no import cycle: `WeakLimits` imports only `Necessity/SepCarleson`, `Bernstein/NormalFamily` and `Carleson/Sequences`. `blueprint/IMPORTS.md` is regenerated (`M19 ← M11, M16`). The module does not use M17. No `sorry`; `#print axioms theorem2_sufficiency` gives `propext`, `Classical.choice`, `Quot.sound`.
+
+**Public declaration** (the blueprint signature, verbatim):
+
+```lean
+theorem theorem2_sufficiency {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) {Λ' : Set ℂ} (hsub : Λ' ⊆ Λ)
+    (hsep : IsSeparated Λ') (hd : ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ') :
+    IsSampling τ Λ
+```
+
+No auxiliary declarations were added. `theorem2` (§3) is not in this file: it needs M17's `theorem2_necessity`.
+
+**Proof, as formalized.**
+1. *Monotonicity, inlined.* From `IsSampling τ Λ'` with constant `C`, the same `C` works for `Λ`: `gcongr` reduces to `⨆ (_ : w ∈ Λ'), a ≤ ⨆ (_ : w ∈ Λ), a`, closed by `iSup_const_mono (@hsub _)`. No `IsSampling.mono` lemma exists in the project, and none is exported, to avoid a name clash with modules written concurrently.
+2. *Witnesses.* `by_contra`; `IsSampling` is `∃ C, IsSamplingConst τ Λ' C` by `Iff.rfl`. Then `choose F x hF hF1 hF0 hFs` on `exists_witness_zero_of_not_isSamplingConst hτ.le (C := (m : ℝ≥0) + 1)`. This gives `|F m| ≤ 1` on `ℝ`, `‖F m 0‖ ≥ 1/2` and `‖F m w‖ e^{-τ|Im w|} ≤ 2/(m+1)` on `Λ_m := (· - (x m : ℂ)) '' Λ'`.
+3. *Ultrafilter.* `𝒰 := hyperfilter ℕ`. Smallness along `𝒰` comes from `2/(m+1) ≤ η` for `m ≥ m₀ > 2/η` (`exists_nat_gt`), transferred by `Nat.hyperfilter_le_atTop`. The smallness hypothesis is stated with `Real.exp (-τ * |w.im|)`, which `exists_memBernstein_eq_zero_on_ulimSet` accepts for `τi := fun _ ↦ τ` up to β-reduction.
+4. *Limit function.* `exists_memBernstein_eq_zero_on_ulimSet (𝒰 := 𝒰) (Λ := fun m ↦ (· - (x m : ℂ)) '' Λ') hτ.le (τi := fun _ ↦ τ) (T := τ) (fun _ ↦ ⟨le_rfl, le_rfl⟩) tendsto_const_nhds hF hF1 hF0 hsmall` gives `g ∈ 𝓑_τ` with `‖g 0‖ ≥ 1/2` and `g = 0` on `ulimSet 𝒰 Λ_m`.
+5. *Counting.* Lemma 2.1 on `hd` gives `A₁ > 0`, `d₁ > τ/π` and `r₁`. `encard_translate_inter_rect` turns it into (∗) for every `Λ_m`, with the same constants (`t ↦ t + x m`). Separation: `hsep.exists_isESep` and `IsESep.translate`.
+6. *Limit set.* M16's packaged Corollary 5.2, `ofReal_mul_le_encard_inter_rect_ulimSet` (hypothesis `0 ≤ d₁`), gives `ofReal (d₁ (r − 1)) ≤ #(Λ* ∩ rect t r (A₁ + 1))` for `r ≥ r₁ + 1`. Then `exists_ofReal_mul_le_encard_of_sub` with `w = 1` and `d = (τ/π + d₁)/2` gives (∗) for `Λ*` at height `A₁ + 1`.
+7. `eq_zero_of_dense_zeros hτ.le hg h0 _ _ hr₀ 0` gives `g 0 = 0`, which contradicts `‖g 0‖ ≥ 1/2`.
+
+**Deviations from the recipe below.**
+- The recipe applies Lemma 5.1 (`encard_inter_rect_le_ulimSet`) by hand with `η = min(s/2, 1/2)`. M16 as merged packages this as Corollary 5.2, `ofReal_mul_le_encard_inter_rect_ulimSet`, with width loss `1` and height `A₁ + 1`, so the formal proof uses it directly (`w = 1` instead of `w = 2η`).
+- The free ultrafilter is Mathlib's `hyperfilter ℕ`, not `Ultrafilter.exists_le atTop`.
+- `scripts/make_imports.py` already lists `Sampling/Sufficiency` as M19 (point 7 of the §1 notes is now done).
 
 ### Implementation notes (§1, Lemma 2.1)
 
-File `OrtegaCerdaSeip/Sampling/Sufficiency.lean`, importing only `OrtegaCerdaSeip.Necessity.Density` (M11). It is imported in `OrtegaCerdaSeip.lean` right after `Necessity.Density`. It does not depend on M16 or M17. No `sorry`; axioms `propext`, `Classical.choice`, `Quot.sound`.
+File `OrtegaCerdaSeip/Sampling/Sufficiency.lean`. §1 and Lemma 2.1 use only `OrtegaCerdaSeip.Necessity.Density` (M11); the file now also imports M16 for Theorem 2.2 (see the §2 notes above). It is imported in `OrtegaCerdaSeip.lean` right after `Necessity.Density`. It does not depend on M17. No `sorry`; axioms `propext`, `Classical.choice`, `Quot.sound`.
 
 **Counting property (∗).** It is used in exactly this form throughout, with the cast written out as in `nMinus`:
 
@@ -154,9 +180,9 @@ Auxiliary lemmas, in the order of the proof:
    Combining Jensen (`MemBernstein.sum_log_div_le`) with the layering gives `L(2dRS − 2dAN) ≤ log M + 2θR`. Hence `(d − θ) R ≤ log M + 2dANL` for all `R ≥ (A + |r₀|)/q^N`, which is contradicted by `R = max((A + |r₀|)/q^N, B/(d − θ) + 1)`. The blueprint's hint asks for `(1 − ε')² > (d + θ)/(2d)` strictly. The non-strict bound `≥` suffices, because the final slack `d − θ > 0` comes from `2 · (d+θ)/2 − 2θ`.
 5. *Finiteness* of the zero set in the disc comes from the divisor, as in M11, not from separation.
 6. *Extra lemma* `exists_ofReal_mul_le_encard_of_sub` (not in the blueprint). It turns a count with a width loss `d₁ (r − w)` into (∗) for any `d < d₁`, with `r₀ = max r₁ (d₁ w/(d₁ − d))`. This is the step after M16's Corollary 5.2 in Theorem 2.2.
-7. `scripts/make_imports.py` is unchanged. Its first-match `MODULES` table puts `Sampling/Sufficiency` under M08 (prefix `Sampling/`). To list it as M19, add `("M19", "Theorem 2, sufficiency", ["Sampling/Sufficiency"])` before the M08 entry when merging.
+7. `scripts/make_imports.py` was unchanged at the time of §1. Its first-match `MODULES` table put `Sampling/Sufficiency` under M08 (prefix `Sampling/`). The entry `("M19", "Theorem 2, sufficiency", ["Sampling/Sufficiency"])` before the M08 entry has since been added on `main`.
 
-**Recipe for Theorem 2.2** (M16 names as in the `impl-m16` worktree at the time of writing):
+**Recipe for Theorem 2.2** (M16 names as in the `impl-m16` worktree at the time of writing; superseded by the §2 notes above, which use M16's Corollary 5.2 directly):
 - Lemma 2.1 on `Λ'` gives `A₁ > 0`, `d₁ > τ/π` and `r₁`.
 - For the translates `Λ i = (· - (x_i : ℂ)) '' Λ'`, `encard_translate_inter_rect` turns (∗) for `Λ'` into (∗) for every `Λ i`, with the same constants (`t ↦ t + x_i`).
 - Take `η := min (s/2) (1/2)` (or any `0 < η ≤ s/2`). Apply `encard_inter_rect_le_ulimSet` with `A := A₁ + η`, so that `A₁ + η - η` rewrites to `A₁` by `add_sub_cancel_right`. Take one `i` from the `𝒰`-eventually statement (`.exists`). This gives `ofReal (d₁ * (r - 2 * η)) ≤ (ulimSet 𝒰 Λ ∩ rect t r (A₁ + η)).encard` for `r ≥ r₁ + 2 * η`, using (∗) for `Λ i` at `(t + η, r - 2 * η)`.
