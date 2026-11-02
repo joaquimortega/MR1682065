@@ -265,3 +265,12 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
   - Anonymous constructors into `def`-Props can hit `whnf` heartbeat limits.
   - Binder types in `fun w _ ↦ …` inside `fun_finsetProd` must be annotated.
 
+### I-12 — M10: the easy half of Carleson's theorem, and pitfalls
+- **Necessity without Carleson's theorem.** The necessity of separation and of the Carleson condition is proved without quoting Carleson's interpolation theorem:
+  - divide the extremal functions by finite Blaschke products, which gives uniform separation;
+  - run a stopping-time argument over boxes on finite sums;
+  - treat the lower half-plane through the `conj` image.
+- **Coercions in `ENNReal.ofReal_sum_of_nonneg (fun w _ ↦ …)`.** Over a `Finset ↥S`, Lean takes `w : ℂ` through the coercion; write `fun (w : ↥S) _ ↦ …`.
+- **`private` names.** `private` does not avoid a clash with an imported public declaration of the same name, so generic helpers carry an `_aux` suffix.
+- **A transient segfault.** One parallel `lake build` crashed (exit 139) on an unrelated file; a rerun succeeded.
+
