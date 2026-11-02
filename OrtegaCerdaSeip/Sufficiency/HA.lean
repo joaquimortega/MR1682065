@@ -724,7 +724,65 @@ theorem exists_neg_le_tsum_log_pseudoHyp {Λ : Set ℂ} (hsep : IsSeparated Λ)
     (hC : IsTwoSidedCarlesonSeq Λ) (hreal : ∀ w ∈ Λ, w.im ≠ 0) :
     ∃ C : ℝ, ∀ w₀ ∈ Λ,
       -C ≤ ∑' w : sameSide Λ w₀, Real.log (pseudoHyp w₀ w) := by
-  sorry
+  have hB := isBlaschkeSeq_of_carleson hsep hC hreal
+  have hH := hsep.isHypSeparated
+  set Λp := Λ ∩ {v : ℂ | 0 < v.im} with hΛp
+  set Λm := Λ ∩ {v : ℂ | v.im < 0} with hΛm
+  have hBp : IsBlaschkeSeq Λp := hB.mono inter_subset_left
+  obtain ⟨δp, hδp, hup⟩ := exists_uniformSep (Λ := Λp) (fun w hw ↦ hw.2) hBp
+    (isTwoSidedCarlesonSeq_mono hC inter_subset_left) (hH.mono inter_subset_left)
+  have hcup : ∀ w ∈ conj '' Λm, 0 < w.im := by
+    rintro _ ⟨v, hv, rfl⟩
+    rw [Complex.conj_im]
+    exact neg_pos.mpr hv.2
+  have hBc : IsBlaschkeSeq (conj '' Λm) := isBlaschkeSeq_image_conj (hB.mono inter_subset_left)
+  obtain ⟨δm, hδm, hum⟩ := exists_uniformSep hcup hBc
+    (isTwoSidedCarlesonSeq_image_conj (isTwoSidedCarlesonSeq_mono hC inter_subset_left))
+    (isHypSeparated_image_conj (hH.mono inter_subset_left))
+  have hmin : 0 < min δp δm := lt_min hδp hδm
+  refine ⟨-Real.log (min δp δm), fun w₀ hw₀ ↦ ?_⟩
+  rw [neg_neg]
+  rcases lt_or_gt_of_ne (hreal w₀ hw₀) with hneg | hpos
+  · -- `w₀` in the lower half-plane: reflect
+    have hS : sameSide Λ w₀ = Λm \ {w₀} := by
+      ext v
+      simp only [sameSide, hΛm, Set.mem_sdiff, mem_inter_iff, mem_ofPred_eq, mem_singleton_iff]
+      constructor
+      · rintro ⟨⟨hv, hv'⟩, hne⟩
+        exact ⟨⟨hv, by nlinarith⟩, hne⟩
+      · rintro ⟨⟨hv, hv'⟩, hne⟩
+        exact ⟨⟨hv, mul_pos_of_neg_of_neg hv' hneg⟩, hne⟩
+    have hinj : Function.Injective (starRingEnd ℂ) := RingHom.injective _
+    have himg : conj '' (Λm \ {w₀}) = conj '' Λm \ {conj w₀} := by
+      rw [image_sdiff hinj, image_singleton]
+    have hpc : ∀ v : ℂ, pseudoHyp (conj w₀) (conj v) = pseudoHyp w₀ v := fun v ↦ by
+      simp only [pseudoHyp, Complex.conj_conj, ← map_sub, Complex.norm_conj]
+      rw [← Complex.norm_conj ((starRingEnd ℂ) w₀ - v), map_sub, Complex.conj_conj]
+    have hw₀c : 0 < (conj w₀).im := by rw [Complex.conj_im]; exact neg_pos.mpr hneg
+    have hsum := hasSum_log_pseudoHyp (Λ := conj '' Λm \ {conj w₀})
+      (fun w hw ↦ hcup w hw.1) (hBc.mono sdiff_subset) hw₀c (by simp)
+    have heq : ∑' w : sameSide Λ w₀, Real.log (pseudoHyp w₀ w) =
+        ∑' w : ↥(conj '' Λm \ {conj w₀}), Real.log (pseudoHyp (conj w₀) w) := by
+      rw [hS, ← himg, tsum_image (fun w ↦ Real.log (pseudoHyp (conj w₀) w)) hinj.injOn]
+      exact tsum_congr fun v ↦ by rw [hpc]
+    rw [heq, hsum.tsum_eq]
+    have hmem : conj w₀ ∈ conj '' Λm := ⟨w₀, ⟨hw₀, hneg⟩, rfl⟩
+    calc Real.log (min δp δm) ≤ Real.log δm := Real.log_le_log hmin (min_le_right _ _)
+      _ ≤ _ := Real.log_le_log hδm (hum _ hmem)
+  · have hS : sameSide Λ w₀ = Λp \ {w₀} := by
+      ext v
+      simp only [sameSide, hΛp, Set.mem_sdiff, mem_inter_iff, mem_ofPred_eq, mem_singleton_iff]
+      constructor
+      · rintro ⟨⟨hv, hv'⟩, hne⟩
+        exact ⟨⟨hv, (mul_pos_iff_of_pos_right hpos).mp hv'⟩, hne⟩
+      · rintro ⟨⟨hv, hv'⟩, hne⟩
+        exact ⟨⟨hv, mul_pos hv' hpos⟩, hne⟩
+    rw [hS]
+    have hsum := hasSum_log_pseudoHyp (Λ := Λp \ {w₀}) (fun w hw ↦ hw.1.2)
+      (hBp.mono sdiff_subset) hpos (by simp)
+    rw [hsum.tsum_eq]
+    calc Real.log (min δp δm) ≤ Real.log δp := Real.log_le_log hmin (min_le_left _ _)
+      _ ≤ _ := Real.log_le_log hδp (hup w₀ ⟨hw₀, hpos⟩)
 
 /-! ## Step 4: `H_Λ = F̃ F_A` -/
 
@@ -744,12 +802,15 @@ theorem differentiable_suffH (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hε : 0 < ε) (hA : 0 < A) (hR : 0 < R)
     (hm : ∀ t : ℝ, ε / Real.pi ≤ suffWeight τ ε A R Λ t) (hδ : ∀ t, |δ t| ≤ 1 / 2) :
     Differentiable ℂ (suffH τ ε A R Λ δ) := by
-  sorry
+  have hw := isMultWeight_suffWeight hsep.countable hε hR.le hm
+  exact (differentiable_perturbedF hw hδ 0).mul
+    (differentiable_canonicalProd (isGenusOneData_suffConv hsep hC hreal hA hR))
 
 theorem suffH_eq_zero (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hA : 0 < A) (hR : 0 < R) {w : ℂ} (hw : w ∈ Λ) :
     suffH τ ε A R Λ δ w = 0 := by
-  sorry
+  rw [suffH, suffE, (canonicalProd_eq_zero_iff (isGenusOneData_suffConv hsep hC hreal hA hR)).mpr
+    hw, mul_zero]
 
 /-- **Upper bound** `|H(z)| ≤ C e^{(τ−ε)|Im z|}` on `ℂ` (off the countable set `Λ ∪ Γ ∪ Γ̃` from
 `log|F̃| − U ≤ K`, `log|F_A| ≤ Φ` and `Ψ ≤ C`; everywhere by continuity and density). -/
@@ -757,7 +818,50 @@ theorem exists_norm_suffH_le (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hε : 0 < ε) (hA : 0 < A) (hR : 0 < R)
     (hm : ∀ t : ℝ, ε / Real.pi ≤ suffWeight τ ε A R Λ t) (hδ : ∀ t, |δ t| ≤ 1 / 2) :
     ∃ C : ℝ, ∀ z : ℂ, ‖suffH τ ε A R Λ δ z‖ ≤ C * Real.exp ((τ - ε) * |z.im|) := by
-  sorry
+  have hw := isMultWeight_suffWeight hsep.countable hε hR.le hm
+  obtain ⟨K, hK⟩ := exists_norm_perturbedF_le hw hδ 0
+  obtain ⟨C₀, hC₀⟩ := suffPsi_le hsep hC hreal hA hR τ ε
+  have hgA := isGenusOneData_suffConv hsep hC hreal hA hR
+  refine ⟨max K 0 * Real.exp C₀, ?_⟩
+  -- off the countable set `Λ ∪ Γ`
+  have hoff : ∀ z : ℂ, z ∉ Λ → z ∉ multGammaC (suffWeight τ ε A R Λ) →
+      ‖suffH τ ε A R Λ δ z‖ ≤ max K 0 * Real.exp C₀ * Real.exp ((τ - ε) * |z.im|) := by
+    intro z hzΛ hzΓ
+    have h1 : ‖perturbedF (suffWeight τ ε A R Λ) 0 δ z‖ ≤
+        max K 0 * Real.exp (multU (suffWeight τ ε A R Λ) 0 z) :=
+      (hK z hzΓ).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.exp_pos _).le)
+    have hFA : suffE A R Λ z ≠ 0 := by
+      rw [suffE, Ne, canonicalProd_eq_zero_iff hgA]; exact hzΛ
+    have h2 : ‖suffE A R Λ z‖ ≤ Real.exp (suffPhi Λ (suffConv A R) z) := by
+      rw [← Real.exp_log (norm_pos_iff.mpr hFA)]
+      exact Real.exp_le_exp.mpr (log_norm_canonicalProd_le_suffPhi hgA hreal hzΛ)
+    have h3 := hC₀ z
+    simp only [suffPsi] at h3
+    rw [suffH, norm_mul]
+    calc ‖perturbedF (suffWeight τ ε A R Λ) 0 δ z‖ * ‖suffE A R Λ z‖
+        ≤ max K 0 * Real.exp (multU (suffWeight τ ε A R Λ) 0 z) *
+            Real.exp (suffPhi Λ (suffConv A R) z) :=
+          mul_le_mul h1 h2 (norm_nonneg _) (by positivity)
+      _ = max K 0 * Real.exp (multU (suffWeight τ ε A R Λ) 0 z +
+            suffPhi Λ (suffConv A R) z) := by rw [Real.exp_add]; ring
+      _ ≤ max K 0 * Real.exp (C₀ + (τ - ε) * |z.im|) :=
+          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) (le_max_right _ _)
+      _ = max K 0 * Real.exp C₀ * Real.exp ((τ - ε) * |z.im|) := by rw [Real.exp_add]; ring
+  -- everywhere, by density and continuity
+  have hcount : (Λ ∪ multGammaC (suffWeight τ ε A R Λ)).Countable :=
+    hsep.countable.union ((countable_range _).image _)
+  have hdense : Dense (Λ ∪ multGammaC (suffWeight τ ε A R Λ))ᶜ := hcount.dense_compl ℝ
+  have hcont : Continuous (suffH τ ε A R Λ δ) :=
+    (differentiable_suffH hsep hC hreal hε hA hR hm hδ).continuous
+  have hclosed : IsClosed {z : ℂ |
+      ‖suffH τ ε A R Λ δ z‖ ≤ max K 0 * Real.exp C₀ * Real.exp ((τ - ε) * |z.im|)} :=
+    isClosed_le hcont.norm (by fun_prop)
+  have hsub : (Λ ∪ multGammaC (suffWeight τ ε A R Λ))ᶜ ⊆ {z : ℂ |
+      ‖suffH τ ε A R Λ δ z‖ ≤ max K 0 * Real.exp C₀ * Real.exp ((τ - ε) * |z.im|)} :=
+    fun z hz ↦ hoff z (fun h ↦ hz (Or.inl h)) (fun h ↦ hz (Or.inr h))
+  have := hclosed.closure_subset_iff.mpr hsub
+  rw [hdense.closure_eq] at this
+  exact fun z ↦ this (mem_univ z)
 
 /-- **Lower bound** `|H'(λ)| ≥ c e^{(τ−ε)|Im λ|}/(1 + |Im λ|)` on `Λ` (p. 408). -/
 theorem exists_norm_deriv_suffH_ge (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
@@ -768,7 +872,76 @@ theorem exists_norm_deriv_suffH_ge (hsep : IsSeparated Λ) (hC : IsTwoSidedCarle
       d ≤ ‖(γ : ℂ) + (δ γ : ℂ) * I - w‖) :
     ∃ c : ℝ, 0 < c ∧ ∀ w ∈ Λ,
       c * Real.exp ((τ - ε) * |w.im|) / (1 + |w.im|) ≤ ‖deriv (suffH τ ε A R Λ δ) w‖ := by
-  sorry
+  have hw := isMultWeight_suffWeight hsep.countable hε hR.le hm
+  obtain ⟨c, hc, hcF⟩ := exists_norm_perturbedF_ge hw hδ 0 hd
+  obtain ⟨C₁, hC₁⟩ := suffPsi_ge hsep hC hreal hA hR τ ε
+  obtain ⟨Cu, hCu⟩ := exists_neg_le_tsum_log_pseudoHyp hsep hC hreal
+  have hgA := isGenusOneData_suffConv hsep hC hreal hA hR
+  refine ⟨c * Real.exp (-C₁ - Cu) / 2, by positivity, fun w₀ hw₀ ↦ ?_⟩
+  set s₀ := |w₀.im| with hs₀def
+  have hs₀ : 0 < s₀ := abs_pos.mpr (hreal w₀ hw₀)
+  set m := suffWeight τ ε A R Λ with hmdef
+  -- `H'(w₀) = F̃(w₀) F_A'(w₀)`
+  have hderiv : deriv (suffH τ ε A R Λ δ) w₀ =
+      perturbedF m 0 δ w₀ * deriv (suffE A R Λ) w₀ := by
+    have hF := (differentiable_perturbedF hw hδ 0 w₀).hasDerivAt
+    have hE := (differentiable_canonicalProd hgA w₀).hasDerivAt
+    have hH : HasDerivAt (suffH τ ε A R Λ δ)
+        (deriv (perturbedF m 0 δ) w₀ * suffE A R Λ w₀ +
+          perturbedF m 0 δ w₀ * deriv (suffE A R Λ) w₀) w₀ := hF.mul hE
+    rw [hH.deriv, show suffE A R Λ w₀ = 0 from (canonicalProd_eq_zero_iff hgA).mpr hw₀,
+      mul_zero, zero_add]
+  -- `|F̃(w₀)| ≥ c e^{U(w₀)}`
+  have hw₀Γ : w₀ ∉ multGammaC m := by
+    rintro ⟨γ, -, h⟩
+    exact hreal w₀ hw₀ (by rw [← h]; simp)
+  have hF := hcF w₀ hw₀Γ (by
+    rintro _ ⟨t, ht, rfl⟩
+    rw [norm_sub_rev]
+    exact hδΛ t ht w₀ hw₀)
+  -- `log|F_A'(w₀)|`
+  have hE'ne : deriv (suffE A R Λ) w₀ ≠ 0 := deriv_canonicalProd_ne_zero hgA hw₀
+  have hlog := log_norm_deriv_canonicalProd hgA hreal hw₀
+  have hΨ := hC₁ w₀ hw₀
+  have hU := hCu w₀ hw₀
+  simp only [suffPsi] at hΨ
+  set L := Real.log ‖deriv (suffE A R Λ) w₀‖ with hLdef
+  have hL : Real.log (min 1 (2 * s₀)) - Real.log (2 * s₀) - C₁ - Cu + (τ - ε) * s₀ -
+      multU m 0 w₀ ≤ L := by
+    rw [hLdef]
+    unfold suffE
+    rw [hlog]
+    linarith
+  have hE' : Real.exp L = ‖deriv (suffE A R Λ) w₀‖ := Real.exp_log (norm_pos_iff.mpr hE'ne)
+  have hmin : 0 < min 1 (2 * s₀) := lt_min zero_lt_one (by positivity)
+  -- the factor `min(1, 2s₀)/(2s₀) ≥ 1/(2(1 + s₀))`
+  have hfac : 1 / (2 * (1 + s₀)) ≤ min 1 (2 * s₀) / (2 * s₀) := by
+    rcases le_total 1 (2 * s₀) with h | h
+    · rw [min_eq_left h]
+      exact one_div_le_one_div_of_le (by positivity) (by linarith)
+    · rw [min_eq_right h, div_self (by positivity)]
+      rw [div_le_one (by positivity)]
+      linarith
+  have hQ : Real.exp (Real.log (min 1 (2 * s₀)) - Real.log (2 * s₀) - C₁ - Cu + (τ - ε) * s₀) =
+      min 1 (2 * s₀) / (2 * s₀) * Real.exp (-C₁ - Cu) * Real.exp ((τ - ε) * s₀) := by
+    rw [show Real.log (min 1 (2 * s₀)) - Real.log (2 * s₀) - C₁ - Cu + (τ - ε) * s₀ =
+      Real.log (min 1 (2 * s₀) / (2 * s₀)) + (-C₁ - Cu) + (τ - ε) * s₀ by
+        rw [Real.log_div hmin.ne' (by positivity)]; ring]
+    rw [Real.exp_add, Real.exp_add, Real.exp_log (by positivity)]
+  rw [hderiv, norm_mul, ← hE']
+  calc c * Real.exp (-C₁ - Cu) / 2 * Real.exp ((τ - ε) * s₀) / (1 + s₀)
+      = c * (1 / (2 * (1 + s₀)) * Real.exp (-C₁ - Cu) * Real.exp ((τ - ε) * s₀)) := by
+        field_simp
+    _ ≤ c * (min 1 (2 * s₀) / (2 * s₀) * Real.exp (-C₁ - Cu) * Real.exp ((τ - ε) * s₀)) := by
+        gcongr
+    _ = c * Real.exp (multU m 0 w₀) * Real.exp (Real.log (min 1 (2 * s₀)) - Real.log (2 * s₀) -
+          C₁ - Cu + (τ - ε) * s₀ - multU m 0 w₀) := by
+        have hsub := Real.exp_sub (Real.log (min 1 (2 * s₀)) - Real.log (2 * s₀) - C₁ - Cu +
+          (τ - ε) * s₀) (multU m 0 w₀)
+        rw [hsub, hQ]
+        field_simp
+    _ ≤ ‖perturbedF m 0 δ w₀‖ * Real.exp L := by
+        refine mul_le_mul hF (Real.exp_le_exp.mpr hL) (Real.exp_pos _).le (norm_nonneg _)
 
 end suffH
 
@@ -781,6 +954,12 @@ theorem exists_HA {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ} (hsep : IsSeparated �
     ∃ (H : ℂ → ℂ) (ε C c : ℝ), 0 < ε ∧ ε < τ ∧ 0 < c ∧ Differentiable ℂ H ∧
       (∀ w ∈ Λ, H w = 0) ∧ (∀ z : ℂ, ‖H z‖ ≤ C * Real.exp ((τ - ε) * |z.im|)) ∧
       ∀ w ∈ Λ, c * Real.exp ((τ - ε) * |w.im|) / (1 + |w.im|) ≤ ‖deriv H w‖ := by
-  sorry
+  obtain ⟨ε, A, R, hε, hετ, hA, hR, hm⟩ := exists_suffParams hτ hC hD
+  obtain ⟨δ, d, hd, hδ, hδΛ⟩ := exists_perturbation (multGamma (suffWeight τ ε A R Λ)) hsep
+  obtain ⟨C, hCb⟩ := exists_norm_suffH_le hsep hC hreal hε hA hR hm hδ
+  obtain ⟨c, hc, hcb⟩ := exists_norm_deriv_suffH_ge hsep hC hreal hε hA hR hm hδ hd hδΛ
+  exact ⟨suffH τ ε A R Λ δ, ε, C, c, hε, hετ, hc,
+    differentiable_suffH hsep hC hreal hε hA hR hm hδ,
+    fun w hw ↦ suffH_eq_zero hsep hC hreal hA hR hw, hCb, hcb⟩
 
 end OCS
