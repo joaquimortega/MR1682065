@@ -29,11 +29,12 @@ namespace OCS
 separated, satisfies the two-sided Carleson condition, and `D⁺(Λ) < τ/π`.  The necessity of the
 density condition uses Beurling's Lemma 2, which the paper quotes without proof; it is an explicit
 hypothesis. -/
-theorem theorem1 (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
+theorem theorem1_of_beurlingLemma2 (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
     IsInterpolating τ Λ ↔
       IsSeparated Λ ∧ IsTwoSidedCarlesonSeq Λ ∧ upperDensity Λ < ENNReal.ofReal (τ / Real.pi) :=
   ⟨fun h ↦ ⟨(theorem1_necessity_separated_carleson hτ Λ h).1,
-      (theorem1_necessity_separated_carleson hτ Λ h).2, theorem1_necessity_density hB hτ Λ h⟩,
+      (theorem1_necessity_separated_carleson hτ Λ h).2,
+      theorem1_necessity_density_of_beurlingLemma2 hB hτ Λ h⟩,
     fun h ↦ theorem1_sufficiency hτ Λ h.1 h.2.1 h.2.2⟩
 
 end OCS

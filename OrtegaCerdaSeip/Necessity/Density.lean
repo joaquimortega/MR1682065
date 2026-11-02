@@ -25,7 +25,9 @@ Proof of (1):
 * **Carleson** (`Σ_{rect} |Im λ| ≤ Q(r/2 + A)`): `2(A − 1) #(Λ ∩ rect t r A) ≤ (r + 2A)(2τA/π +
   log M − log A)` (`exists_encard_inter_rect_le`).
 
-`theorem1_necessity_density` is exactly the statement of `comparator/statements.lean`.
+`theorem1_necessity_density_of_beurlingLemma2` is exactly the statement of
+`comparator/statements.lean`; the unconditional `theorem1_necessity_density` (M18) applies it to
+`beurling_lemma2`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -866,8 +868,8 @@ theorem exists_upperDensity_inter_strip_le (hB : BeurlingLemma2) {τ : ℝ} (hτ
 
 /-- **Theorem 1, necessity of the density condition** (§2, pp. 403–405), assuming Beurling's
 Lemma 2. -/
-theorem theorem1_necessity_density (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ)
-    (h : IsInterpolating τ Λ) : upperDensity Λ < ENNReal.ofReal (τ / Real.pi) := by
+theorem theorem1_necessity_density_of_beurlingLemma2 (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ)
+    (Λ : Set ℂ) (h : IsInterpolating τ Λ) : upperDensity Λ < ENNReal.ofReal (τ / Real.pi) := by
   obtain ⟨-, hC⟩ := theorem1_necessity_separated_carleson hτ Λ h
   obtain ⟨KC, hKC⟩ := hC.ofReal_mul_encard_le
   obtain ⟨A₀, hA₀1, hA₀⟩ := exists_upperDensity_inter_strip_le hB hτ h

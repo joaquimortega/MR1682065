@@ -206,8 +206,8 @@ theorem theorem2_necessity_le {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSa
 
 /-- **Theorem 2, necessity** (§6), as printed (`D⁻(Λ') > τ/π`), assuming Beurling's stability
 theorem [B, Thm 4], which the paper quotes. -/
-theorem theorem2_necessity (hB : BeurlingStability) {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ)
-    (h : IsSampling τ Λ) :
+theorem theorem2_necessity_of_beurlingStability (hB : BeurlingStability) {τ : ℝ} (hτ : 0 < τ)
+    (Λ : Set ℂ) (h : IsSampling τ Λ) :
     ∃ Λ' ⊆ Λ, IsSeparated Λ' ∧ ENNReal.ofReal (τ / Real.pi) < lowerDensity Λ' := by
   obtain ⟨Λ', hsub, hsep, hs⟩ := lemma5 hτ Λ h
   obtain ⟨δ, hδ, hs'⟩ := hB τ hτ Λ' hsep hs
