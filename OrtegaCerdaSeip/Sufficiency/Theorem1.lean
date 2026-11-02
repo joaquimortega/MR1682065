@@ -88,12 +88,7 @@ def finMeasure (s : Finset ℂ) (c : ℂ → ℂ) : Measure ℂ :=
 def finPolar (s : Finset ℂ) (c : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∑ w ∈ s, ({w} : Set ℂ).indicator (fun _ ↦ c w / (‖c w‖ : ℂ)) z
 
-/-- `finMeasure` as a finite sum of point masses. -/
-theorem finMeasure_eq_sum (s : Finset ℂ) (c : ℂ → ℂ) :
-    finMeasure s c = ∑ w ∈ s, ENNReal.ofReal ‖c w‖ • Measure.dirac w := by
-  rw [finMeasure, diracSum, Measure.sum_fintype]
-  exact Finset.sum_coe_sort s (fun w ↦ ENNReal.ofReal ‖c w‖ • Measure.dirac w)
-
+/-- `σ_s(z) = c_z/|c_z|` for `z ∈ s`, `0` otherwise. -/
 theorem finPolar_apply (s : Finset ℂ) (c : ℂ → ℂ) (z : ℂ) [Decidable (z ∈ s)] :
     finPolar s c z = if z ∈ s then c z / (‖c z‖ : ℂ) else 0 := by
   unfold finPolar
@@ -509,7 +504,8 @@ theorem isInterpolating_of_finite {τ : ℝ} (hτ : 0 ≤ τ) {Λ : Set ℂ}
     obtain ⟨w, -, rfl⟩ := hz
     exact w.2
   choose F hF hFa hFK using fun i : Finset Λ ↦ hK a hM _ (hsub i)
-  obtain ⟨f, hf, -, hfr⟩ := MemBernstein.exists_clusterPt (l := (atTop : Filter (Finset Λ))) hτ hF hFK
+  obtain ⟨f, hf, -, hfr⟩ :=
+    MemBernstein.exists_clusterPt (l := (atTop : Filter (Finset Λ))) hτ hF hFK
   refine ⟨f, hf, fun w hw ↦ ?_⟩
   by_contra hne
   have hpos : 0 < ‖a w - f w‖ := norm_pos_iff.2 (sub_ne_zero.2 (Ne.symm hne))
@@ -562,7 +558,7 @@ theorem upperDensity_image_add_le (b : ℝ) (Λ : Set ℂ) :
   exact hn A r
 
 /-- If `Λ + ib` is interpolating, so is `Λ` (`f(z) = g(z + ib)`, M02 `MemBernstein.comp_sub`).
-(Belongs to M09.) -/
+(Belongs to M09: it is M09's `isInterpolating_image_add_ofReal_mul_I_iff`.) -/
 theorem IsInterpolating.of_image_add {τ : ℝ} (hτ : 0 ≤ τ) {Λ : Set ℂ} (b : ℝ)
     (h : IsInterpolating τ ((fun v ↦ v + (b : ℂ) * I) '' Λ)) : IsInterpolating τ Λ :=
   (isInterpolating_image_add_ofReal_mul_I_iff hτ b).1 h
