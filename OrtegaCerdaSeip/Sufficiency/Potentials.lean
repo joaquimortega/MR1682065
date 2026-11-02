@@ -669,6 +669,46 @@ theorem log_norm_canonicalProd_le_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ}
   have := (phiDefect_nonneg (w : ℂ) z).resolve_right hzw
   linarith
 
+theorem log_norm_eq_re_im (w : ℂ) : Real.log ‖w‖ = Real.log (w.re ^ 2 + w.im ^ 2) / 2 := by
+  rw [← norm_sq_eq_re_im, Real.log_pow]
+  push_cast
+  ring
+
+/-- The defect for a point on the same side: `D_λ(λ₀) = −log ρ(λ₀, λ)`. -/
+theorem phiDefect_sameSide {w₀ x : ℂ} (hx : x ≠ w₀) (hs : 0 < x.im * w₀.im) :
+    Real.log ‖((w₀.re - x.re : ℝ) : ℂ) + ((|w₀.im| + |x.im| : ℝ) : ℂ) * I‖ -
+      Real.log ‖w₀ - x‖ = -Real.log (pseudoHyp w₀ x) := by
+  have hne : w₀ - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hx)
+  have hne' : w₀ - conj x ≠ 0 := by
+    intro h0
+    have := congrArg Complex.im h0
+    simp only [Complex.sub_im, Complex.conj_im, sub_neg_eq_add, Complex.zero_im] at this
+    have : x.im = -w₀.im := by linarith
+    rw [this] at hs
+    nlinarith [sq_nonneg w₀.im]
+  rw [pseudoHyp, Real.log_div (norm_ne_zero_iff.mpr hne) (norm_ne_zero_iff.mpr hne'),
+    log_norm_add_mul_I, log_norm_eq_re_im (w₀ - conj x), log_norm_eq_re_im (w₀ - x)]
+  have habs : (|w₀.im| + |x.im|) ^ 2 = (w₀.im + x.im) ^ 2 := by
+    have : |w₀.im| * |x.im| = w₀.im * x.im := by
+      rw [← abs_mul, abs_of_pos (by linarith)]
+    nlinarith [sq_abs w₀.im, sq_abs x.im]
+  simp only [Complex.sub_re, Complex.sub_im, Complex.conj_re, Complex.conj_im, sub_neg_eq_add]
+  rw [habs]
+  ring
+
+/-- The defect for a point on the opposite side vanishes. -/
+theorem phiDefect_opposite {w₀ x : ℂ} (hs : x.im * w₀.im ≤ 0) :
+    Real.log ‖((w₀.re - x.re : ℝ) : ℂ) + ((|w₀.im| + |x.im| : ℝ) : ℂ) * I‖ -
+      Real.log ‖w₀ - x‖ = 0 := by
+  rw [log_norm_add_mul_I, log_norm_eq_re_im (w₀ - x)]
+  have habs : (|w₀.im| + |x.im|) ^ 2 = (w₀.im - x.im) ^ 2 := by
+    have : |w₀.im| * |x.im| = -(w₀.im * x.im) := by
+      rw [← abs_mul, abs_of_nonpos (by linarith)]
+    nlinarith [sq_abs w₀.im, sq_abs x.im]
+  simp only [Complex.sub_re, Complex.sub_im]
+  rw [habs]
+  ring
+
 /-- **`|P'(λ₀)|` in terms of `Φ`**: for `λ₀ ∈ Λ`,
 `log|P'_{Λ,c}(λ₀)| = Φ_c(λ₀) − log(2|Im λ₀|) + Σ_{λ ≠ λ₀ on the side of λ₀} log ρ(λ₀, λ)`,
 the last sum being `log|B^±_{Λ∖{λ₀}}(λ₀)|`. -/
@@ -678,7 +718,72 @@ theorem log_norm_deriv_canonicalProd {Λ : Set ℂ} {c : ℂ → ℝ}
     Real.log ‖deriv (canonicalProd Λ (fun w ↦ (c w : ℂ))) w₀‖ =
       suffPhi Λ c w₀ - Real.log (2 * |w₀.im|) +
         ∑' w : sameSide Λ w₀, Real.log (pseudoHyp w₀ w) := by
-  sorry
+  set c' : ℂ → ℂ := fun w ↦ (c w : ℂ) with hc'
+  have hw₀ne : w₀ ≠ 0 := h.ne_zero hw₀
+  have hs₀ : 0 < |w₀.im| := abs_pos.mpr (hreal w₀ hw₀)
+  have hsub : IsGenusOneData (Λ \ {w₀}) c' := h.mono sdiff_subset
+  have hnot : w₀ ∉ Λ \ {w₀} := fun h ↦ h.2 rfl
+  have hP0 : canonicalProd (Λ \ {w₀}) c' w₀ ≠ 0 := by
+    rw [Ne, canonicalProd_eq_zero_iff hsub]
+    exact hnot
+  -- the derivative
+  have hderiv : Real.log ‖deriv (canonicalProd Λ c') w₀‖ = -Real.log ‖w₀‖ + w₀.re * c w₀ +
+      Real.log ‖canonicalProd (Λ \ {w₀}) c' w₀‖ := by
+    rw [(hasDerivAt_canonicalProd_of_mem h hw₀).deriv, norm_mul, norm_mul, norm_neg, norm_inv,
+      Complex.norm_exp, Real.log_mul (by positivity) (norm_ne_zero_iff.mpr hP0),
+      Real.log_mul (by positivity) (Real.exp_ne_zero _), Real.log_inv, Real.log_exp]
+    simp only [hc', Complex.re_mul_ofReal]
+  -- the three families
+  set F : ℂ → ℝ := fun w ↦ Real.log ‖((w₀.re - w.re : ℝ) : ℂ) + ((|w₀.im| + |w.im| : ℝ) : ℂ) * I‖ -
+    Real.log ‖w‖ + w₀.re * c w with hF_def
+  set G : ℂ → ℝ := fun w ↦ Real.log ‖1 - w₀ / w‖ + (w₀ * c' w).re with hG_def
+  set H : ℂ → ℝ := fun w ↦ Real.log (pseudoHyp w₀ w) with hH_def
+  have hF : HasSum (Λ.indicator F) (suffPhi Λ c w₀) :=
+    hasSum_subtype_iff_indicator.mp (summable_suffPhi h hreal w₀).hasSum
+  have hG : HasSum ((Λ \ {w₀}).indicator G) (Real.log ‖canonicalProd (Λ \ {w₀}) c' w₀‖) :=
+    hasSum_subtype_iff_indicator.mp (hasSum_log_norm_canonicalProd hsub hnot)
+  have h1 : HasSum (fun x ↦ if x = w₀ then F w₀ else 0) (F w₀) := hasSum_ite_eq w₀ (F w₀)
+  have hpt : (sameSide Λ w₀).indicator H = fun x ↦
+      (Λ \ {w₀}).indicator G x - (Λ.indicator F x - if x = w₀ then F w₀ else 0) := by
+    funext x
+    by_cases hx0 : x = w₀
+    · subst hx0
+      have : x ∉ sameSide Λ x := fun h ↦ h.2 rfl
+      simp [indicator_of_notMem this, indicator_of_mem hw₀]
+    by_cases hxΛ : x ∈ Λ
+    swap
+    · have h1 : x ∉ sameSide Λ w₀ := fun h ↦ hxΛ h.1.1
+      have h2 : x ∉ Λ \ {w₀} := fun h ↦ hxΛ h.1
+      simp [indicator_of_notMem h1, indicator_of_notMem h2, indicator_of_notMem hxΛ, hx0]
+    have hxd : x ∈ Λ \ {w₀} := ⟨hxΛ, hx0⟩
+    rw [indicator_of_mem hxd, indicator_of_mem hxΛ]
+    simp only [hx0, ↓reduceIte, sub_zero]
+    have hFG : F x = G x + (Real.log ‖((w₀.re - x.re : ℝ) : ℂ) + ((|w₀.im| + |x.im| : ℝ) : ℂ) * I‖ -
+        Real.log ‖w₀ - x‖) := phiTerm_eq (h.ne_zero hxΛ) (Ne.symm hx0) (c x)
+    rw [hFG]
+    by_cases hss : 0 < x.im * w₀.im
+    · have hmem : x ∈ sameSide Λ w₀ := ⟨⟨hxΛ, hss⟩, hx0⟩
+      rw [indicator_of_mem hmem, phiDefect_sameSide hx0 hss]
+      simp only [hH_def]
+      ring
+    · have hmem : x ∉ sameSide Λ w₀ := fun h ↦ hss h.1.2
+      rw [indicator_of_notMem hmem, phiDefect_opposite (not_lt.mp hss)]
+      ring
+  have hH : HasSum ((sameSide Λ w₀).indicator H)
+      (Real.log ‖canonicalProd (Λ \ {w₀}) c' w₀‖ - (suffPhi Λ c w₀ - F w₀)) := by
+    rw [hpt]
+    exact hG.sub (hF.sub h1)
+  have hS : ∑' w : sameSide Λ w₀, H w =
+      Real.log ‖canonicalProd (Λ \ {w₀}) c' w₀‖ - (suffPhi Λ c w₀ - F w₀) := by
+    rw [tsum_subtype]
+    exact hH.tsum_eq
+  have hF0 : F w₀ = Real.log (2 * |w₀.im|) - Real.log ‖w₀‖ + w₀.re * c w₀ := by
+    simp only [hF_def, sub_self, log_norm_add_mul_I]
+    rw [show (0 : ℝ) ^ 2 + (|w₀.im| + |w₀.im|) ^ 2 = (2 * |w₀.im|) ^ 2 by ring, Real.log_pow]
+    push_cast
+    ring
+  rw [hderiv, hS, hF0]
+  ring
 
 /-- `T_λ ≤ 0` (the lift only increases the height). -/
 theorem liftTerm_nonpos (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im ≠ 0) (z : ℂ) :
@@ -688,11 +793,6 @@ theorem liftTerm_nonpos (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im 
   have h1 : 0 < |z.im| + |w.im| := by positivity
   have h2 := (abs_im_le_liftHeight A hR w).1
   gcongr
-
-theorem log_norm_eq_re_im (w : ℂ) : Real.log ‖w‖ = Real.log (w.re ^ 2 + w.im ^ 2) / 2 := by
-  rw [← norm_sq_eq_re_im, Real.log_pow]
-  push_cast
-  ring
 
 /-- The per-point identity of Lemma 1.16: `φ_λ(z) − U_{P_{h_λ}(·−ξ)}(z) = T_λ(z) − T_λ(0)`. -/
 theorem phiTerm_sub_multU_eq (A R : ℝ) {w : ℂ} (hh : 0 < liftHeight A R w) (z : ℂ) :
