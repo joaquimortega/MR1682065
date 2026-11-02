@@ -293,3 +293,13 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
   - `LocallyIntegrable.smul` concludes about the function `c • f`.
   - With `open scoped Classical`, `simp only [h, ↓reduceIte]` needs the hypothesis literally in the form of the `if`.
 
+### I-15 — M07 (Lemma 3): techniques and pitfalls
+- **The Peano identity (4)** is proved without differentiating `H`, since `m` is only measurable. It uses a Taylor formula with integral remainder and a swap of integration over a triangle (`Ioc × Ioc`, via indicators).
+- **The normalising constant.** `multLogConst_eq` identifies the constant `c₀` (N-01, N-23): for every `j`, `E_j(log|·|) = −∫_{I_j} H/t²`. The proof lets `z = iε → 0⁺` in the per-interval identity, with dominated convergence on both sides; it needs the bound `|H_j(x)| ≤ (b/2)·min((x−x_j)², (x_{j+1}−x)²)`.
+- **Pitfalls.**
+  - `Equiv.Set.congr` is deprecated in favour of `Set.equivOfEq`.
+  - `HasDerivAt.mul` and `.pow` are about pointwise `Pi` products; after `convert`, use `funext; simp only [Pi.mul_apply]; ring`.
+  - `continuous_id.intervalIntegrable` produces `id t`; name the function explicitly.
+  - `positivity [h]` accepts extra hypotheses.
+  - `@[to_additive]` lemmas such as `Summable.tsum_le_tsum` are not found by `grep`, which only shows the multiplicative source.
+
