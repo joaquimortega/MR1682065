@@ -17,6 +17,7 @@ MODULES = [  # (module, title, file prefixes relative to OrtegaCerdaSeip/)
     ("M05", "Lemma 4", ["Lemma4/"]),
     ("M06", "Products", ["Products/"]),
     ("M07", "Lemma 3", ["Lemma3/"]),
+    ("M19", "Theorem 2, sufficiency", ["Sampling/Sufficiency"]),
     ("M08", "Lemma 5, Theorem 2", ["Sampling/"]),
     ("M09", "Interpolation basics", ["Interpolation/"]),
     ("M10", "Necessity: separation, Carleson", ["Necessity/SepCarleson"]),
@@ -24,6 +25,9 @@ MODULES = [  # (module, title, file prefixes relative to OrtegaCerdaSeip/)
     ("M12", "Potentials", ["Sufficiency/Potentials", "Sufficiency/PoissonIntegrals"]),
     ("M13", "The function H", ["Sufficiency/HA", "Sufficiency/HAAux", "Sufficiency/HADensity", "Sufficiency/HAPerturb"]),
     ("M14", "Sufficiency", ["Sufficiency/Theorem1"]),
+    ("M16", "Weak limits", ["Beurling/WeakLimits"]),
+    ("M17", "Beurling's stability theorem", ["Beurling/Representation", "Beurling/Stability"]),
+    ("M18", "Beurling's Lemma 2", ["Beurling/Lemma2"]),
     ("Main", "Theorem 1 assembly", ["Main"]),
 ]
 
