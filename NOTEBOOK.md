@@ -303,3 +303,17 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
   - `positivity [h]` accepts extra hypotheses.
   - `@[to_additive]` lemmas such as `Summable.tsum_le_tsum` are not found by `grep`, which only shows the multiplicative source.
 
+### I-16 — M13 (the function `H_Λ`): techniques and pitfalls
+- **The density step (Lemma 1.2) without the layer-cake formula.**
+  - Group the points in blocks `nL ≤ |Re λ − t| < (n+1)L`, each covered by two rectangles.
+  - On a block, `P_{|η|+R} ≤ (1 + A/R) P_R(nL)`.
+  - Then `Σ_n P_R(nL) ≤ 1/(πR) + 1/(2L)` by telescoping `arctan`.
+- **The perturbation of `Γ`** is chosen by rounding. The candidate heights are `−½ + j/(N+1)`, and each point of `Λ` rules out only one of them. `Γ`, `Γ̃` and `Γ_ℂ` are indexed by `ℤ`, and the product identity for `F̃` follows from `HasProd.unique`.
+- **Pitfalls.**
+  - `Measurable.ennreal_tsum` → `Measurable.tsum`; `Set.image_diff` → `Set.image_sdiff`.
+  - `Set.mem_sdiff` clashes with `Filter.mem_sdiff` under `open Filter`.
+  - The argument of `zero_le` is implicit.
+  - `(Equiv.subRight k).tsum_eq` on concrete real expressions hits the heartbeat limit; prove the lemma for an abstract constant and instantiate it.
+  - `field_simp` may close the goal by itself.
+- **Merge note.** A `private` helper `multGammaC_eq_range` in M13 clashed with the public lemma of the same name in M07; `private` does not shield against imported names (I-12). The M13 copy was removed.
+

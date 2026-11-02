@@ -272,10 +272,6 @@ private theorem perturbedGammaC_eq_range (m δ : ℝ → ℝ) :
   simp only [perturbedGammaC, multGamma, ← range_comp]
   rfl
 
-private theorem multGammaC_eq_range (m : ℝ → ℝ) :
-    multGammaC m = range fun j : ℤ ↦ (multBary m j : ℂ) := by
-  simp only [multGammaC, multGamma, ← range_comp]
-  rfl
 
 private theorem injective_pertPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (δ : ℝ → ℝ) :
     Function.Injective (pertPt m δ) := fun j k h ↦ by
