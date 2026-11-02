@@ -434,28 +434,159 @@ theorem norm_sub_multBary_far {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m
 
 /-! ## The Peano kernel -/
 
+theorem multPt_lt_succ {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+    multPt m j < multPt m (j + 1) :=
+  strictMono_multPt hw (lt_add_one j)
+
+theorem IsMultWeight.intervalIntegrable_id_mul {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    (u v : ℝ) : IntervalIntegrable (fun t ↦ t * m t) volume u v :=
+  hw.intervalIntegrable_mul (g := fun t ↦ t) (continuous_id.intervalIntegrable u v)
+
+theorem integral_const_sub_mul {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (x u v : ℝ) :
+    ∫ t in u..v, (x - t) * m t = x * (∫ t in u..v, m t) - ∫ t in u..v, t * m t := by
+  simp_rw [sub_mul]
+  rw [intervalIntegral.integral_sub ((hw.intervalIntegrable _ _).const_mul x)
+    (hw.intervalIntegrable_id_mul _ _), intervalIntegral.integral_const_mul]
+
+theorem integral_sub_const_mul {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (x u v : ℝ) :
+    ∫ t in u..v, (t - x) * m t = (∫ t in u..v, t * m t) - x * ∫ t in u..v, m t := by
+  simp_rw [sub_mul]
+  rw [intervalIntegral.integral_sub (hw.intervalIntegrable_id_mul _ _)
+    ((hw.intervalIntegrable _ _).const_mul x), intervalIntegral.integral_const_mul]
+
+theorem continuous_multPeanoLoc {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
+    Continuous (multPeanoLoc m j) := by
+  have h1 : Continuous fun x ↦ ∫ t in multPt m j..x, m t :=
+    intervalIntegral.continuous_primitive (fun u v ↦ hw.intervalIntegrable u v) _
+  have h2 : Continuous fun x ↦ ∫ t in multPt m j..x, t * m t :=
+    intervalIntegral.continuous_primitive (fun u v ↦ hw.intervalIntegrable_id_mul u v) _
+  have : multPeanoLoc m j = fun x ↦ max (x - multBary m j) 0 -
+      (x * (∫ t in multPt m j..x, m t) - ∫ t in multPt m j..x, t * m t) := by
+    funext x; rw [multPeanoLoc, integral_const_sub_mul hw]
+  rw [this]
+  exact ((continuous_id.sub continuous_const).max continuous_const).sub
+    ((continuous_id.mul h1).sub h2)
+
+/-- The second closed form: `H_j(x) = (γ_j − x)⁺ − ∫_x^{x_{j+1}} (t − x) m(t) dt`. -/
+theorem multPeanoLoc_eq_right {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) (x : ℝ) :
+    multPeanoLoc m j x =
+      max (multBary m j - x) 0 - ∫ t in x..multPt m (j + 1), (t - x) * m t := by
+  have hA := integral_const_sub_mul hw x (multPt m j) x
+  have hB := integral_sub_const_mul hw x x (multPt m (j + 1))
+  have h1 : (∫ t in multPt m j..x, m t) + ∫ t in x..multPt m (j + 1), m t = 1 := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hw.intervalIntegrable _ _)
+      (hw.intervalIntegrable _ _), integral_multPt hw]
+  have h2 : (∫ t in multPt m j..x, t * m t) + ∫ t in x..multPt m (j + 1), t * m t =
+      multBary m j := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hw.intervalIntegrable_id_mul _ _)
+      (hw.intervalIntegrable_id_mul _ _)]
+    rfl
+  rw [multPeanoLoc, hA, hB]
+  have h3 : max (x - multBary m j) 0 - (x - multBary m j) = max (multBary m j - x) 0 := by
+    rcases le_total x (multBary m j) with h | h
+    · rw [max_eq_right (by linarith), max_eq_left (by linarith)]; ring
+    · rw [max_eq_left (by linarith), max_eq_right (by linarith)]; ring
+  have h4 : x * (∫ t in multPt m j..x, m t) - ∫ t in multPt m j..x, t * m t =
+      (x - multBary m j) +
+        ((∫ t in x..multPt m (j + 1), t * m t) - x * ∫ t in x..multPt m (j + 1), m t) := by
+    linear_combination x * h1 - h2
+  rw [h4, ← h3]; ring
+
+theorem integral_multPt_left_le_one {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ)
+    {x : ℝ} (hx : x ∈ Icc (multPt m j) (multPt m (j + 1))) :
+    0 ≤ ∫ t in multPt m j..x, m t ∧ ∫ t in multPt m j..x, m t ≤ 1 ∧
+      0 ≤ ∫ t in x..multPt m (j + 1), m t ∧ ∫ t in x..multPt m (j + 1), m t ≤ 1 := by
+  have h1 : (∫ t in multPt m j..x, m t) + ∫ t in x..multPt m (j + 1), m t = 1 := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hw.intervalIntegrable _ _)
+      (hw.intervalIntegrable _ _), integral_multPt hw]
+  have h2 : 0 ≤ ∫ t in multPt m j..x, m t :=
+    intervalIntegral.integral_nonneg hx.1 fun t _ ↦ hw.nonneg t
+  have h3 : 0 ≤ ∫ t in x..multPt m (j + 1), m t :=
+    intervalIntegral.integral_nonneg hx.2 fun t _ ↦ hw.nonneg t
+  exact ⟨h2, by linarith, h3, by linarith⟩
+
+/-- Two-sided bounds: `−(x − x_j) ≤ H_j(x) ≤ 0` and `−(x_{j+1} − x) ≤ H_j(x)` on `Ī_j`. -/
+theorem multPeanoLoc_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) {x : ℝ}
+    (hx : x ∈ Icc (multPt m j) (multPt m (j + 1))) :
+    multPeanoLoc m j x ≤ 0 ∧ -(x - multPt m j) ≤ multPeanoLoc m j x ∧
+      -(multPt m (j + 1) - x) ≤ multPeanoLoc m j x := by
+  obtain ⟨hm1, hm2, hm3, hm4⟩ := integral_multPt_left_le_one hw j hx
+  set A := ∫ t in multPt m j..x, (x - t) * m t with hA_def
+  set B := ∫ t in x..multPt m (j + 1), (t - x) * m t with hB_def
+  have hA0 : 0 ≤ A := intervalIntegral.integral_nonneg hx.1
+    fun t ht ↦ mul_nonneg (by linarith [ht.2]) (hw.nonneg t)
+  have hB0 : 0 ≤ B := intervalIntegral.integral_nonneg hx.2
+    fun t ht ↦ mul_nonneg (by linarith [ht.1]) (hw.nonneg t)
+  have hA1 : A ≤ x - multPt m j := by
+    have : A ≤ ∫ t in multPt m j..x, (x - multPt m j) * m t :=
+      intervalIntegral.integral_mono_on hx.1
+        (hw.intervalIntegrable_mul ((continuous_const.sub continuous_id).intervalIntegrable _ _))
+        ((hw.intervalIntegrable _ _).const_mul _)
+        fun t ht ↦ mul_le_mul_of_nonneg_right (by linarith [ht.1]) (hw.nonneg t)
+    rw [intervalIntegral.integral_const_mul] at this
+    nlinarith [hx.1]
+  have hB1 : B ≤ multPt m (j + 1) - x := by
+    have : B ≤ ∫ t in x..multPt m (j + 1), (multPt m (j + 1) - x) * m t :=
+      intervalIntegral.integral_mono_on hx.2
+        (hw.intervalIntegrable_mul ((continuous_id.sub continuous_const).intervalIntegrable _ _))
+        ((hw.intervalIntegrable _ _).const_mul _)
+        fun t ht ↦ mul_le_mul_of_nonneg_right (by linarith [ht.2]) (hw.nonneg t)
+    rw [intervalIntegral.integral_const_mul] at this
+    nlinarith [hx.2]
+  have eA : multPeanoLoc m j x = max (x - multBary m j) 0 - A := rfl
+  have eB : multPeanoLoc m j x = max (multBary m j - x) 0 - B := multPeanoLoc_eq_right hw j x
+  refine ⟨?_, ?_, ?_⟩
+  · rcases le_total x (multBary m j) with h | h
+    · rw [eA, max_eq_right (by linarith)]; linarith
+    · rw [eB, max_eq_right (by linarith)]; linarith
+  · rw [eA]; linarith [le_max_right (x - multBary m j) 0]
+  · rw [eB]; linarith [le_max_right (multBary m j - x) 0]
+
 /-- `H(x_j) = 0` on `I_j` (trivial) and `H(x_{j+1}) = 0` (the choice of `γ_j`). -/
 theorem multPeanoLoc_endpoints {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
     multPeanoLoc m j (multPt m j) = 0 ∧ multPeanoLoc m j (multPt m (j + 1)) = 0 := by
-  sorry
+  constructor
+  · have := (multBary_mem hw j).1
+    have hc : 0 < a / (2 * b ^ 2) := div_pos hw.pos (by positivity [hw.b_pos])
+    rw [multPeanoLoc, intervalIntegral.integral_same, max_eq_right (by linarith)]
+    simp
+  · have := (multBary_mem hw j).2
+    have hc : 0 < a / (2 * b ^ 2) := div_pos hw.pos (by positivity [hw.b_pos])
+    rw [multPeanoLoc_eq_right hw, intervalIntegral.integral_same, max_eq_right (by linarith)]
+    simp
 
 /-- `|H| ≤ min(x − x_j, x_{j+1} − x) ≤ |I_j|/2 ≤ 1/(2a)` on `I_j`. -/
 theorem abs_multPeanoLoc_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) {x : ℝ}
     (hx : x ∈ Icc (multPt m j) (multPt m (j + 1))) : |multPeanoLoc m j x| ≤ 1 / (2 * a) := by
-  sorry
+  obtain ⟨h1, h2, h3⟩ := multPeanoLoc_bounds hw j hx
+  have hL := (multPt_succ_sub_bounds hw j).2
+  rw [abs_of_nonpos h1]
+  have : 1 / (2 * a) = (1 / a) / 2 := by ring
+  rw [this]
+  linarith
 
 theorem abs_multPeanoH_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (x : ℝ) :
     |multPeanoH m x| ≤ 1 / (2 * a) := by
-  sorry
+  have h := multIdx_mem hw x
+  exact abs_multPeanoLoc_le hw _ ⟨h.1, h.2.le⟩
 
 theorem measurable_multPeanoH {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     Measurable (multPeanoH m) := by
-  sorry
+  have h1 : Measurable fun p : ℝ × ℤ ↦ multPeanoLoc m p.2 p.1 :=
+    measurable_from_prod_countable_left fun j ↦ (continuous_multPeanoLoc hw j).measurable
+  have h2 : Measurable (multIdx m) := (continuous_multPrim hw).measurable.floor
+  exact h1.comp (measurable_id.prodMk h2)
 
 /-- On `I_j` the global and the local kernels agree. -/
 theorem multPeanoH_eq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j : ℤ} {x : ℝ}
     (hx : x ∈ Icc (multPt m j) (multPt m (j + 1))) : multPeanoH m x = multPeanoLoc m j x := by
-  sorry
+  rcases eq_or_lt_of_le hx.2 with h | h
+  · have hidx : multIdx m x = j + 1 := by
+      rw [multIdx_eq_iff hw, h]
+      exact ⟨le_rfl, strictMono_multPt hw (lt_add_one _)⟩
+    rw [multPeanoH, hidx, h, (multPeanoLoc_endpoints hw j).2, (multPeanoLoc_endpoints hw (j + 1)).1]
+  · have hidx : multIdx m x = j := (multIdx_eq_iff hw).2 ⟨hx.1, h⟩
+    rw [multPeanoH, hidx]
 
 /-- **The Peano-kernel identity** (the paper's (4) on one interval, "integrating by parts
 twice"): `E_j(g) = g(γ_j) − ∫_{I_j} g m = ∫_{I_j} H g''` for `g ∈ C²` near `I_j`. -/
