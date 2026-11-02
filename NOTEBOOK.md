@@ -253,3 +253,15 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
 - `intro x - h` is rejected; the `-` pattern needs `rintro`.
 - The open-mapping proof of the interpolation constant and the proof of Beurling's Lemma 1 are the referee's scratch proofs (rv3), used almost verbatim.
 
+### I-11 — M06 (Blaschke products): techniques and pitfalls
+- **The division lemma** (`|f| ≤ ‖f‖ |B|` after dividing by a finite Blaschke product) avoids the maximum principle on rectangles:
+  - a Schwarz lemma in `ℂ⁺`, via a Möbius map and Mathlib's `Complex.dist_le_div_mul_dist_of_mapsTo_ball`, which needs no `M ≥ 0`;
+  - division by one factor, with `Complex.differentiableOn_dslope` for the removable singularity;
+  - induction on the `Finset`.
+- **Poisson bound.** A full-scale layer-cake version gives `2C` (the frozen statement keeps `5C`). The Blaschke condition for separated Carleson sequences follows from M03's bounds without dyadic shells.
+- **Pitfalls.**
+  - `Finset.prod_le_one₀` is the version for nonnegative reals (`Finset.prod_le_one` is the ordered-monoid lemma).
+  - `simpa` on `HasProdUniformlyOn` fails on mismatched `CommMonoid ℂ` instance paths; `simp only … at h; exact h` works.
+  - Anonymous constructors into `def`-Props can hit `whnf` heartbeat limits.
+  - Binder types in `fun w _ ↦ …` inside `fun_finsetProd` must be annotated.
+
