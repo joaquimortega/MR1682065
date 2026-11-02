@@ -274,3 +274,12 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
 - **`private` names.** `private` does not avoid a clash with an imported public declaration of the same name, so generic helpers carry an `_aux` suffix.
 - **A transient segfault.** One parallel `lake build` crashed (exit 139) on an unrelated file; a rerun succeeded.
 
+### I-13 — M11 (density necessity): techniques and pitfalls
+- **The averaged Jensen kernel.** `k_A(u, y) = k_A(u + y, 0)` for `u, y ≥ 0`, so `∫₀^A k_A(·, y) ≥ ∫₀^A k_A(·, 0) − y log A = A − 1 − y log A` (by `integral_log`). No case split on `y` is needed (cf. N-33).
+- **Jensen's formula.** Mathlib's formula (`AnalyticOnNhd.circleAverage_log_norm`) is used with the divisor lemmas `MeromorphicOn.AnalyticOnNhd.divisor_apply` and `divisor_nonneg`; use the full names or `open MeromorphicOn`. Finiteness of the order comes from `analyticOrderAt_ne_top_of_isPreconnected`. The circle-average lemmas are in namespace `Real`.
+- **`limsup` in `ℝ≥0∞`.** `limsup (u + v) ≤ limsup u + limsup v` on `atTop : Filter ℝ` cannot use `ENNReal.limsup_add_le`, which needs `CountableInterFilter`. Use `ENNReal.le_of_forall_pos_le_add`; `le_add_of_forall_lt` needs an `AddCommGroup`.
+- **Other pitfalls.**
+  - `rw [Finset.sum_filter]` rewrites the first filtered sum; pass the predicate explicitly.
+  - `Finset.card_nsmul_le_sum` needs explicit arguments.
+  - `Set.inter_union_diff` is deprecated in favour of `Set.inter_union_sdiff`.
+
