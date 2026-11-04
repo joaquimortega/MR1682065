@@ -407,10 +407,10 @@ Deviations from §1:
 - **1.7.3**. A ball `D(z₀, r) ⊆ Lᶜ` (`Metric.isOpen_iff`) replaces `dist(z₀, L)`, so the case
   `L = ∅` needs no separate treatment. The dominating constant is `C_ρ/(r/2)`.
   `continuousAt_jonesKernel` is a separate lemma.
-- **Linter.** The `Measure` section of `Basic.lean` sets
-  `set_option linter.unusedSectionVars false`. Some frozen statements there (`jonesPot_nonneg`,
-  `jonesPot_self_le`, `jonesPot_eq_toReal`) carry an `[IsFiniteMeasure ρ]` that their proofs do not
-  use.
+- **Linter.** Some frozen statements of the `Measure` section of `Basic.lean` (`jonesPot_nonneg`,
+  `jonesPot_self_le`, `jonesPot_eq_toReal`) carried an `[IsFiniteMeasure ρ]` that their proofs do not
+  use, hidden by `set_option linter.unusedSectionVars false`; the lint pass of 2026-11-04 replaced the option by
+  `omit [IsFiniteMeasure ρ] in` on these statements.
 
 New helper declarations:
 - `Basic.lean`: `im_sub_conj_eq_add`, `add_im_le_norm_sub_conj`, `norm_jonesWeight_le`,

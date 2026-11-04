@@ -301,9 +301,8 @@ theorem exp_canonicalLog {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c
     Complex.exp (canonicalLog Z c z) = canonicalProd Z c z
 
 /-- Conjugation symmetry of the explicit logarithm. -/
-theorem canonicalLog_conj {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
-    (hZ : ∀ a ∈ Z, conj a ∈ Z) (hc : ∀ a ∈ Z, c (conj a) = conj (c a)) {z : ℂ}
-    (hslit : ∀ a ∈ Z, 1 - z / a ∈ slitPlane) :
+theorem canonicalLog_conj {Z : Set ℂ} {c : ℂ → ℂ} (hZ : ∀ a ∈ Z, conj a ∈ Z)
+    (hc : ∀ a ∈ Z, c (conj a) = conj (c a)) {z : ℂ} (hslit : ∀ a ∈ Z, 1 - z / a ∈ slitPlane) :
     canonicalLog Z c (conj z) = conj (canonicalLog Z c z)
 ```
 
@@ -323,7 +322,7 @@ theorem pseudoHyp_nonneg (z w : ℂ) : 0 ≤ pseudoHyp z w
 theorem pseudoHyp_lt_one {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) : pseudoHyp z w < 1
 
 /-- `ρ ≥ 1` for points in opposite closed half-planes (`z ≠ w`, `z ≠ w̄`). -/
-theorem one_le_pseudoHyp {z w : ℂ} (hzw : z.im * w.im ≤ 0) (hne : z ≠ w) (hne' : z ≠ conj w) :
+theorem one_le_pseudoHyp {z w : ℂ} (hzw : z.im * w.im ≤ 0) (hne' : z ≠ conj w) :
     1 ≤ pseudoHyp z w
 
 /-- `1 − ρ(z,w)² = 4 Im z Im w / |z − w̄|²` in the upper half-plane. -/
@@ -402,8 +401,8 @@ theorem norm_blaschkeProd_le_one {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (
 
 /-- `|B| = 1` on `ℝ`.  (If `Λ` accumulates at a real point `x`, the product need not converge at
 `x`; then `tprod = 1` by convention and the statement still holds.) -/
-theorem norm_blaschkeProd_ofReal {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : IsBlaschkeSeq Λ)
-    (x : ℝ) : ‖blaschkeProd Λ x‖ = 1
+theorem norm_blaschkeProd_ofReal {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (x : ℝ) :
+    ‖blaschkeProd Λ x‖ = 1
 
 /-- `|B(z)| ≤ ρ(z, w)` for each zero `w`. -/
 theorem norm_blaschkeProd_le_pseudoHyp {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im)
@@ -485,8 +484,8 @@ theorem IsSeparated.isHypSeparated {Λ : Set ℂ} (h : IsSeparated Λ) : IsHypSe
 
 /-- Separation implies pseudo-hyperbolic separation in a horizontal strip.  Now a trivial corollary of
 `IsSeparated.isHypSeparated` (`hA` is unused); prove it as `hsep.isHypSeparated`. -/
-theorem isHypSeparated_of_isSeparated_of_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ) {A : ℝ}
-    (hA : ∀ w ∈ Λ, |w.im| ≤ A) : IsHypSeparated Λ
+theorem isHypSeparated_of_isSeparated_of_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ) :
+    IsHypSeparated Λ
 
 theorem isSeparated_image_conj {Λ : Set ℂ} (h : IsSeparated Λ) : IsSeparated (conj '' Λ)
 
@@ -599,7 +598,7 @@ theorem exists_norm_blaschkeProd_ge_mul_iInf {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
 - *Lemma 1.6.* `hasSum_log_norm_canonicalProd` goes through the logarithm: `exp_canonicalLog_of_notMem` (`exp(canonicalLog) = P` for every `z ∉ Z`, no slit-plane hypothesis, from `HasSum.cexp` and `Complex.exp_log`), then real parts (`Complex.hasSum_re`, `Complex.log_re`, `Complex.norm_exp`). No `Real.rexp_tsum_eq_tprod`.
 - *Lemma 1.11(2).* `differentiableOn_tsum_of_summable_norm` needs a bound for *every* term; instead the partial sums of `canonicalLog` converge locally uniformly on all of `ℂ` (`tendstoUniformlyOn_tsum_of_cofinite_eventually`, which accepts cofinite bounds), and `TendstoLocallyUniformlyOn.differentiableOn` on `Ω` uses the slit-plane hypothesis only for holomorphy of the finite partial sums (`DifferentiableAt.clog`).
 - *Lemma 1.5.* `canonicalProd_eq_mul` uses `Multipliable.tprod_union_disjoint` for `Z = {a} ∪ (Z ∖ {a})`, not `tprod_eq_mul_tprod_ite`.
-- `canonicalLog_conj` does not use its hypothesis `h` (`Complex.conj_tsum` holds unconditionally); silenced with `have _ := h` (I-02).
+- `canonicalLog_conj` does not use its hypothesis `h` (`Complex.conj_tsum` holds unconditionally); at first silenced with `have _ := h` (I-02), deleted in the lint pass of 2026-11-04 (and with it the then unused `hw` of `multL_conj` and `multV_conj`, M07).
 
 ## Implementation notes (Blaschke products)
 
@@ -613,6 +612,6 @@ theorem exists_norm_blaschkeProd_ge_mul_iInf {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
 5. **Blaschke condition and `F_A` (Lemmas 1.21–1.22).** No dyadic shells and no separate strip counting: M03's `isCarlesonLarge_diracSum` (weights `1 + |Im λ|`) and M03's Poisson bound at `i` give `Σ_λ (1 + |Im λ|)/(|λ|² + 1) < ∞` (`summable_one_add_abs_im_div`). Since `Λ ∩ D(0, 1)` is finite (separation), each of `|Im λ|/|λ|²`, `|λ|⁻²`, `|Re(1/λ) − 1/λ| = |Im λ|/|λ|²` is bounded by `2(1 + |Im λ|)/(|λ|² + 1)` off a finite set (`summable_of_norm_le_of_one_le_norm`).
 6. **Lower bounds (Lemmas 1.23–1.25).** One helper with an explicit constant, `norm_blaschkeProd_ge_of_carleson`: `|B(z)| ≥ exp(−10C/δ²)` if `ρ(z, ·) ≥ δ` on `Λ` and `Λ` is Carleson with constant `C`. Since the constant only depends on `C` and `δ`, it applies uniformly to all `Λ ∖ {w}` (`carleson_mono`), which is what `exists_uniformSep` needs.
 7. **Order of declarations.** `multipliable_blaschkeFactor` now follows `hasProdLocallyUniformlyOn_blaschkeProd`, and `norm_blaschkeProd_le_pseudoHyp` follows `blaschkeProd_eq_mul` (statements unchanged).
-8. **Unused hypotheses in frozen statements.** `hne` in `one_le_pseudoHyp` (implied by `hne'`), `hB` in `norm_blaschkeProd_ofReal` and `hA` in `isHypSeparated_of_isSeparated_of_abs_im_le` are not used; the linter is silenced with `have _ := h` (NOTEBOOK I-02). `pseudoHyp_ge_of_norm_sub_ge` is proved (short), though superseded by `IsSeparated.isHypSeparated`.
+8. **Unused hypotheses in frozen statements.** `hne` in `one_le_pseudoHyp` (implied by `hne'`), `hB` in `norm_blaschkeProd_ofReal` and `hA` in `isHypSeparated_of_isSeparated_of_abs_im_le` are not used; the linter was at first silenced with `have _ := h` (NOTEBOOK I-02); the lint pass of 2026-11-04 deleted them. `pseudoHyp_ge_of_norm_sub_ge` is proved (short), though superseded by `IsSeparated.isHypSeparated`.
 
 **Helper declarations** (namespace `OCS`). `Blaschke.lean`: `sq_norm_sub_conj_sub_sq_norm_sub`, `sub_conj_ne_zero_of_im_pos(')`, `one_sub_pseudoHyp_sq_aux`, `norm_sub_le_mul_norm_one_sub`, `differentiableAt_blaschkeFactor`, `ne_conj_of_im_pos`, `ne_zero_of_im_pos`, `isOpen_upperHalf`, `norm_one_sub_blaschkeFactor_le`, `tprod_conj`, `image_conj_image_conj`, `IsBlaschkeSeq.image_conj`, `summable_norm_blaschkeFactor_sub_one`, `pseudoHyp_le_one`, `moebiusUpper` (+ `im_moebiusUpper`, `moebiusUpper_pos`, `moebiusUpper_inv`), `norm_le_mul_pseudoHyp_of_eq_zero`, `exists_eq_blaschkeFactor_mul`. `BlaschkeAux.lean`: `lintegral_diracSum`, `IsCarlesonWith.lintegral_poisson_le_two`, `tsum_abs_im_mul_poisson_le`, `summable_one_add_abs_im_div`, `div_sq_le_two_mul_div`, `IsSeparated.finite_inter_ball`, `summable_of_norm_le_of_one_le_norm`. `BlaschkeCarleson.lean`: `pseudoHyp_conj_conj`, `norm_ofReal_re_sub`, `carleson_mono`, `norm_blaschkeProd_ge_of_carleson`.

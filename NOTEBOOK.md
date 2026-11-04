@@ -260,14 +260,14 @@ For complex sets the only change is the counting. Points in `rect(x−(ρ−A), 
 - `Infinite.exists_subset_card_eq` must be written `Set.Infinite.…`, to avoid a clash with the root `Infinite` class.
 
 ### I-02 — Unused hypotheses in frozen statements (M03)
-`setOf_lt_poisson_eq_ball` does not need its hypothesis `lam < 1/t`: for `lam ≥ 1/t` both sides are empty. Renaming it to `_h` would change the frozen statement text, so the linter is silenced with `have _ := h` instead.
+`setOf_lt_poisson_eq_ball` does not need its hypothesis `lam < 1/t`: for `lam ≥ 1/t` both sides are empty. Renaming it to `_h` would have changed the frozen statement text, so the linter was at first silenced with `have _ := h`. The lint pass of 2026-11-04 removed this and every other such workaround (`have _ := h`, `_h` binders, `set_option linter.… false`): the unused hypotheses were deleted from the statements and the callers updated.
 
 ### I-03 — Stale `.olean`s (M03)
 `lake env lean File.lean` reads the old `.olean`s of edited imports; run `lake build` on the edited import first.
 
 ### I-04 — Lean pitfalls met in M04 (Jones' formula)
 - **Measure binding.** In `∫⁻ ζ, ∫⁻ z in Q, f ∂ρ` the `∂ρ` binds to the *inner* integral; write `∫⁻ ζ, (∫⁻ z in Q, f) ∂ρ`. Without the parentheses the measure silently moves to the inner integral, and the only symptom is a confusing type mismatch.
-- **Unused instance arguments in frozen statements.** Three frozen statements carry an `[IsFiniteMeasure ρ]` that their proofs do not use (`jonesPot_nonneg`, `jonesPot_self_le`, `jonesPot_eq_toReal`). Using `omit` would change the statements, so the section sets `set_option linter.unusedSectionVars false` instead.
+- **Unused instance arguments in frozen statements.** Three frozen statements carry an `[IsFiniteMeasure ρ]` that their proofs do not use (`jonesPot_nonneg`, `jonesPot_self_le`, `jonesPot_eq_toReal`). Using `omit` would have changed the statements, so the section at first set `set_option linter.unusedSectionVars false`; the lint pass of 2026-11-04 replaced this by `omit [IsFiniteMeasure ρ] in` on these three statements.
 - **Mathlib v4.35 renames:** `ofReal_norm_eq_enorm` → `ofReal_norm`; `push_neg` → `push Not`; `hasDerivAt_integral_of_dominated_loc_of_deriv_le` now takes a neighbourhood `s ∈ 𝓝 x₀` instead of an `ε`.
 - **`ring`.** It cannot prove identities with products inside inverses; it works after `simp only [div_eq_mul_inv, mul_inv]`.
 - **Heartbeats.** A one-step `unfold` + `exact` continuity proof hit the heartbeat limit; splitting it into small `have`s fixed it.

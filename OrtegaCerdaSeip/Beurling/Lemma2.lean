@@ -104,7 +104,7 @@ theorem IsInterpolatingWithConst.exists_ne_zero (hτ : 0 < τ) (h : IsInterpolat
         rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, ← Real.exp_add]
         simp
       · simp)
-  have h0 := IsSamplingConst.eq_zero_of_eq_zero_on hC hτ.le hφ₁
+  have h0 := IsSamplingConst.eq_zero_of_eq_zero_on hC hφ₁
     (fun w hw ↦ by
       rw [hφ₁a w hw.1]
       simp [show w ≠ w₁ from hw.2]) w₁
@@ -204,7 +204,7 @@ theorem beurling_lemma2 : BeurlingLemma2 := by
   obtain ⟨y, hy0, hyL⟩ : ∃ y : ℝ, y ≠ 0 ∧ (y : ℂ) ∉ L := by
     have hc : ({0} ∪ (fun t : ℝ ↦ (t : ℂ)) ⁻¹' L).Countable :=
       (countable_singleton 0).union
-        (((isESep_ulimSet hs hsep).countable hs).preimage ofReal_injective)
+        (((isESep_ulimSet hsep).countable hs).preimage ofReal_injective)
     obtain ⟨y, hy⟩ : ∃ y : ℝ, y ∉ ({0} ∪ (fun t : ℝ ↦ (t : ℂ)) ⁻¹' L) := by
       by_contra hc'
       push Not at hc'

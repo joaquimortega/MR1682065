@@ -504,9 +504,9 @@ theorem abs_suffConv_sub_re_inv_le (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} 
 (`Σ |λ|⁻² < ∞` by M06, and `|c(h_λ, ξ) − 1/λ| ≲ (|η| + R + 1)/|λ|³ + |η|/|λ|²` by
 `abs_poissonConv_sub_le`). -/
 theorem isGenusOneData_suffConv {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
-    (hreal : ∀ w ∈ Λ, w.im ≠ 0) {A R : ℝ} (hA : 0 < A) (hR : 0 < R) :
+    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (A : ℝ) {R : ℝ} (hR : 0 < R) :
     IsGenusOneData Λ (fun w ↦ (suffConv A R w : ℂ)) := by
-  have _ := hA  -- not needed: `c(h_λ, ξ)` is defined for every `A`
+  -- no hypothesis on `A` is needed: `c(h_λ, ξ)` is defined for every `A`
   have h0 : (0 : ℂ) ∉ Λ := fun h0 ↦ hreal 0 h0 rfl
   refine (isGenusOneData_re_inv_of_carleson hsep hC h0).of_summable_sub ?_
   set C₀ := 11 + 13 * R + R ^ 2 with hC₀
@@ -605,10 +605,10 @@ theorem phiDefect_le {w z : ℂ} (hzw : z ≠ w) :
 
 /-- The series defining `Φ_c` converges absolutely for genus-one data with real factors. -/
 theorem summable_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ} (h : IsGenusOneData Λ (fun w ↦ (c w : ℂ)))
-    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (z : ℂ) :
+    (z : ℂ) :
     Summable fun w : Λ ↦ Real.log ‖((z.re - (w : ℂ).re : ℝ) : ℂ) +
         ((|z.im| + |(w : ℂ).im| : ℝ) : ℂ) * I‖ - Real.log ‖(w : ℂ)‖ + z.re * c w := by
-  have _ := hreal  -- not needed: the defect `D_λ` is controlled by `|η|/|λ|²` in any case
+  -- no hypothesis `w.im ≠ 0` is needed: the defect `D_λ` is controlled by `|η|/|λ|²` in any case
   set c' : ℂ → ℂ := fun w ↦ (c w : ℂ)
   refine ((h.summable_genusOneBound ‖z‖).add
     (h.summable_sub_inv.mul_left (8 * |z.im|))).of_norm_bounded_eventually ?_
@@ -659,10 +659,10 @@ theorem summable_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ} (h : IsGenusOneData Λ
 /-- `log|P_{Λ,c}(z)| ≤ Φ_c(z)` off `Λ`: termwise, `|z − λ| ≤ |Re z − ξ + i(|Im z| + |η|)|`.
 (In `ℂ^±` the difference is `log|B^±(z)| ≤ 0`, the paper's `Φ = log|F_A/B^±|`.) -/
 theorem log_norm_canonicalProd_le_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ}
-    (h : IsGenusOneData Λ (fun w ↦ (c w : ℂ))) (hreal : ∀ w ∈ Λ, w.im ≠ 0) {z : ℂ} (hz : z ∉ Λ) :
+    (h : IsGenusOneData Λ (fun w ↦ (c w : ℂ))) {z : ℂ} (hz : z ∉ Λ) :
     Real.log ‖canonicalProd Λ (fun w ↦ (c w : ℂ)) z‖ ≤ suffPhi Λ c z := by
   refine hasSum_le (fun w ↦ ?_) (hasSum_log_norm_canonicalProd h hz)
-    (summable_suffPhi h hreal z).hasSum
+    (summable_suffPhi h z).hasSum
   have hw0 : (w : ℂ) ≠ 0 := h.ne_zero w.2
   have hzw : z ≠ (w : ℂ) := fun e ↦ hz (e ▸ w.2)
   rw [phiTerm_eq hw0 hzw]
@@ -739,7 +739,7 @@ theorem log_norm_deriv_canonicalProd {Λ : Set ℂ} {c : ℂ → ℝ}
   set G : ℂ → ℝ := fun w ↦ Real.log ‖1 - w₀ / w‖ + (w₀ * c' w).re with hG_def
   set H : ℂ → ℝ := fun w ↦ Real.log (pseudoHyp w₀ w) with hH_def
   have hF : HasSum (Λ.indicator F) (suffPhi Λ c w₀) :=
-    hasSum_subtype_iff_indicator.mp (summable_suffPhi h hreal w₀).hasSum
+    hasSum_subtype_iff_indicator.mp (summable_suffPhi h w₀).hasSum
   have hG : HasSum ((Λ \ {w₀}).indicator G) (Real.log ‖canonicalProd (Λ \ {w₀}) c' w₀‖) :=
     hasSum_subtype_iff_indicator.mp (hasSum_log_norm_canonicalProd hsub hnot)
   have h1 : HasSum (fun x ↦ if x = w₀ then F w₀ else 0) (F w₀) := hasSum_ite_eq w₀ (F w₀)
@@ -859,8 +859,8 @@ because the convergence factors are `c(h_λ, ξ)`, and `(τ − ε)|Im z|` cance
 theorem hasSum_suffPsi {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
     (hreal : ∀ w ∈ Λ, w.im ≠ 0) {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (τ ε : ℝ) (z : ℂ) :
     HasSum (fun w : Λ ↦ liftTerm A R w z - liftTerm A R w 0) (suffPsi τ ε A R Λ z) := by
-  have hG := isGenusOneData_suffConv hsep hC hreal hA hR
-  have hΦ := (summable_suffPhi hG hreal z).hasSum
+  have hG := isGenusOneData_suffConv hsep hC hreal A hR
+  have hΦ := (summable_suffPhi hG z).hasSum
   have hU := hasSum_multU_poissonKer hsep hC hA hR τ ε z
   have h := hΦ.sub hU
   unfold suffPsi

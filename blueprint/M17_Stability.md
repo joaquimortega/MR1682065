@@ -124,7 +124,7 @@ Note the order of limits: `i → 𝒰` first, with `j` fixed, then `j → ∞` *
 theorem isSamplingConst_ulimSet (hτ : 0 < τ) {s : ℝ} (hs : 0 < s) {C : ℝ≥0}
     (hsep : ∀ i, IsESep (Λ i) s) (hS : ∀ i, IsSamplingConst τ (Λ i) C) :
     IsSamplingConst τ (ulimSet 𝒰 Λ) C
-theorem IsSamplingConst.eq_zero_of_eq_zero_on (hS : IsSamplingConst τ Λ C) (hτ : 0 ≤ τ)
+theorem IsSamplingConst.eq_zero_of_eq_zero_on (hS : IsSamplingConst τ Λ C) {g : ℂ → ℂ}
     (hg : MemBernstein τ g) (h0 : ∀ w ∈ Λ, g w = 0) : ∀ z, g z = 0
 ```
 
@@ -294,8 +294,8 @@ theorem hasSum_of_truncation {Λ : Set ℂ} (hfin : ∀ R : ℝ, (Λ ∩ closedB
 **Declarations of `Stability.lean`** (namespace `OCS`). Variables: §3 general part `{τ : ℝ} {Λ : Set ℂ} {C : ℝ≥0}`; §3 limits `{ι : Type*} {𝒰 : Ultrafilter ι} {Λ : ι → Set ℂ} {τ : ℝ}`; §5 `{τ δ : ℝ} {Λ : Set ℂ}`.
 
 ```lean
-theorem IsSamplingConst.eq_zero_of_eq_zero_on (hS : IsSamplingConst τ Λ C) (_hτ : 0 ≤ τ)
-    {g : ℂ → ℂ} (hg : MemBernstein τ g) (h0 : ∀ w ∈ Λ, g w = 0) : ∀ z, g z = 0
+theorem IsSamplingConst.eq_zero_of_eq_zero_on (hS : IsSamplingConst τ Λ C) {g : ℂ → ℂ}
+    (hg : MemBernstein τ g) (h0 : ∀ w ∈ Λ, g w = 0) : ∀ z, g z = 0
 theorem isSamplingConst_of_norm_le (hτ : 0 ≤ τ)
     (h : ∀ f, MemBernstein τ f → ∀ B : ℝ, 0 ≤ B →
       (∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B) → ∀ x : ℝ, ‖f x‖ ≤ C * B) :
@@ -335,7 +335,7 @@ theorem theorem2_necessity {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampl
 
 **Deviations and notes.**
 1. **§3 route:** see above (rv5 F2). `isSamplingConst_ulimSet` keeps the blueprint signature verbatim and is `(isDecayingSamplingConst_ulimSet hτ.le hS).isSamplingConst hτ (fun R ↦ (isESep_ulimSet hs hsep).finite_inter_ball hs 0 R)`. `isDecayingSamplingConst_ulimSet` needs neither separation nor `0 < τ`.
-2. **`eq_zero_of_eq_zero_on`:** `0 ≤ τ` is not needed. The hypothesis is kept in the blueprint position as `_hτ` (the M16 convention for unused hypotheses), so positional calls `hS.eq_zero_of_eq_zero_on hτ hg h0` work.
+2. **`eq_zero_of_eq_zero_on`:** `0 ≤ τ` is not needed. The hypothesis was at first kept in the blueprint position as `_hτ` (the M16 convention for unused hypotheses); the lint pass of 2026-11-04 deleted it, so the calls are `hS.eq_zero_of_eq_zero_on hg h0`.
 3. **`isSamplingConst_of_norm_le`** *(new)*: the real form of the sampling inequality implies `IsSamplingConst` (`MemBernstein.iSup_eq`; the sup over `Λ` is finite, so no `⊤` case). It is used for Step (C) and is available to M18 Lemma 1.1 (`isSamplingConst_of_unique`).
 4. **§4:** as in the body, with the ultrafilter `Ultrafilter.of atTop` on `ℕ`, `τi m = τ + 1/(m+1)`, `T = τ + 1`, and witness constant `(m : ℝ≥0) + 1`. As rv5 F4 says, `IsSampling` is destructured through `isSampling_iff_exists_isSamplingConst.1`, and the remark "`C > 0`" is not used.
 5. **§5, the error in the body (rv5 F1):**

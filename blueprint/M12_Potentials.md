@@ -343,19 +343,19 @@ theorem hasSum_multU_poissonKer {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsT
 (`Σ |λ|⁻² < ∞` by M06, and `|c(h_λ, ξ) − 1/λ| ≲ (|η| + R + 1)/|λ|³ + |η|/|λ|²` by
 `abs_poissonConv_sub_le`). -/
 theorem isGenusOneData_suffConv {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
-    (hreal : ∀ w ∈ Λ, w.im ≠ 0) {A R : ℝ} (hA : 0 < A) (hR : 0 < R) :
+    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (A : ℝ) {R : ℝ} (hR : 0 < R) :
     IsGenusOneData Λ (fun w ↦ (suffConv A R w : ℂ))
 
 /-- The series defining `Φ_c` converges absolutely for genus-one data with real factors. -/
 theorem summable_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ} (h : IsGenusOneData Λ (fun w ↦ (c w : ℂ)))
-    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (z : ℂ) :
+    (z : ℂ) :
     Summable fun w : Λ ↦ Real.log ‖((z.re - (w : ℂ).re : ℝ) : ℂ) +
         ((|z.im| + |(w : ℂ).im| : ℝ) : ℂ) * I‖ - Real.log ‖(w : ℂ)‖ + z.re * c w
 
 /-- `log|P_{Λ,c}(z)| ≤ Φ_c(z)` off `Λ`: termwise, `|z − λ| ≤ |Re z − ξ + i(|Im z| + |η|)|`.
 (In `ℂ^±` the difference is `log|B^±(z)| ≤ 0`, the paper's `Φ = log|F_A/B^±|`.) -/
 theorem log_norm_canonicalProd_le_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ}
-    (h : IsGenusOneData Λ (fun w ↦ (c w : ℂ))) (hreal : ∀ w ∈ Λ, w.im ≠ 0) {z : ℂ} (hz : z ∉ Λ) :
+    (h : IsGenusOneData Λ (fun w ↦ (c w : ℂ))) {z : ℂ} (hz : z ∉ Λ) :
     Real.log ‖canonicalProd Λ (fun w ↦ (c w : ℂ)) z‖ ≤ suffPhi Λ c z
 
 /-- **`|P'(λ₀)|` in terms of `Φ`**: for `λ₀ ∈ Λ`,
@@ -475,7 +475,7 @@ theorem integral_poissonKer_sub_pos {s ξ : ℝ} (hs : 0 < s) (hξ : 0 < ξ) :
 9. *Lemma 1.11.* Summability from `summable_one_add_abs_im_div` (M06b) with the bound `|c(h_λ, ξ) − Re(1/λ)| ≤ (11(|η| + R) + R(2|η| + R))/|λ|³` for `|λ| ≥ 2` (`abs_suffConv_sub_re_inv_le`).
 10. *Lemmas 1.12–1.14: no reflected point `λ̃`.* Each term splits as `φ_λ(z) = (log|1 − z/λ| + Re(zc_λ)) + D_λ(z)` (`phiTerm_eq`) with the defect `D_λ(z) = log|x − ξ + i(|y| + |η|)| − log|z − λ| ∈ [0, 2|y||η|/|z − λ|²]` (`phiDefect_nonneg`, `phiDefect_le`). Lemma 1.12 bounds the first bracket by M06's `genusOneBound` and `D_λ` by `8|y| |c_λ − 1/λ|` (`|η|/|λ|² = |Im(c_λ − 1/λ)|`); Lemma 1.13 is `D_λ ≥ 0`; in Lemma 1.14 `D_λ(λ₀) = −log ρ(λ₀, λ)` on the same side and `0` on the opposite side (`phiDefect_sameSide`, `phiDefect_opposite`), and the bookkeeping is done with indicator functions on `ℂ` (`hasSum_subtype_iff_indicator`, `tsum_subtype`, `hasSum_ite_eq`).
 11. *Lemma 1.18: no box counting either.* For `λ ≠ λ₀`, `−T_λ(λ₀) ≤ C₂ (1 + |η|) T/(|λ − ξ₀|² + T²)` with `T = |η₀| + 1`, `C₂ = R(R + 2A + 2) M/2`, `M = 2(2 + (A² + 2)/δ²)` (`neg_liftTerm_le_poisson`, from `|λ − ξ₀|² + T² ≤ M D_λ`, `aux_QD`), so the other terms sum to at most `C₂ · 3K` by `exists_tsum_poisson_le` at height `T`, uniformly in `λ₀`. Final constant `C = log(1 + R) + 3C₂K`.
-12. *Unused hypotheses in frozen statements.* `hA` in `isGenusOneData_suffConv` and `hreal` in `summable_suffPhi` are not needed (silenced with `have _ := h`, NOTEBOOK I-02).
+12. *Unused hypotheses in frozen statements.* `hA` in `isGenusOneData_suffConv` and `hreal` in `summable_suffPhi` are not needed (at first silenced with `have _ := h`, NOTEBOOK I-02; the lint pass of 2026-11-04 deleted them, `A` becoming explicit in `isGenusOneData_suffConv`).
 
 **Lean pitfalls met (NOTEBOOK candidates).**
 - `linarith` fails on goals whose atoms contain `1 ^ 2` (e.g. `log((t − a)² + 1²)`) although the same atom occurs in a hypothesis; `simp only [one_pow] at h ⊢` first.

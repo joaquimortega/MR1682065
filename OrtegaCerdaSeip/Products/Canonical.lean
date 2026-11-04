@@ -468,12 +468,11 @@ theorem exp_canonicalLog {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c
   exact zero_notMem_slitPlane this
 
 /-- Conjugation symmetry of the explicit logarithm. -/
-theorem canonicalLog_conj {Z : Set ℂ} {c : ℂ → ℂ} (h : IsGenusOneData Z c)
-    (hZ : ∀ a ∈ Z, conj a ∈ Z) (hc : ∀ a ∈ Z, c (conj a) = conj (c a)) {z : ℂ}
-    (hslit : ∀ a ∈ Z, 1 - z / a ∈ slitPlane) :
+theorem canonicalLog_conj {Z : Set ℂ} {c : ℂ → ℂ} (hZ : ∀ a ∈ Z, conj a ∈ Z)
+    (hc : ∀ a ∈ Z, c (conj a) = conj (c a)) {z : ℂ} (hslit : ∀ a ∈ Z, 1 - z / a ∈ slitPlane) :
     canonicalLog Z c (conj z) = conj (canonicalLog Z c z) := by
-  -- `h` is not needed: `conj` commutes with `tsum` unconditionally (`Complex.conj_tsum`).
-  have _ := h
+  -- no summability hypothesis is needed: `conj` commutes with `tsum` unconditionally
+  -- (`Complex.conj_tsum`)
   let e : Z ≃ Z := conjEquivOfSymm hZ
   unfold canonicalLog
   rw [Complex.conj_tsum]

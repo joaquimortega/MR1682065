@@ -242,12 +242,12 @@ section suffH
 variable {τ ε A R d : ℝ} {Λ : Set ℂ} {δ : ℝ → ℝ}
 
 theorem differentiable_suffH (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
-    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hε : 0 < ε) (hA : 0 < A) (hR : 0 < R)
+    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hε : 0 < ε) (hR : 0 < R)
     (hm : ∀ t : ℝ, ε / Real.pi ≤ suffWeight τ ε A R Λ t) (hδ : ∀ t, |δ t| ≤ 1 / 2) :
     Differentiable ℂ (suffH τ ε A R Λ δ)
 
 theorem suffH_eq_zero (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
-    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hA : 0 < A) (hR : 0 < R) {w : ℂ} (hw : w ∈ Λ) :
+    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hR : 0 < R) {w : ℂ} (hw : w ∈ Λ) :
     suffH τ ε A R Λ δ w = 0
 
 /-- **Upper bound** `|H(z)| ≤ C e^{(τ−ε)|Im z|}` on `ℂ` (off the countable set `Λ ∪ Γ ∪ Γ̃` from

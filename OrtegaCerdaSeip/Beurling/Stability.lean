@@ -55,8 +55,8 @@ variable {τ : ℝ} {Λ : Set ℂ} {C : ℝ≥0}
 /-- A sampling set is a uniqueness set: `g ∈ 𝓑_τ` vanishing on `Λ` vanishes identically.
 (`IsSamplingConst.norm_mul_exp_le` with `B = 0`; the hypothesis `0 ≤ τ` of the blueprint is not
 needed, and is kept as `_hτ`.) -/
-theorem IsSamplingConst.eq_zero_of_eq_zero_on (hS : IsSamplingConst τ Λ C) (_hτ : 0 ≤ τ)
-    {g : ℂ → ℂ} (hg : MemBernstein τ g) (h0 : ∀ w ∈ Λ, g w = 0) : ∀ z, g z = 0 := by
+theorem IsSamplingConst.eq_zero_of_eq_zero_on (hS : IsSamplingConst τ Λ C) {g : ℂ → ℂ}
+    (hg : MemBernstein τ g) (h0 : ∀ w ∈ Λ, g w = 0) : ∀ z, g z = 0 := by
   intro z
   have h := hS.norm_mul_exp_le hg le_rfl (fun w hw ↦ by simp [h0 w hw]) z
   rw [mul_zero] at h
@@ -218,7 +218,7 @@ theorem isSamplingConst_ulimSet (hτ : 0 < τ) {s : ℝ} (hs : 0 < s) {C : ℝ�
     (hsep : ∀ i, IsESep (Λ i) s) (hS : ∀ i, IsSamplingConst τ (Λ i) C) :
     IsSamplingConst τ (ulimSet 𝒰 Λ) C :=
   (isDecayingSamplingConst_ulimSet hτ.le hS).isSamplingConst hτ
-    fun R ↦ (isESep_ulimSet hs hsep).finite_inter_ball hs 0 R
+    fun R ↦ (isESep_ulimSet hsep).finite_inter_ball hs 0 R
 
 end ULim
 
@@ -280,7 +280,7 @@ theorem beurling_stability : BeurlingStability := by
   -- the limit set of the translates is sampling, hence a uniqueness set
   have hS := isSamplingConst_ulimSet (𝒰 := 𝒰) hτ hs (fun m ↦ hsE.translate (x m))
     (fun m ↦ hC.translate (x m))
-  have := hS.eq_zero_of_eq_zero_on hτ.le hg hgz 0
+  have := hS.eq_zero_of_eq_zero_on hg hgz 0
   rw [this, norm_zero] at hg0
   norm_num at hg0
 

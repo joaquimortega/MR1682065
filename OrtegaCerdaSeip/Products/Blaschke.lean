@@ -81,14 +81,13 @@ theorem pseudoHyp_lt_one {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) : pseudoHyp
   nlinarith [pseudoHyp_nonneg z w]
 
 /-- `ρ ≥ 1` for points in opposite closed half-planes (`z ≠ w`, `z ≠ w̄`). -/
-theorem one_le_pseudoHyp {z w : ℂ} (hzw : z.im * w.im ≤ 0) (hne : z ≠ w) (hne' : z ≠ conj w) :
+theorem one_le_pseudoHyp {z w : ℂ} (hzw : z.im * w.im ≤ 0) (hne' : z ≠ conj w) :
     1 ≤ pseudoHyp z w := by
   have hd : 0 < ‖z - conj w‖ := norm_pos_iff.2 (sub_ne_zero.2 hne')
   have hid := sq_norm_sub_conj_sub_sq_norm_sub z w
   have hle : ‖z - conj w‖ ≤ ‖z - w‖ := by
     have : ‖z - conj w‖ ^ 2 ≤ ‖z - w‖ ^ 2 := by nlinarith
     exact (pow_le_pow_iff_left₀ hd.le (norm_nonneg _) two_ne_zero).1 this
-  have _ := hne
   exact (one_le_div hd).2 hle
 
 /-- `1 − ρ(z,w)² = 4 Im z Im w / |z − w̄|²` in the upper half-plane. -/
@@ -425,8 +424,8 @@ theorem norm_blaschkeProd_le_one {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (
 
 /-- `|B| = 1` on `ℝ`.  (If `Λ` accumulates at a real point `x`, the product need not converge at
 `x`; then `tprod = 1` by convention and the statement still holds.) -/
-theorem norm_blaschkeProd_ofReal {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : IsBlaschkeSeq Λ)
-    (x : ℝ) : ‖blaschkeProd Λ x‖ = 1 := by
+theorem norm_blaschkeProd_ofReal {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (x : ℝ) :
+    ‖blaschkeProd Λ x‖ = 1 := by
   have h1 : ∀ w : Λ, ‖blaschkeFactor w (x : ℂ)‖ = 1 := by
     intro w
     have hw := hup w w.2
@@ -439,7 +438,6 @@ theorem norm_blaschkeProd_ofReal {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (
       simp only [sub_im, ofReal_im, zero_im] at this
       linarith
     rw [e, div_self (norm_ne_zero_iff.2 hne)]
-  have _ := hB
   unfold blaschkeProd
   by_cases hm : Multipliable fun w : Λ ↦ blaschkeFactor w (x : ℂ)
   · rw [hm.norm_tprod]

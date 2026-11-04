@@ -497,10 +497,10 @@ theorem exp_multL {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : �
   rw [Complex.exp_add, exp_canonicalLog (isGenusOneData_multGammaC hw)
     fun a ha ↦ one_sub_div_mem_slitPlane (im_eq_zero_of_mem_multGammaC ha) hz]
 
-theorem multL_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
+theorem multL_conj (m : ℝ → ℝ) (C : ℝ) {z : ℂ}
     (hz : z.im ≠ 0) : multL m C (conj z) = conj (multL m C z) := by
   unfold multL
-  rw [canonicalLog_conj (isGenusOneData_multGammaC hw) conj_mem_multGammaC
+  rw [canonicalLog_conj conj_mem_multGammaC
     (fun a _ ↦ by rw [map_inv₀])
     fun a ha ↦ one_sub_div_mem_slitPlane (im_eq_zero_of_mem_multGammaC ha) hz]
   simp [map_add, map_mul, map_neg, Complex.conj_ofReal]
@@ -521,13 +521,13 @@ theorem multU_add_I_mul_multV {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m
   · simp [hre]
   · simp [hV]
 
-theorem multV_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
+theorem multV_conj (m : ℝ → ℝ) (C : ℝ) (z : ℂ) :
     multV m C (conj z) = -multV m C z := by
   by_cases hz : z.im = 0
   · have hz' : ((starRingEnd ℂ) z).im = 0 := by rw [Complex.conj_im, hz, neg_zero]
     rw [multV, multV, ite_eq_left hz, ite_eq_left hz', neg_zero]
   · have hz' : ((starRingEnd ℂ) z).im ≠ 0 := by rw [Complex.conj_im]; exact neg_ne_zero.mpr hz
-    rw [multV, multV, ite_eq_right hz, ite_eq_right hz', multL_conj hw C hz, multG_conj, ← map_add,
+    rw [multV, multV, ite_eq_right hz, ite_eq_right hz', multL_conj m C hz, multG_conj, ← map_add,
       Complex.conj_im]
 
 theorem differentiableOn_multU_add_I_mul_multV {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
@@ -565,7 +565,7 @@ theorem lemma3 {m : ℝ → ℝ} (hm : Measurable m) {a b : ℝ} (ha : 0 < a) (h
   have hw : IsMultWeight m a b := ⟨hm, ha, hlow, hup⟩
   refine ⟨multF m C, multGamma m, differentiable_multF hw C, multF_eq_zero_iff hw C,
     isSeparated_multGamma hw, zero_notMem_multGamma hw, multF_estimate_two hw C, multV m C,
-    multL m C, differentiableOn_multU_add_I_mul_multV hw C, multV_conj hw C,
+    multL m C, differentiableOn_multU_add_I_mul_multV hw C, multV_conj m C,
     differentiableOn_multL hw C, fun z hz ↦ exp_multL hw C hz, fun z hz ↦ ?_⟩
   refine (multF_estimate_three hw C hz).trans ?_
   have hy : 0 < |z.im| := abs_pos.mpr hz

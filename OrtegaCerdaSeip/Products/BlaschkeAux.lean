@@ -62,7 +62,7 @@ theorem IsCarlesonWith.lintegral_poisson_le_two {ν : Measure ℂ} {K : ℝ≥0}
   have h1 : ∫⁻ lam in Ioo 0 (1 / t), ν {w | lam < f w} ≤
       ∫⁻ lam in Ioo 0 (1 / t), K * ENNReal.ofReal (Real.sqrt (t / lam)) := by
     refine setLIntegral_mono' measurableSet_Ioo fun lam hlam ↦ ?_
-    rw [hf, setOf_lt_poisson_eq_ball ht s hlam.1 hlam.2]
+    rw [hf, setOf_lt_poisson_eq_ball ht s hlam.1]
     rcases le_or_gt (Real.sqrt (t / lam - t ^ 2)) 0 with hr | hr
     · rw [ball_eq_empty.2 hr, measure_empty]
       exact bot_le

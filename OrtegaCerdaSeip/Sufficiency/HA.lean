@@ -795,17 +795,17 @@ section suffH
 variable {τ ε A R d : ℝ} {Λ : Set ℂ} {δ : ℝ → ℝ}
 
 theorem differentiable_suffH (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
-    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hε : 0 < ε) (hA : 0 < A) (hR : 0 < R)
+    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hε : 0 < ε) (hR : 0 < R)
     (hm : ∀ t : ℝ, ε / Real.pi ≤ suffWeight τ ε A R Λ t) (hδ : ∀ t, |δ t| ≤ 1 / 2) :
     Differentiable ℂ (suffH τ ε A R Λ δ) := by
   have hw := isMultWeight_suffWeight hsep.countable hε hR.le hm
   exact (differentiable_perturbedF hw hδ 0).mul
-    (differentiable_canonicalProd (isGenusOneData_suffConv hsep hC hreal hA hR))
+    (differentiable_canonicalProd (isGenusOneData_suffConv hsep hC hreal A hR))
 
 theorem suffH_eq_zero (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
-    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hA : 0 < A) (hR : 0 < R) {w : ℂ} (hw : w ∈ Λ) :
+    (hreal : ∀ w ∈ Λ, w.im ≠ 0) (hR : 0 < R) {w : ℂ} (hw : w ∈ Λ) :
     suffH τ ε A R Λ δ w = 0 := by
-  rw [suffH, suffE, (canonicalProd_eq_zero_iff (isGenusOneData_suffConv hsep hC hreal hA hR)).mpr
+  rw [suffH, suffE, (canonicalProd_eq_zero_iff (isGenusOneData_suffConv hsep hC hreal A hR)).mpr
     hw, mul_zero]
 
 /-- **Upper bound** `|H(z)| ≤ C e^{(τ−ε)|Im z|}` on `ℂ` (off the countable set `Λ ∪ Γ ∪ Γ̃` from
@@ -817,7 +817,7 @@ theorem exists_norm_suffH_le (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq
   have hw := isMultWeight_suffWeight hsep.countable hε hR.le hm
   obtain ⟨K, hK⟩ := exists_norm_perturbedF_le hw hδ 0
   obtain ⟨C₀, hC₀⟩ := suffPsi_le hsep hC hreal hA hR τ ε
-  have hgA := isGenusOneData_suffConv hsep hC hreal hA hR
+  have hgA := isGenusOneData_suffConv hsep hC hreal A hR
   refine ⟨max K 0 * Real.exp C₀, ?_⟩
   -- off the countable set `Λ ∪ Γ`
   have hoff : ∀ z : ℂ, z ∉ Λ → z ∉ multGammaC (suffWeight τ ε A R Λ) →
@@ -830,7 +830,7 @@ theorem exists_norm_suffH_le (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq
       rw [suffE, Ne, canonicalProd_eq_zero_iff hgA]; exact hzΛ
     have h2 : ‖suffE A R Λ z‖ ≤ Real.exp (suffPhi Λ (suffConv A R) z) := by
       rw [← Real.exp_log (norm_pos_iff.mpr hFA)]
-      exact Real.exp_le_exp.mpr (log_norm_canonicalProd_le_suffPhi hgA hreal hzΛ)
+      exact Real.exp_le_exp.mpr (log_norm_canonicalProd_le_suffPhi hgA hzΛ)
     have h3 := hC₀ z
     simp only [suffPsi] at h3
     rw [suffH, norm_mul]
@@ -848,7 +848,7 @@ theorem exists_norm_suffH_le (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq
     hsep.countable.union ((countable_range _).image _)
   have hdense : Dense (Λ ∪ multGammaC (suffWeight τ ε A R Λ))ᶜ := hcount.dense_compl ℝ
   have hcont : Continuous (suffH τ ε A R Λ δ) :=
-    (differentiable_suffH hsep hC hreal hε hA hR hm hδ).continuous
+    (differentiable_suffH hsep hC hreal hε hR hm hδ).continuous
   have hclosed : IsClosed {z : ℂ |
       ‖suffH τ ε A R Λ δ z‖ ≤ max K 0 * Real.exp C₀ * Real.exp ((τ - ε) * |z.im|)} :=
     isClosed_le hcont.norm (by fun_prop)
@@ -872,7 +872,7 @@ theorem exists_norm_deriv_suffH_ge (hsep : IsSeparated Λ) (hC : IsTwoSidedCarle
   obtain ⟨c, hc, hcF⟩ := exists_norm_perturbedF_ge hw hδ 0 hd
   obtain ⟨C₁, hC₁⟩ := suffPsi_ge hsep hC hreal hA hR τ ε
   obtain ⟨Cu, hCu⟩ := exists_neg_le_tsum_log_pseudoHyp hsep hC hreal
-  have hgA := isGenusOneData_suffConv hsep hC hreal hA hR
+  have hgA := isGenusOneData_suffConv hsep hC hreal A hR
   refine ⟨c * Real.exp (-C₁ - Cu) / 2, by positivity, fun w₀ hw₀ ↦ ?_⟩
   set s₀ := |w₀.im| with hs₀def
   have hs₀ : 0 < s₀ := abs_pos.mpr (hreal w₀ hw₀)
@@ -955,7 +955,7 @@ theorem exists_HA {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ} (hsep : IsSeparated �
   obtain ⟨C, hCb⟩ := exists_norm_suffH_le hsep hC hreal hε hA hR hm hδ
   obtain ⟨c, hc, hcb⟩ := exists_norm_deriv_suffH_ge hsep hC hreal hε hA hR hm hδ hd hδΛ
   exact ⟨suffH τ ε A R Λ δ, ε, C, c, hε, hετ, hc,
-    differentiable_suffH hsep hC hreal hε hA hR hm hδ,
-    fun w hw ↦ suffH_eq_zero hsep hC hreal hA hR hw, hCb, hcb⟩
+    differentiable_suffH hsep hC hreal hε hR hm hδ,
+    fun w hw ↦ suffH_eq_zero hsep hC hreal hR hw, hCb, hcb⟩
 
 end OCS

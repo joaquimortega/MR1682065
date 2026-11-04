@@ -536,7 +536,7 @@ theorem differentiableOn_multL {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight 
 theorem exp_multL {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
     (hz : z.im ≠ 0) : Complex.exp (multL m C z) = multF m C z
 
-theorem multL_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) {z : ℂ}
+theorem multL_conj (m : ℝ → ℝ) (C : ℝ) {z : ℂ}
     (hz : z.im ≠ 0) : multL m C (conj z) = conj (multL m C z)
 
 /-- `U + iV = L + G` off `ℝ`. -/
@@ -544,7 +544,7 @@ theorem multU_add_I_mul_multV {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m
     (hz : z.im ≠ 0) :
     (multU m C z : ℂ) + Complex.I * multV m C z = multL m C z + multG m z
 
-theorem multV_conj {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (C : ℝ) (z : ℂ) :
+theorem multV_conj (m : ℝ → ℝ) (C : ℝ) (z : ℂ) :
     multV m C (conj z) = -multV m C z
 
 theorem differentiableOn_multU_add_I_mul_multV {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)

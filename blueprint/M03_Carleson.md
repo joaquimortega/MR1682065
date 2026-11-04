@@ -214,8 +214,7 @@ theorem isCarlesonWith_volume_strip {a b : ℝ} (hab : a ≤ b) :
 theorem lintegral_sqrt_div_add_one_le {t : ℝ} (ht : 1 ≤ t) :
     ∫⁻ s in Ioo 0 (1 / t), ENNReal.ofReal (Real.sqrt (t / s) + 1) ≤ 3
 
-theorem setOf_lt_poisson_eq_ball {t : ℝ} (ht : 0 < t) (s : ℝ) {lam : ℝ} (hlam : 0 < lam)
-    (hlamt : lam < 1 / t) :
+theorem setOf_lt_poisson_eq_ball {t : ℝ} (ht : 0 < t) (s : ℝ) {lam : ℝ} (hlam : 0 < lam) :
     {w : ℂ | lam < t / (‖w - s‖ ^ 2 + t ^ 2)} = ball (s : ℂ) (Real.sqrt (t / lam - t ^ 2))
 
 theorem IsCarlesonLarge.lintegral_poisson_le {ν : Measure ℂ} {K : ℝ≥0} (h : IsCarlesonLarge ν K)

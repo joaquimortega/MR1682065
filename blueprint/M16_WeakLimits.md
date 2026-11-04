@@ -78,7 +78,7 @@ theorem eventually_exists_near_of_mem_ulimSet {z} (hz : z ∈ ulimSet 𝒰 Λ) {
     ∀ᶠ i in (𝒰 : Filter ι), ∃ w ∈ Λ i, ‖w - z‖ < ε
 theorem eventually_forall_exists_ulimSet (R : ℝ) {ε} (hε : 0 < ε) :
     ∀ᶠ i in (𝒰 : Filter ι), ∀ w ∈ Λ i, ‖w‖ ≤ R → ∃ z ∈ ulimSet 𝒰 Λ, ‖w - z‖ < ε
-theorem isESep_ulimSet (hs : 0 < s) (h : ∀ i, IsESep (Λ i) s) : IsESep (ulimSet 𝒰 Λ) s
+theorem isESep_ulimSet (h : ∀ i, IsESep (Λ i) s) : IsESep (ulimSet 𝒰 Λ) s
 theorem le_norm_sub_of_mem_ulimSet {c : ℂ} {δ : ℝ} (h : ∀ i, ∀ w ∈ Λ i, δ ≤ ‖w - c‖) :
     ∀ z ∈ ulimSet 𝒰 Λ, δ ≤ ‖z - c‖
 ```
@@ -168,7 +168,7 @@ theorem isInterpolatingWithConst_ulimSet (hτ : 0 ≤ τ) {K s : ℝ} (hs : 0 < 
 M19 applies this to `Λ i = Λ' − x_i`, all translates of one set, so the hypothesis holds uniformly in `i`.
 
 ```lean
-theorem encard_inter_rect_le_ulimSet (hs : 0 < s) (hsep : ∀ i, IsESep (Λ i) s)
+theorem encard_inter_rect_le_ulimSet (hsep : ∀ i, IsESep (Λ i) s)
     {t r A η : ℝ} (hη : 0 < η) (hηs : η ≤ s / 2) :
     ∀ᶠ i in (𝒰 : Filter ι),
       (Λ i ∩ rect (t + η) (r - 2 * η) (A - η)).encard ≤ (ulimSet 𝒰 Λ ∩ rect t r A).encard
@@ -211,7 +211,7 @@ blueprint is kept **verbatim** (argument order and names), except where noted be
   ∀ᶠ i in (𝒰 : Filter ι), ∃ w ∈ Λ i, ‖w - z‖ < ε` (it is `hz ε hε`)
 - W2 `eventually_forall_exists_ulimSet (R : ℝ) {ε} (hε : 0 < ε) :
   ∀ᶠ i in (𝒰 : Filter ι), ∀ w ∈ Λ i, ‖w‖ ≤ R → ∃ z ∈ ulimSet 𝒰 Λ, ‖w - z‖ < ε`
-- 2.3 `isESep_ulimSet (_hs : 0 < s) (h : ∀ i, IsESep (Λ i) s) : IsESep (ulimSet 𝒰 Λ) s`
+- 2.3 `isESep_ulimSet (h : ∀ i, IsESep (Λ i) s) : IsESep (ulimSet 𝒰 Λ) s`
 - 2.4 `exists_partner (hs : 0 < s) (hsep : ∀ i, IsESep (Λ i) s) {z} (hz : z ∈ ulimSet 𝒰 Λ) :
   ∃ p : ι → ℂ, Tendsto p (𝒰 : Filter ι) (𝓝 z) ∧ ∀ᶠ i in (𝒰 : Filter ι), p i ∈ Λ i ∧
   ‖p i - z‖ < s / 2 ∧ ∀ w ∈ Λ i, ‖w - z‖ < s / 2 → w = p i`
@@ -255,7 +255,7 @@ blueprint is kept **verbatim** (argument order and names), except where noted be
 §4 `isInterpolatingWithConst_ulimSet` — verbatim.
 
 §5
-- 5.1 `encard_inter_rect_le_ulimSet (_hs : 0 < s) …` — verbatim otherwise.
+- 5.1 `encard_inter_rect_le_ulimSet` — verbatim, without `0 < s`.
 - 5.2 `ofReal_mul_le_encard_inter_rect_ulimSet (hs : 0 < s) (hsep : ∀ i, IsESep (Λ i) s)
   {A d r₀ : ℝ} (hd : 0 ≤ d)
   (hcount : ∀ i, ∀ t : ℝ, ∀ r ≥ r₀, ENNReal.ofReal (d * r) ≤ (Λ i ∩ rect t r A).encard) :
@@ -265,8 +265,8 @@ blueprint is kept **verbatim** (argument order and names), except where noted be
 ### Deviations from the sketch, and proof notes
 
 - `isESep_ulimSet` and `encard_inter_rect_le_ulimSet`: the hypothesis `0 < s` is not needed (it
-  follows from `η ≤ s/2`, resp. is irrelevant). It is kept, as `_hs`, so that positional calls in the
-  style of the blueprint work.
+  follows from `η ≤ s/2`, resp. is irrelevant). It was at first kept, as `_hs`, so that positional
+  calls in the style of the blueprint work; the lint pass of 2026-11-04 deleted it.
 - Lemma 3.2 is proved at type `T` throughout, not with the "weights within a factor `e^T`" argument:
   `e^{-T|Im w|} ≤ e^{-τ_i|Im w|}` turns the smallness hypothesis into the one of Lemma 3.1 at type
   `T`, and the bound `|g(z)| ≤ e^{τ|Im z|}` comes from `‖F i z‖ ≤ e^{τ_i|Im z|}` in the limit.

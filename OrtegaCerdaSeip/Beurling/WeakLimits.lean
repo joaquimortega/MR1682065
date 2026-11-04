@@ -166,7 +166,7 @@ theorem eventually_forall_exists_ulimSet (R : ℝ) {ε : ℝ} (hε : 0 < ε) :
 
 /-- **Lemma 2.3.** Uniform `s`-separation passes to the limit set.  (The hypothesis `0 < s` is not
 needed; it is kept for the signature of the blueprint.) -/
-theorem isESep_ulimSet (_hs : 0 < s) (h : ∀ i, IsESep (Λ i) s) : IsESep (ulimSet 𝒰 Λ) s := by
+theorem isESep_ulimSet (h : ∀ i, IsESep (Λ i) s) : IsESep (ulimSet 𝒰 Λ) s := by
   intro z hz z' hz' hzz'
   by_contra hlt
   push Not at hlt
@@ -525,7 +525,7 @@ theorem isInterpolatingWithConst_ulimSet (hτ : 0 ≤ τ) {K s : ℝ} (hs : 0 < 
   intro a M ha
   obtain ⟨z₀, hz₀⟩ := hne
   have hM : 0 ≤ M := (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le).trans (ha z₀ hz₀)
-  have hsepL : IsESep (ulimSet 𝒰 Λ) s := isESep_ulimSet hs hsep
+  have hsepL : IsESep (ulimSet 𝒰 Λ) s := isESep_ulimSet hsep
   -- the transplanted datum (the same for every `i`)
   let b : ℂ → ℂ := fun w ↦ if h : ∃ z ∈ ulimSet 𝒰 Λ, ‖w - z‖ < s / 2 then
       a h.choose * (Real.exp (τ * (|w.im| - |h.choose.im|)) : ℂ) else 0
@@ -575,7 +575,7 @@ variable {ι : Type*} {𝒰 : Ultrafilter ι} {Λ : ι → Set ℂ} {s : ℝ}
 smaller rectangle contains at most as many points of `Λ i` as the rectangle contains points of the
 limit set.  (W2 with `ε = η` gives a map `w ↦ z` into the limit set, injective by separation.  The
 hypothesis `0 < s` follows from `0 < η ≤ s/2`; it is kept for the signature of the blueprint.) -/
-theorem encard_inter_rect_le_ulimSet (_hs : 0 < s) (hsep : ∀ i, IsESep (Λ i) s)
+theorem encard_inter_rect_le_ulimSet (hsep : ∀ i, IsESep (Λ i) s)
     {t r A η : ℝ} (hη : 0 < η) (hηs : η ≤ s / 2) :
     ∀ᶠ i in (𝒰 : Filter ι),
       (Λ i ∩ rect (t + η) (r - 2 * η) (A - η)).encard ≤ (ulimSet 𝒰 Λ ∩ rect t r A).encard := by
@@ -625,7 +625,7 @@ theorem ofReal_mul_le_encard_inter_rect_ulimSet (hs : 0 < s) (hsep : ∀ i, IsES
   have hηs : η ≤ s / 2 := min_le_left _ _
   have hη1 : η ≤ 1 / 2 := min_le_right _ _
   obtain ⟨i, hi⟩ := (encard_inter_rect_le_ulimSet (𝒰 := 𝒰) (t := t) (r := r) (A := A + 1)
-    hs hsep hη hηs).exists
+    hsep hη hηs).exists
   have hsub : Λ i ∩ rect (t + η) (r - 2 * η) A ⊆ Λ i ∩ rect (t + η) (r - 2 * η) (A + 1 - η) :=
     inter_subset_inter_right _ (rect_subset_rect le_rfl le_rfl (by linarith))
   calc ENNReal.ofReal (d * (r - 1)) ≤ ENNReal.ofReal (d * (r - 2 * η)) :=

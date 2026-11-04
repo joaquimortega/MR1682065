@@ -63,10 +63,9 @@ theorem IsSeparated.isHypSeparated {Λ : Set ℂ} (h : IsSeparated Λ) : IsHypSe
 
 /-- Separation implies pseudo-hyperbolic separation in a horizontal strip.  Now a trivial corollary of
 `IsSeparated.isHypSeparated` (`hA` is unused); prove it as `hsep.isHypSeparated`. -/
-theorem isHypSeparated_of_isSeparated_of_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ) {A : ℝ}
-    (hA : ∀ w ∈ Λ, |w.im| ≤ A) : IsHypSeparated Λ := by
-  have _ := hA
-  exact hsep.isHypSeparated
+theorem isHypSeparated_of_isSeparated_of_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ) :
+    IsHypSeparated Λ :=
+  hsep.isHypSeparated
 
 /-- `ρ` is invariant under reflection of both arguments. -/
 theorem pseudoHyp_conj_conj (a b : ℂ) : pseudoHyp (conj a) (conj b) = pseudoHyp a b := by

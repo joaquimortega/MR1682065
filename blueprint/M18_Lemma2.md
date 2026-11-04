@@ -122,6 +122,6 @@ theorem theorem1 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) :
 
 - `MemBernstein.dslope_mem (hτ : 0 ≤ τ) (hφ : MemBernstein τ φ) (y : ℂ) : MemBernstein τ (dslope φ y)` is not in the blueprint. The blueprint uses it twice without stating it (rv5 [GAP]).
 - Lemma 1.3 is `IsInterpolatingWithConst.exists_rho_pos`. It divides by `(z − y)^{order}` via `(Function.swap dslope y)^[p.order] φ`, using `HasFPowerSeriesAt.eq_pow_order_mul_iterate_dslope` and `iterate_dslope_fslope_ne_zero`. It normalises by `M + 1` rather than by the supremum. The blueprint's `dslope^[m]`, `Differentiable.dslope` and `DifferentiableAt.dslope` are not Lean names (rv5 [LEAN]).
-- In Theorem 1.2, `IsSamplingConst.eq_zero_of_eq_zero_on` (M17) takes the unused `_hτ` second.
+- In Theorem 1.2, `IsSamplingConst.eq_zero_of_eq_zero_on` (M17) took the unused `_hτ` second (deleted in the lint pass of 2026-11-04).
 - In Theorem 2.1, Step 2 gives the empty limit set the constant `0` (`isInterpolatingWithConst_empty`). Step 6 takes `η = |ψ(0)|/(3k)`.
 - `theorem1_necessity_density` is here. `theorem1` (unconditional) and `theorem1_of_beurlingLemma2` are in `Main.lean`.
