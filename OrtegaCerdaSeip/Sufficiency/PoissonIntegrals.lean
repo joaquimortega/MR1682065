@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # M12 helpers — explicit integrals against the Poisson kernel of the upper half-plane
@@ -17,7 +19,7 @@ See `blueprint/M12_Potentials.md`, §1.1–§1.4.  Everything here is stated for
 open MeasureTheory Set Filter Topology
 open scoped Interval
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace OCS
 

@@ -1,129 +1,27 @@
 Resolving dependencies
 Building OCSChallenge
 ⚠ [9047/9048] Replayed OCSChallenge
-warning: OCSChallenge.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-warning: OCSChallenge.lean:188:8: declaration uses `sorry`
-warning: OCSChallenge.lean:195:8: declaration uses `sorry`
-warning: OCSChallenge.lean:201:8: declaration uses `sorry`
-warning: OCSChallenge.lean:207:8: declaration uses `sorry`
-warning: OCSChallenge.lean:212:8: declaration uses `sorry`
-warning: OCSChallenge.lean:218:8: declaration uses `sorry`
-warning: OCSChallenge.lean:224:8: declaration uses `sorry`
-warning: OCSChallenge.lean:239:8: declaration uses `sorry`
-warning: OCSChallenge.lean:253:8: declaration uses `sorry`
-warning: OCSChallenge.lean:258:8: declaration uses `sorry`
-warning: OCSChallenge.lean:265:8: declaration uses `sorry`
-warning: OCSChallenge.lean:271:8: declaration uses `sorry`
-warning: OCSChallenge.lean:276:8: declaration uses `sorry`
-warning: OCSChallenge.lean:282:8: declaration uses `sorry`
-warning: OCSChallenge.lean:289:8: declaration uses `sorry`
-warning: OCSChallenge.lean:296:8: declaration uses `sorry`
-warning: OCSChallenge.lean:303:8: declaration uses `sorry`
-warning: OCSChallenge.lean:308:8: declaration uses `sorry`
+warning: OCSChallenge.lean:190:8: declaration uses `sorry`
+warning: OCSChallenge.lean:197:8: declaration uses `sorry`
+warning: OCSChallenge.lean:203:8: declaration uses `sorry`
+warning: OCSChallenge.lean:209:8: declaration uses `sorry`
+warning: OCSChallenge.lean:214:8: declaration uses `sorry`
+warning: OCSChallenge.lean:220:8: declaration uses `sorry`
+warning: OCSChallenge.lean:226:8: declaration uses `sorry`
+warning: OCSChallenge.lean:241:8: declaration uses `sorry`
+warning: OCSChallenge.lean:255:8: declaration uses `sorry`
+warning: OCSChallenge.lean:260:8: declaration uses `sorry`
+warning: OCSChallenge.lean:267:8: declaration uses `sorry`
+warning: OCSChallenge.lean:273:8: declaration uses `sorry`
+warning: OCSChallenge.lean:278:8: declaration uses `sorry`
+warning: OCSChallenge.lean:284:8: declaration uses `sorry`
+warning: OCSChallenge.lean:291:8: declaration uses `sorry`
+warning: OCSChallenge.lean:298:8: declaration uses `sorry`
+warning: OCSChallenge.lean:305:8: declaration uses `sorry`
+warning: OCSChallenge.lean:310:8: declaration uses `sorry`
 Build completed successfully (9048 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OCS.theorem1, OCS.theorem1_of_beurlingLemma2, OCS.theorem1_sufficiency, OCS.theorem1_necessity_separated_carleson, OCS.theorem1_necessity_density, OCS.theorem1_necessity_density_of_beurlingLemma2, OCS.lemma3, OCS.lemma4, OCS.theoremOCS, OCS.beurling_lemma1, OCS.lemma5, OCS.theorem2_necessity_le, OCS.theorem2_necessity, OCS.theorem2_necessity_of_beurlingStability, OCS.theorem2_sufficiency, OCS.theorem2, OCS.beurling_lemma2, OCS.beurling_stability, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OCSChallenge
 Building OCSSolution
-⚠ [9047/9099] Replayed OrtegaCerdaSeip.Defs
-warning: OrtegaCerdaSeip/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-⚠ [9049/9099] Replayed OrtegaCerdaSeip.Foundations.Wirtinger
-warning: OrtegaCerdaSeip/Foundations/Wirtinger.lean:44:53: Variable name `hf` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hf
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: OrtegaCerdaSeip/Foundations/Wirtinger.lean:154:54: Variable name `hφ` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hφ
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9050/9099] Replayed OrtegaCerdaSeip.Foundations.Polar
-warning: OrtegaCerdaSeip/Foundations/Polar.lean:276:53: Variable name `hR` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hR
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9051/9099] Replayed OrtegaCerdaSeip.Foundations.Pompeiu
-warning: OrtegaCerdaSeip/Foundations/Pompeiu.lean:380:65: Variable name `hf` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hf
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: OrtegaCerdaSeip/Foundations/Pompeiu.lean:464:5: Variable name `hc` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hc
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: OrtegaCerdaSeip/Foundations/Pompeiu.lean:464:44: Variable name `hU` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hU
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9065/9099] Replayed OrtegaCerdaSeip.Jones.LayerCake
-warning: OrtegaCerdaSeip/Jones/LayerCake.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
-⚠ [9069/9099] Replayed OrtegaCerdaSeip.Lemma4.Kernel
-warning: OrtegaCerdaSeip/Lemma4/Kernel.lean:407:5: Variable name `hθ` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hθ
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: OrtegaCerdaSeip/Lemma4/Kernel.lean:453:67: Variable name `hS` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hS
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9070/9099] Replayed OrtegaCerdaSeip.Lemma4.Upper
-warning: OrtegaCerdaSeip/Lemma4/Upper.lean:231:0: automatically included section variable(s) unused in theorem `OCS.ae_ten_le_im_expImMeasure`:
-  [IsFiniteMeasure ν]
-consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
-  omit [IsFiniteMeasure ν] in theorem ...
-
-Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
-warning: OrtegaCerdaSeip/Lemma4/Upper.lean:238:0: automatically included section variable(s) unused in theorem `OCS.integral_upperTheta`:
-  [IsFiniteMeasure ν]
-consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
-  omit [IsFiniteMeasure ν] in theorem ...
-
-Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
-warning: OrtegaCerdaSeip/Lemma4/Upper.lean:238:29: Variable name `hε` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hε
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: OrtegaCerdaSeip/Lemma4/Upper.lean:238:42: Variable name `hL` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hL
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: OrtegaCerdaSeip/Lemma4/Upper.lean:239:33: Variable name `hσ` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hσ
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: OrtegaCerdaSeip/Lemma4/Upper.lean:239:53: Variable name `hσ1` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hσ1
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-warning: OrtegaCerdaSeip/Lemma4/Upper.lean:240:5: Variable name `hβ` is not explicitly referenced.
-
-Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
-  [apply] _hβ
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [9086/9099] Replayed OrtegaCerdaSeip.Sufficiency.PoissonIntegrals
-warning: OrtegaCerdaSeip/Sufficiency/PoissonIntegrals.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
 Build completed successfully (9099 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OCS.theorem1, OCS.theorem1_of_beurlingLemma2, OCS.theorem1_sufficiency, OCS.theorem1_necessity_separated_carleson, OCS.theorem1_necessity_density, OCS.theorem1_necessity_density_of_beurlingLemma2, OCS.lemma3, OCS.lemma4, OCS.theoremOCS, OCS.beurling_lemma1, OCS.lemma5, OCS.theorem2_necessity_le, OCS.theorem2_necessity, OCS.theorem2_necessity_of_beurlingStability, OCS.theorem2_sufficiency, OCS.theorem2, OCS.beurling_lemma2, OCS.beurling_stability, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OCSSolution
 Running Lean default kernel on solution

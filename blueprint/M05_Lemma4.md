@@ -236,12 +236,11 @@ theorem continuousOn_kerSol {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [IsFini
     ContinuousOn (kerSol ε ν θ) Lᶜ
 
 theorem tendsto_kerSol {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [IsFiniteMeasure ν]
-    {L : Set ℂ} (hL : IsCompact L) (hνL : ν Lᶜ = 0) {θ : ℂ → ℂ}
-    (hθ : AEStronglyMeasurable θ ν) {M : ℝ} (hθM : ∀ ζ, ‖θ ζ‖ ≤ M) :
+    {L : Set ℂ} (hL : IsCompact L) (hνL : ν Lᶜ = 0) {θ : ℂ → ℂ} {M : ℝ} (hθM : ∀ ζ, ‖θ ζ‖ ≤ M) :
     Tendsto (fun z ↦ ‖kerSol ε ν θ z‖ * Real.exp (-ε * |z.im|)) (cocompact ℂ) (𝓝 0)
 
-theorem kerSol_volume_eq_restrict (ε : ℝ) {g : ℂ → ℂ} {S : Set ℂ} (hS : MeasurableSet S)
-    (hg : ∀ z ∉ S, g z = 0) : kerSol ε volume g = kerSol ε (volume.restrict S) g
+theorem kerSol_volume_eq_restrict (ε : ℝ) {g : ℂ → ℂ} {S : Set ℂ} (hg : ∀ z ∉ S, g z = 0) :
+    kerSol ε volume g = kerSol ε (volume.restrict S) g
 
 theorem continuous_kerSol_volume {ε : ℝ} (hε : 0 < ε) {g : ℂ → ℂ} (hg : Continuous g)
     {b M : ℝ} (hgM : ∀ z, ‖g z‖ ≤ M) (hgb : ∀ z, g z ≠ 0 → |z.im| ≤ b) :
@@ -288,16 +287,16 @@ theorem upperG_eq_zero (ε : ℝ) (ν : Measure ℂ) (σ : ℂ → ℂ) {z : ℂ
 
 section Hyp
 
-variable {ε : ℝ} {ν : Measure ℂ} [IsFiniteMeasure ν] {σ : ℂ → ℂ} {L : Set ℂ}
+variable {ε : ℝ} {ν : Measure ℂ} {σ : ℂ → ℂ} {L : Set ℂ}
 
 theorem ae_ten_le_im_expImMeasure (hνL : ν Lᶜ = 0) (hL10 : ∀ w ∈ L, 10 ≤ w.im) :
     ∀ᵐ w ∂(expImMeasure ε ν), 10 ≤ w.im
 
-theorem integral_upperTheta (hε : 0 ≤ ε) (hL : IsCompact L) (hνL : ν Lᶜ = 0)
-    (hL10 : ∀ w ∈ L, 10 ≤ w.im) (hσ : Measurable σ) (hσ1 : ∀ z, ‖σ z‖ ≤ 1) {β : ℂ → ℂ}
-    (hβ : Continuous β) :
+theorem integral_upperTheta (hνL : ν Lᶜ = 0) (hL10 : ∀ w ∈ L, 10 ≤ w.im) (β : ℂ → ℂ) :
     ∫ w, β w * upperTheta ε σ w ∂(expImMeasure ε ν) =
       ∫ w, β w * Complex.exp (I * ε * w) * σ w ∂ν
+
+variable [IsFiniteMeasure ν]
 
 theorem norm_upperG_le (hε : 0 < ε) :
     ∃ C₀ : ℝ, ∀ (K : ℝ≥0) (ν : Measure ℂ) (σ : ℂ → ℂ) (L : Set ℂ), IsFiniteMeasure ν →
@@ -493,7 +492,7 @@ Done; no `sorry` in these three files (1073 lines: `Upper` 571, `Main` 324, `Wea
 - **I-d (factored lemmas).** `upperG_decay` (`|g| ≤ D/|z|²` for `|z| ≥ R`, with `D ≥ 0`, `R ≥ 1`) and `upperG_bounded` (via `norm_upperG_le` with `K = ρ(ℂ)`) are each used three times: integrability, growth, continuity. `integrableOn_strip_inv_one_add_sq` is the Poisson bound for `vol|_{1 ≤ Im ≤ 2}` (`s = 0`, `t = 1`).
 - **I-e (lower piece).** The compact set for `conj_*(ν|_{Im ≤ −10})` is the preimage `conj⁻¹(L ∩ {Im ≤ −10})` rather than the image, so `Measure.map_apply` applies directly. Compactness: `Set.image_eq_preimage_of_inverse`.
 - **I-f (constant).** `lemma4Sol_real_le` uses `C = max(e^{10ε}/π, (6e^{10ε}/(πε))·e^{10ε}K + 2C₊)`. This is §1.5's constant (`e^{20ε}` written as a product).
-- **I-g (unused hypotheses, frozen statements).** `integral_upperTheta` does not use `hε, hL, hσ, hσ1, hβ`. The pointwise identity on `L` suffices. `ae_ten_le_im_expImMeasure` and `integral_upperTheta` carry an auto-included, unused `[IsFiniteMeasure ν]`. These are linter warnings only.
+- **I-g (unused hypotheses, frozen statements).** `integral_upperTheta` does not use `hε, hL, hσ, hσ1, hβ`. The pointwise identity on `L` suffices. `ae_ten_le_im_expImMeasure` and `integral_upperTheta` carry an auto-included, unused `[IsFiniteMeasure ν]`. These were linter warnings only; the lint pass of 2026-11-04 removed them: `integral_upperTheta` now takes only `hνL`, `hL10` and `β`, and `[IsFiniteMeasure ν]` enters the section variables only after these two theorems.
 - **I-h (Lean technique).** In `upperSol_isWeakDbarSolMeasure` the pointwise identity `(u₂ − u₃)∂̄α = v₁∂̄β − gα − u₃∂̄α` is stated with the explicit test function `β = fun w ↦ φ(w) e^{−iεw} α(w)`, not with `set` abbreviations. This keeps the `ring` atoms syntactic. `∂̄β` is `dbar_upperTest`.
 - **Mathlib v4.35 renames met.** `Set.mem_setOf_eq` is deprecated (use `Set.mem_ofPred_eq`). `ofReal_norm_eq_enorm` became `ofReal_norm`. `push_neg` became `push Not`. `mul_le_mul_left'` and `ContinuousAt.continuousOn` are absent (use `gcongr` and `continuousOn_of_forall_continuousAt`).
 
@@ -509,4 +508,4 @@ Deviations from §1:
 - 1.2.3 (`continuousOn_kerSol`): the radius is taken from `Metric.isOpen_iff` on `Lᶜ` instead of `dist(z₀, L)/2` (no `L.Nonempty` needed).
 - 1.2.6 (`continuous_kerSol_volume`): as planned (`integral_sub_left_eq_self`, dominated by `M|k|1_{|Im w|≤B}`); the strip integral is `lintegral_sinKernel_strip_le` with `a = −B`, `a' = B`.
 - 1.2.7 (`tendsto_kerSol_volume`): instead of the explicit bound `M·πR²·4/(πε|z|²)` for the compact part, split `g = 1_{D̄(0,R)} g + 1_{D̄(0,R)ᶜ} g`; the first part is `kerSol ε (vol|_{D̄(0,R)}) (1_{D̄(0,R)} g)` (by `kerSol_volume_eq_restrict`) and `tendsto_kerSol` applies to it; the second is `≤ η e^{εb}(2 + 24b/(πε))` uniformly by `norm_kerSol_volume_le`. A negative `b` is replaced by `max b 0`.
-- `tendsto_kerSol` does not use its hypothesis `hθ` (the bound `‖∫f dν‖ ≤ C ν(ℂ)` needs no measurability), and `kerSol_volume_eq_restrict` does not use `hS` (`setIntegral_eq_integral_of_forall_compl_eq_zero` needs no measurability); both are harmless (unused-variable linter warnings on frozen statements).
+- `tendsto_kerSol` does not use its hypothesis `hθ` (the bound `‖∫f dν‖ ≤ C ν(ℂ)` needs no measurability), and `kerSol_volume_eq_restrict` does not use `hS` (`setIntegral_eq_integral_of_forall_compl_eq_zero` needs no measurability); both were harmless (unused-variable linter warnings on frozen statements) and were removed in the lint pass of 2026-11-04.
