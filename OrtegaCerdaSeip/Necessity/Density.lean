@@ -436,6 +436,57 @@ theorem card_inter_ball_two_le {η : ℝ} (hη : 0 < η) {Λ : Set ℂ}
   rw [hS.encard_eq_coe_toFinset_card] at h3
   exact_mod_cast h3
 
+open scoped Classical in
+/-- The candidates `c i` (`i < m`) lying within `h` of the `η`-separated set `Λ` are at most
+`⌈(2·2/η + 1)²⌉` in number (each is within `h` of a point of `Λ ∩ D(x, 2)`, and the `c i` are
+`2h`-separated). -/
+private theorem card_filter_near_le {η : ℝ} (hη : 0 < η) {Λ : Set ℂ}
+    (hsep : ∀ a ∈ Λ, ∀ b ∈ Λ, a ≠ b → η ≤ ‖a - b‖) {x h : ℝ} (hh14 : h ≤ 1 / 4) {m : ℕ}
+    {c : ℕ → ℝ} (hcx : ∀ i, i < m → 1 / 2 ≤ c i - x ∧ c i - x ≤ 1)
+    (hcsep : ∀ i j : ℕ, i ≠ j → 2 * h ≤ |c i - c j|) :
+    ((Finset.range m).filter (fun i ↦ ∃ w ∈ Λ, ‖((c i : ℝ) : ℂ) - w‖ < h)).card ≤
+      ⌈(2 * 2 / η + 1) ^ 2⌉₊ := by
+  classical
+  set B := (Finset.range m).filter (fun i ↦ ∃ w ∈ Λ, ‖((c i : ℝ) : ℂ) - w‖ < h)
+  obtain ⟨hS, hScard⟩ := card_inter_ball_two_le hη hsep (x : ℂ)
+  let g : ℕ → ℂ := fun i ↦
+    if hi : ∃ w ∈ Λ, ‖((c i : ℝ) : ℂ) - w‖ < h then hi.choose else 0
+  have hg : ∀ i ∈ B, g i ∈ Λ ∧ ‖((c i : ℝ) : ℂ) - g i‖ < h := by
+    intro i hi
+    have hi' := (Finset.mem_filter.1 hi).2
+    simp only [g, hi', ↓reduceDIte]
+    exact hi'.choose_spec
+  refine (Finset.card_le_card_of_injOn g (t := hS.toFinset) ?_ ?_).trans hScard
+  · intro i hi
+    have hiB := hi
+    obtain ⟨hgΛ, hgc⟩ := hg i hi
+    have him : i < m := Finset.mem_range.1 (Finset.mem_filter.1 hiB).1
+    rw [Finset.mem_coe, Set.Finite.mem_toFinset]
+    refine ⟨hgΛ, ?_⟩
+    rw [mem_ball, dist_eq_norm]
+    have hcx' := hcx i him
+    calc ‖g i - x‖ ≤ ‖g i - ((c i : ℝ) : ℂ)‖ + ‖((c i : ℝ) : ℂ) - x‖ :=
+          norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ = ‖((c i : ℝ) : ℂ) - g i‖ + |c i - x| := by
+          rw [norm_sub_rev, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+      _ < h + 1 := by
+          rw [abs_of_pos (by linarith [hcx'.1])]
+          linarith [hcx'.2]
+      _ ≤ 2 := by linarith
+  · intro i hi j hj hij
+    by_contra hne
+    obtain ⟨-, hgi⟩ := hg i hi
+    obtain ⟨-, hgj⟩ := hg j hj
+    have : |c i - c j| < 2 * h := by
+      calc |c i - c j| = ‖((c i : ℝ) : ℂ) - ((c j : ℝ) : ℂ)‖ := by
+            rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+        _ ≤ ‖((c i : ℝ) : ℂ) - g i‖ + ‖g j - ((c j : ℝ) : ℂ)‖ := by
+            rw [show g i = g j from hij]
+            exact norm_sub_le_norm_sub_add_norm_sub _ _ _
+        _ < h + h := by rw [norm_sub_rev (g j)]; exact add_lt_add hgi hgj
+        _ = 2 * h := by ring
+    linarith [hcsep i j hne]
+
 /-- **Placing the new points** (pigeonhole): `N` real points in `[x + 1/2, x + 1]`, at distance
 `≥ h` from each other, from `x` and from an `η`-separated `Λ`, with `h` depending only on `η, N`. -/
 theorem exists_finset_real_near {η : ℝ} (hη : 0 < η) (N : ℕ) :
@@ -478,45 +529,8 @@ theorem exists_finset_real_near {η : ℝ} (hη : 0 < η) (N : ℕ) :
     rw [hh]; field_simp; norm_num
   -- the bad candidates
   set B := (Finset.range m).filter (fun i ↦ ∃ w ∈ Λ, ‖((c i : ℝ) : ℂ) - w‖ < h)
-  obtain ⟨hS, hScard⟩ := card_inter_ball_two_le hη hsep (x : ℂ)
-  have hBcard : B.card ≤ N₀ := by
-    let g : ℕ → ℂ := fun i ↦
-      if hi : ∃ w ∈ Λ, ‖((c i : ℝ) : ℂ) - w‖ < h then hi.choose else 0
-    have hg : ∀ i ∈ B, g i ∈ Λ ∧ ‖((c i : ℝ) : ℂ) - g i‖ < h := by
-      intro i hi
-      have hi' := (Finset.mem_filter.1 hi).2
-      simp only [g, hi', ↓reduceDIte]
-      exact hi'.choose_spec
-    refine (Finset.card_le_card_of_injOn g (t := hS.toFinset) ?_ ?_).trans hScard
-    · intro i hi
-      have hiB := hi
-      obtain ⟨hgΛ, hgc⟩ := hg i hi
-      have him : i < m := Finset.mem_range.1 (Finset.mem_filter.1 hiB).1
-      rw [Finset.mem_coe, Set.Finite.mem_toFinset]
-      refine ⟨hgΛ, ?_⟩
-      rw [mem_ball, dist_eq_norm]
-      have hcx' := hcx i him
-      calc ‖g i - x‖ ≤ ‖g i - ((c i : ℝ) : ℂ)‖ + ‖((c i : ℝ) : ℂ) - x‖ :=
-            norm_sub_le_norm_sub_add_norm_sub _ _ _
-        _ = ‖((c i : ℝ) : ℂ) - g i‖ + |c i - x| := by
-            rw [norm_sub_rev, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-        _ < h + 1 := by
-            rw [abs_of_pos (by linarith [hcx'.1])]
-            linarith [hcx'.2]
-        _ ≤ 2 := by linarith
-    · intro i hi j hj hij
-      by_contra hne
-      obtain ⟨-, hgi⟩ := hg i hi
-      obtain ⟨-, hgj⟩ := hg j hj
-      have : |c i - c j| < 2 * h := by
-        calc |c i - c j| = ‖((c i : ℝ) : ℂ) - ((c j : ℝ) : ℂ)‖ := by
-              rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-          _ ≤ ‖((c i : ℝ) : ℂ) - g i‖ + ‖g j - ((c j : ℝ) : ℂ)‖ := by
-              rw [show g i = g j from hij]
-              exact norm_sub_le_norm_sub_add_norm_sub _ _ _
-          _ < h + h := by rw [norm_sub_rev (g j)]; exact add_lt_add hgi hgj
-          _ = 2 * h := by ring
-      linarith [hcsep i j hne]
+  have hBcard : B.card ≤ N₀ :=
+    card_filter_near_le hη hsep hh14 hcx fun i j hij ↦ h2h.trans (hcsep i j hij)
   -- the good candidates
   have hGcard : N ≤ (Finset.range m \ B).card := by
     have := Finset.le_card_sdiff B (Finset.range m)

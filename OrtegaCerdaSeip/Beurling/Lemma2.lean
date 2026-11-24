@@ -155,15 +155,18 @@ theorem IsInterpolatingWithConst.exists_rho_pos (hτ : 0 < τ) (h : IsInterpolat
 
 /-! ### §2. Beurling's Lemma 2 (his Lemma 5) -/
 
-/-- **Beurling's Lemma 2** for complex sequences ([B, p. 353], Beurling's Lemma 5; paper, p. 403):
-given `τ, δ, k`, there is `C > 0` with `ρ(x, Λ) ≥ C` whenever `Λ` is interpolating for `𝓑_τ`
-with constant `k` and `x ∈ ℝ` is at distance `≥ δ` from `Λ`.  By contradiction along a weak limit
-of translates (M16), using `exists_rho_pos` for the limit set with one more point, and
-`beurling_lemma1`. -/
-theorem beurling_lemma2 : BeurlingLemma2 := by
-  intro τ hτ δ hδ k
-  by_contra hcon
-  push Not at hcon
+/-- First stage of `beurling_lemma2`: if the conclusion fails, there are sequences `Λ' n`
+(translated so that the test point is `0`) which are interpolating with the fixed constant
+`k ≥ 1`, at distance `≥ δ` from `0`, and for which every `φ` of norm `≤ 1` on `ℝ` vanishing on
+`Λ' n` satisfies `‖φ 0‖ < 1/(n+1)`. -/
+private theorem lemma2_failure_seq {τ : ℝ} (hτ : 0 < τ) {δ k : ℝ}
+    (hcon : ∀ C : ℝ, 0 < C → ∃ (Λ : Set ℂ) (x : ℝ), IsInterpolatingWithConst τ Λ k ∧
+      (∀ w ∈ Λ, δ ≤ ‖(x : ℂ) - w‖) ∧ ∀ φ : ℂ → ℂ, MemBernstein τ φ → (∀ w ∈ Λ, φ w = 0) →
+        (∀ y : ℝ, ‖φ y‖ ≤ 1) → ‖φ x‖ < C) :
+    1 ≤ k ∧ ∃ Λ' : ℕ → Set ℂ, (∀ n, IsInterpolatingWithConst τ (Λ' n) k) ∧
+      (∀ n, ∀ w ∈ Λ' n, δ ≤ ‖w - 0‖) ∧
+      ∀ n, ∀ φ : ℂ → ℂ, MemBernstein τ φ → (∀ w ∈ Λ' n, φ w = 0) →
+        (∀ y : ℝ, ‖φ y‖ ≤ 1) → ‖φ 0‖ < 1 / ((n : ℝ) + 1) := by
   have hn : ∀ n : ℕ, ∃ (Λ : Set ℂ) (x : ℝ), IsInterpolatingWithConst τ Λ k ∧
       (∀ w ∈ Λ, δ ≤ ‖(x : ℂ) - w‖) ∧ ∀ φ : ℂ → ℂ, MemBernstein τ φ → (∀ w ∈ Λ, φ w = 0) →
         (∀ y : ℝ, ‖φ y‖ ≤ 1) → ‖φ x‖ < 1 / ((n : ℝ) + 1) := fun n ↦ hcon _ (by positivity)
@@ -190,6 +193,64 @@ theorem beurling_lemma2 : BeurlingLemma2 := by
     have := hφ n (fun z ↦ φ (z - x n)) (hB.comp_sub_ofReal (x n))
       (fun w hw ↦ h0 _ ⟨w, hw, rfl⟩) (fun y ↦ by simpa using h1 (y - x n))
     simpa using this
+  exact ⟨hk, Λ', hΛ', hx', hφ'⟩
+
+/-- Last stage of `beurling_lemma2` (Steps 5–6): a function `ψ ∈ 𝓑_τ`, bounded by `Lb` on `ℝ`
+with `ψ 0 ≠ 0`, that is eventually small on the sequences `Λ' n` along an ultrafilter, can be
+corrected by an interpolating function of `Λ' n` to contradict `hφ'`. -/
+private theorem lemma2_contradiction {τ k : ℝ} (hk : 1 ≤ k) {Λ' : ℕ → Set ℂ}
+    (hΛ' : ∀ n, IsInterpolatingWithConst τ (Λ' n) k)
+    (hφ' : ∀ n, ∀ φ : ℂ → ℂ, MemBernstein τ φ → (∀ w ∈ Λ' n, φ w = 0) →
+      (∀ y : ℝ, ‖φ y‖ ≤ 1) → ‖φ 0‖ < 1 / ((n : ℝ) + 1))
+    {𝒰 : Ultrafilter ℕ} (h𝒰 : (𝒰 : Filter ℕ) ≤ atTop) {ψ : ℂ → ℂ} (hψB : MemBernstein τ ψ)
+    (hψne : ψ 0 ≠ 0) {Lb : ℝ} (hLb : ∀ x : ℝ, ‖ψ x‖ ≤ Lb) (hLbpos : 0 < Lb)
+    (hsmall : ∀ η > 0, ∀ᶠ n in (𝒰 : Filter ℕ), ∀ w ∈ Λ' n,
+      ‖ψ w‖ * Real.exp (-τ * |w.im|) ≤ η) : False := by
+  -- Steps 5–6
+  set c₀ := ‖ψ 0‖ / (2 * Lb) with hc₀
+  have hc₀pos : 0 < c₀ := by positivity
+  set η := ‖ψ 0‖ / (3 * k) with hηdef
+  have hη : 0 < η := by have := norm_pos_iff.2 hψne; positivity
+  have hev : ∀ᶠ n : ℕ in (𝒰 : Filter ℕ), 1 / ((n : ℝ) + 1) ≤ c₀ :=
+    h𝒰 (tendsto_one_div_add_atTop_nhds_zero_nat.eventually (ge_mem_nhds hc₀pos))
+  obtain ⟨n, hn1, hn2⟩ := ((hsmall η hη).and hev).exists
+  obtain ⟨φn, hφnB, hφn, hφnb⟩ := hΛ' n ψ η hn1
+  set χ : ℂ → ℂ := fun z ↦ ((1 / (Lb + k * η) : ℝ) : ℂ) * (ψ z - φn z) with hχ
+  have hD : 0 < Lb + k * η := by positivity
+  have hχB : MemBernstein τ χ := (hψB.sub hφnB).const_mul _
+  have hχ0 : ∀ w ∈ Λ' n, χ w = 0 := fun w hw ↦ by simp [hχ, hφn w hw]
+  have hχ1 : ∀ y : ℝ, ‖χ y‖ ≤ 1 := by
+    intro t
+    have := norm_sub_le (ψ t) (φn t)
+    have h1 := hLb t
+    have h2 := hφnb t
+    simp only [hχ, norm_mul]
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), one_div_mul_eq_div, div_le_one hD]
+    linarith
+  have hlow : c₀ ≤ ‖χ 0‖ := by
+    have h2 := hφnb 0
+    simp only [ofReal_zero] at h2
+    have h3 := norm_sub_norm_le (ψ 0) (φn 0)
+    simp only [hχ, norm_mul]
+    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), one_div_mul_eq_div,
+      le_div_iff₀ hD, hc₀, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    have hψL : ‖ψ 0‖ ≤ Lb := by simpa using hLb 0
+    have hkη : k * η = ‖ψ 0‖ / 3 := by rw [hηdef]; field_simp
+    rw [hkη] at h2 ⊢
+    nlinarith [norm_nonneg (ψ 0)]
+  have := hφ' n χ hχB hχ0 hχ1
+  linarith
+
+/-- **Beurling's Lemma 2** for complex sequences ([B, p. 353], Beurling's Lemma 5; paper, p. 403):
+given `τ, δ, k`, there is `C > 0` with `ρ(x, Λ) ≥ C` whenever `Λ` is interpolating for `𝓑_τ`
+with constant `k` and `x ∈ ℝ` is at distance `≥ δ` from `Λ`.  By contradiction along a weak limit
+of translates (M16), using `exists_rho_pos` for the limit set with one more point, and
+`beurling_lemma1`. -/
+theorem beurling_lemma2 : BeurlingLemma2 := by
+  intro τ hτ δ hδ k
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨hk, Λ', hΛ', hx', hφ'⟩ := lemma2_failure_seq hτ hcon
   set s := 1 / (4 * k * Real.exp (2 * τ))
   have hs : 0 < s := by positivity
   have hsep : ∀ n, IsESep (Λ' n) s := fun n ↦ (hΛ' n).isESep hτ.le
@@ -259,40 +320,7 @@ theorem beurling_lemma2 : BeurlingLemma2 := by
       rw [div_le_iff₀ (by linarith [one_div_pos.2 hη])]
       have : 1 / η * η = 1 := by field_simp
       nlinarith [one_div_pos.2 hη]
-  -- Steps 5–6
-  set c₀ := ‖ψ 0‖ / (2 * Lb) with hc₀
-  have hc₀pos : 0 < c₀ := by positivity
-  set η := ‖ψ 0‖ / (3 * k) with hηdef
-  have hη : 0 < η := by have := norm_pos_iff.2 hψne; positivity
-  have hev : ∀ᶠ n : ℕ in (𝒰 : Filter ℕ), 1 / ((n : ℝ) + 1) ≤ c₀ :=
-    h𝒰 (tendsto_one_div_add_atTop_nhds_zero_nat.eventually (ge_mem_nhds hc₀pos))
-  obtain ⟨n, hn1, hn2⟩ := ((hsmall η hη).and hev).exists
-  obtain ⟨φn, hφnB, hφn, hφnb⟩ := hΛ' n ψ η hn1
-  set χ : ℂ → ℂ := fun z ↦ ((1 / (Lb + k * η) : ℝ) : ℂ) * (ψ z - φn z) with hχ
-  have hD : 0 < Lb + k * η := by positivity
-  have hχB : MemBernstein τ χ := (hψB.sub hφnB).const_mul _
-  have hχ0 : ∀ w ∈ Λ' n, χ w = 0 := fun w hw ↦ by simp [hχ, hφn w hw]
-  have hχ1 : ∀ y : ℝ, ‖χ y‖ ≤ 1 := by
-    intro t
-    have := norm_sub_le (ψ t) (φn t)
-    have h1 := hLb t
-    have h2 := hφnb t
-    simp only [hχ, norm_mul]
-    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), one_div_mul_eq_div, div_le_one hD]
-    linarith
-  have hlow : c₀ ≤ ‖χ 0‖ := by
-    have h2 := hφnb 0
-    simp only [ofReal_zero] at h2
-    have h3 := norm_sub_norm_le (ψ 0) (φn 0)
-    simp only [hχ, norm_mul]
-    rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), one_div_mul_eq_div,
-      le_div_iff₀ hD, hc₀, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-    have hψL : ‖ψ 0‖ ≤ Lb := by simpa using hLb 0
-    have hkη : k * η = ‖ψ 0‖ / 3 := by rw [hηdef]; field_simp
-    rw [hkη] at h2 ⊢
-    nlinarith [norm_nonneg (ψ 0)]
-  have := hφ' n χ hχB hχ0 hχ1
-  linarith
+  exact lemma2_contradiction hk hΛ' hφ' h𝒰 hψB hψne hLb hLbpos hsmall
 
 /-! ### §3. Theorem 1, necessity of the density condition, unconditionally -/
 

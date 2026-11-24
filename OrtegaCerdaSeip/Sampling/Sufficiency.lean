@@ -177,6 +177,72 @@ theorem le_card_filter_of_count {Λ₀ : Set ℂ} {A d r₀ : ℝ}
 
 /-! ## Theorem 1.1 -/
 
+/-- The key inequality in `eq_zero_of_dense_zeros`: for `R ≥ (A + |r₀|)/q^N`, Jensen's formula
+(`sum_log_div_le`) combined with the layer-cake count over the radii `R q^{k+1}` gives
+`(d − θ) R ≤ log M + 2 d A N L`, where `θ = τ/π`, `L = −log q` and `S = Σ_{k<N} q^{k+1}`. -/
+private theorem dense_zeros_key {τ : ℝ} (hτ : 0 ≤ τ) {f : ℂ → ℂ} (hf : MemBernstein τ f) {x : ℝ}
+    (hfx : f x = 1) {Λ₀ : Set ℂ} (hf0 : ∀ w ∈ Λ₀, f w = 0) {M : ℝ} (hM : ∀ y : ℝ, ‖f y‖ ≤ M)
+    {A d r₀ θ ε q L S : ℝ} {N : ℕ} (hA : 0 < A)
+    (hcount : ∀ t : ℝ, ∀ r ≥ r₀, ENNReal.ofReal (d * r) ≤ ((Λ₀ ∩ rect t r A).encard : ℝ≥0∞))
+    (hθdef : θ = τ / Real.pi) (hq0 : 0 < q) (hq1 : q < 1) (hε0 : 0 < ε) (hL : ε ≤ L)
+    (hLdef : L = -Real.log q) (hSdef : S = ∑ k ∈ Finset.range N, q ^ (k + 1))
+    (hdLS : (d + θ) / 2 ≤ d * (L * S))
+    {R : ℝ} (hR : (A + |r₀|) / q ^ N ≤ R) :
+    (d - θ) * R ≤ Real.log M + 2 * d * A * N * L := by
+  have hqN : 0 < q ^ N := pow_pos hq0 N
+  have hRq : A + |r₀| ≤ R * q ^ N := (div_le_iff₀ hqN).1 hR
+  have hR0 : 0 < R := by
+    have : 0 < R * q ^ N := by linarith [abs_nonneg r₀]
+    exact (pos_iff_pos_of_mul_pos this).2 hqN
+  have hfin := finite_inter_closedBall_of_eq_zero hf.1 (c := (x : ℂ))
+    (by rw [hfx]; exact one_ne_zero) hf0 (x : ℂ) R
+  set Z := hfin.toFinset with hZdef
+  have hmemZ : ∀ u ∈ Z, u ∈ Λ₀ ∧ ‖(x : ℂ) - u‖ ≤ R := by
+    intro u hu
+    rw [hZdef, Set.Finite.mem_toFinset] at hu
+    refine ⟨hu.1, ?_⟩
+    have := hu.2
+    rwa [mem_closedBall, dist_eq_norm, norm_sub_rev] at this
+  have hZ : ∀ u ∈ Z, f u = 0 ∧ ‖(x : ℂ) - u‖ ≤ R :=
+    fun u hu ↦ ⟨hf0 u (hmemZ u hu).1, (hmemZ u hu).2⟩
+  have hZpos : ∀ u ∈ Z, 0 < ‖(x : ℂ) - u‖ ∧ ‖(x : ℂ) - u‖ ≤ R := by
+    intro u hu
+    refine ⟨norm_pos_iff.2 (sub_ne_zero.2 fun h ↦ ?_), (hmemZ u hu).2⟩
+    have := (hZ u hu).1
+    rw [← h, hfx] at this
+    exact one_ne_zero this
+  have hJ := hf.sum_log_div_le hτ hM hfx hR0 Z hZ
+  have hlay := mul_sum_card_filter_le_sum_log hq0 hq1 Z hZpos N
+  have hcnt : ∀ k ∈ Finset.range N, 2 * d * (R * q ^ (k + 1) - A) ≤
+      ((Z.filter fun u ↦ ‖(x : ℂ) - u‖ ≤ R * q ^ (k + 1)).card : ℝ) := by
+    intro k hk
+    rw [Finset.mem_range] at hk
+    have hpow1 : q ^ (k + 1) ≤ 1 := pow_le_one₀ hq0.le hq1.le
+    have hpowN : q ^ N ≤ q ^ (k + 1) := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
+    have hρR : R * q ^ (k + 1) ≤ R := by nlinarith
+    have hρN : R * q ^ N ≤ R * q ^ (k + 1) := mul_le_mul_of_nonneg_left hpowN hR0.le
+    refine le_card_filter_of_count hcount ?_ Z fun w hw ↦ ?_
+    · linarith [le_abs_self r₀, abs_nonneg r₀]
+    · rw [hZdef, Set.Finite.coe_toFinset]
+      exact ⟨hw.1, closedBall_subset_closedBall hρR hw.2⟩
+  have hsum : 2 * d * (R * S) - 2 * d * A * N ≤
+      ∑ k ∈ Finset.range N, ((Z.filter fun u ↦ ‖(x : ℂ) - u‖ ≤ R * q ^ (k + 1)).card : ℝ) := by
+    calc 2 * d * (R * S) - 2 * d * A * N
+        = ∑ k ∈ Finset.range N, 2 * d * (R * q ^ (k + 1) - A) := by
+          rw [hSdef, Finset.mul_sum, Finset.mul_sum]
+          simp only [mul_sub, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range,
+            nsmul_eq_mul]
+          ring
+      _ ≤ _ := Finset.sum_le_sum hcnt
+  have hmain : L * (2 * d * (R * S) - 2 * d * A * N) ≤ Real.log M + 2 * τ * R / Real.pi := by
+    have h := mul_le_mul_of_nonneg_left hsum (hε0.le.trans hL)
+    rw [hLdef] at h ⊢
+    exact h.trans (hlay.trans hJ)
+  have hτR : 2 * τ * R / Real.pi = 2 * θ * R := by rw [hθdef]; ring
+  rw [hτR] at hmain
+  have hRdLS : R * ((d + θ) / 2) ≤ R * (d * (L * S)) := mul_le_mul_of_nonneg_left hdLS hR0.le
+  nlinarith
+
 /-- **Uniqueness sets of large lower density** (Beurling, Ch. IV, Thm 5, p. 346; M19, Theorem 1.1).
 If `g ∈ 𝓑_τ` vanishes on `Λ₀`, and every rectangle `rect t r A` with `r ≥ r₀` contains at least
 `d r` points of `Λ₀`, with `d > τ/π`, then `g ≡ 0`. -/
@@ -234,59 +300,8 @@ theorem eq_zero_of_dense_zeros {τ : ℝ} (hτ : 0 ≤ τ) {g : ℂ → ℂ} (hg
         linarith
   -- the key inequality `(d − θ) R ≤ log M + 2 d A N L` for large `R`
   have key : ∀ R : ℝ, (A + |r₀|) / q ^ N ≤ R →
-      (d - θ) * R ≤ Real.log M + 2 * d * A * N * L := by
-    intro R hR
-    have hqN : 0 < q ^ N := pow_pos hq0 N
-    have hRq : A + |r₀| ≤ R * q ^ N := (div_le_iff₀ hqN).1 hR
-    have hR0 : 0 < R := by
-      have : 0 < R * q ^ N := by linarith [abs_nonneg r₀]
-      exact (pos_iff_pos_of_mul_pos this).2 hqN
-    have hfin := finite_inter_closedBall_of_eq_zero hf.1 (c := (x : ℂ))
-      (by rw [hfx]; exact one_ne_zero) hf0 (x : ℂ) R
-    set Z := hfin.toFinset with hZdef
-    have hmemZ : ∀ u ∈ Z, u ∈ Λ₀ ∧ ‖(x : ℂ) - u‖ ≤ R := by
-      intro u hu
-      rw [hZdef, Set.Finite.mem_toFinset] at hu
-      refine ⟨hu.1, ?_⟩
-      have := hu.2
-      rwa [mem_closedBall, dist_eq_norm, norm_sub_rev] at this
-    have hZ : ∀ u ∈ Z, f u = 0 ∧ ‖(x : ℂ) - u‖ ≤ R :=
-      fun u hu ↦ ⟨hf0 u (hmemZ u hu).1, (hmemZ u hu).2⟩
-    have hZpos : ∀ u ∈ Z, 0 < ‖(x : ℂ) - u‖ ∧ ‖(x : ℂ) - u‖ ≤ R := by
-      intro u hu
-      refine ⟨norm_pos_iff.2 (sub_ne_zero.2 fun h ↦ ?_), (hmemZ u hu).2⟩
-      have := (hZ u hu).1
-      rw [← h, hfx] at this
-      exact one_ne_zero this
-    have hJ := hf.sum_log_div_le hτ hM hfx hR0 Z hZ
-    have hlay := mul_sum_card_filter_le_sum_log hq0 hq1 Z hZpos N
-    have hcnt : ∀ k ∈ Finset.range N, 2 * d * (R * q ^ (k + 1) - A) ≤
-        ((Z.filter fun u ↦ ‖(x : ℂ) - u‖ ≤ R * q ^ (k + 1)).card : ℝ) := by
-      intro k hk
-      rw [Finset.mem_range] at hk
-      have hpow1 : q ^ (k + 1) ≤ 1 := pow_le_one₀ hq0.le hq1.le
-      have hpowN : q ^ N ≤ q ^ (k + 1) := pow_le_pow_of_le_one hq0.le hq1.le (by omega)
-      have hρR : R * q ^ (k + 1) ≤ R := by nlinarith
-      have hρN : R * q ^ N ≤ R * q ^ (k + 1) := mul_le_mul_of_nonneg_left hpowN hR0.le
-      refine le_card_filter_of_count hcount ?_ Z fun w hw ↦ ?_
-      · linarith [le_abs_self r₀, abs_nonneg r₀]
-      · rw [hZdef, Set.Finite.coe_toFinset]
-        exact ⟨hw.1, closedBall_subset_closedBall hρR hw.2⟩
-    have hsum : 2 * d * (R * S) - 2 * d * A * N ≤
-        ∑ k ∈ Finset.range N, ((Z.filter fun u ↦ ‖(x : ℂ) - u‖ ≤ R * q ^ (k + 1)).card : ℝ) := by
-      calc 2 * d * (R * S) - 2 * d * A * N
-          = ∑ k ∈ Finset.range N, 2 * d * (R * q ^ (k + 1) - A) := by
-            rw [hSdef, Finset.mul_sum, Finset.mul_sum]
-            simp only [mul_sub, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range,
-              nsmul_eq_mul]
-            ring
-        _ ≤ _ := Finset.sum_le_sum hcnt
-    have hmain : L * (2 * d * (R * S) - 2 * d * A * N) ≤ Real.log M + 2 * τ * R / Real.pi :=
-      (mul_le_mul_of_nonneg_left hsum (hε0.le.trans hL)).trans (hlay.trans hJ)
-    have hτR : 2 * τ * R / Real.pi = 2 * θ * R := by rw [hθdef]; ring
-    rw [hτR] at hmain
-    have hRdLS : R * ((d + θ) / 2) ≤ R * (d * (L * S)) := mul_le_mul_of_nonneg_left hdLS hR0.le
-    nlinarith
+      (d - θ) * R ≤ Real.log M + 2 * d * A * N * L := fun R hR ↦
+    dense_zeros_key hτ hf hfx hf0 hM hA hcount hθdef hq0 hq1 hε0 hL rfl hSdef hdLS hR
   -- contradiction for `R` large
   set B := Real.log M + 2 * d * A * N * L
   have hdθ : 0 < d - θ := by linarith

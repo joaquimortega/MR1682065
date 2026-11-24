@@ -825,6 +825,121 @@ theorem integrable_multPeanoH_div_sq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultW
     rw [div_eq_mul_inv]
     exact mul_le_mul_of_nonneg_right (abs_multPeanoH_le hw t) (by positivity)
 
+/-- Left-hand limit in `multErr_log_eq_neg_integral`: `E_j(log|· − iε|) → E_j(log|·|)` as
+`ε → 0+`. -/
+private theorem tendsto_multErr_log_sub_mul_I {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b)
+    (j : ℤ) :
+    Tendsto (fun ε : ℝ ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - (ε : ℂ) * I‖) j) (𝓝[>] (0 : ℝ))
+      (𝓝 (multErr m (fun t : ℝ ↦ Real.log ‖(t : ℂ) - 0‖) j)) := by
+  set x₀ := multPt m j
+  set x₁ := multPt m (j + 1)
+  have := hw.b_pos
+  set p : ℝ → ℂ := fun ε ↦ (ε : ℂ) * I with hp_def
+  have hpre : ∀ ε, (p ε).re = 0 := fun ε ↦ by simp [hp_def]
+  set l := 𝓝[>] (0 : ℝ)
+  have hl : Tendsto p l (𝓝 0) := by
+    have : Tendsto p (𝓝 0) (𝓝 (p 0)) := (by fun_prop : Continuous p).continuousAt.tendsto
+    rw [show p 0 = 0 by simp [hp_def]] at this
+    exact this.mono_left nhdsWithin_le_nhds
+  have hsmall : ∀ᶠ ε in l, ε ∈ Ioo (0 : ℝ) 1 := Ioo_mem_nhdsGT one_pos
+  unfold multErr
+  refine Tendsto.sub ?_ ?_
+  · have hγ : ((multBary m j : ℝ) : ℂ) - 0 ≠ 0 := by
+      rw [sub_zero, Complex.ofReal_ne_zero]
+      exact fun h ↦ zero_notMem_multGamma hw ⟨j, h⟩
+    have : ContinuousAt (fun z : ℂ ↦ Real.log ‖((multBary m j : ℝ) : ℂ) - z‖) 0 :=
+      ContinuousAt.log (by fun_prop) (norm_ne_zero_iff.mpr hγ)
+    exact this.tendsto.comp hl
+  · refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
+      (fun t ↦ (|Real.log ‖(t : ℂ) - 0‖| + |t| + 1) * b) ?_ ?_ ?_ ?_
+    · exact Eventually.of_forall fun ε ↦ ((Real.measurable_log.comp
+        ((Complex.measurable_ofReal.sub_const _).norm)).mul hw.measurable).aestronglyMeasurable
+    · filter_upwards [hsmall] with ε hε
+      filter_upwards [ae_ne_real 0] with t ht _
+      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hw.nonneg t)]
+      refine mul_le_mul ?_ (hw.ge t) (hw.nonneg t) (by positivity)
+      have h1 : ‖(t : ℂ) - 0‖ = |t| := by rw [sub_zero, Complex.norm_real, Real.norm_eq_abs]
+      have ht0 : 0 < |t| := abs_pos.mpr ht
+      have hlow : |t| ≤ ‖(t : ℂ) - p ε‖ := by
+        have := Complex.abs_re_le_norm ((t : ℂ) - p ε)
+        simpa [hpre] using this
+      have hup : ‖(t : ℂ) - p ε‖ ≤ |t| + 1 := by
+        refine (norm_sub_le _ _).trans ?_
+        rw [Complex.norm_real, Real.norm_eq_abs, hp_def, norm_mul, Complex.norm_I, mul_one,
+          Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε.1]
+        linarith [hε.2]
+      have l1 : Real.log |t| ≤ Real.log ‖(t : ℂ) - p ε‖ := Real.log_le_log ht0 hlow
+      have l2 : Real.log ‖(t : ℂ) - p ε‖ ≤ |t| := by
+        have hpos : 0 < ‖(t : ℂ) - p ε‖ := ht0.trans_le hlow
+        linarith [Real.log_le_sub_one_of_pos hpos]
+      rw [h1, abs_le]
+      constructor
+      · linarith [neg_abs_le (Real.log |t|)]
+      · linarith [abs_nonneg (Real.log |t|)]
+    · exact (((intervalIntegrable_log_norm_sub 0 _ _).abs.add
+        (continuous_abs.intervalIntegrable _ _)).add intervalIntegrable_const).mul_const _
+    · filter_upwards [ae_ne_real 0] with t ht _
+      have hne : (t : ℂ) - 0 ≠ 0 := by rw [sub_zero]; exact_mod_cast ht
+      have : ContinuousAt (fun z : ℂ ↦ Real.log ‖(t : ℂ) - z‖) 0 :=
+        ContinuousAt.log (by fun_prop) (norm_ne_zero_iff.mpr hne)
+      exact (this.tendsto.comp hl).mul_const _
+
+/-- Right-hand limit in `multErr_log_eq_neg_integral`: the integrals of `H` against the
+second derivative of `log|· − iε|` tend to `−∫ H/t²` as `ε → 0+`. -/
+private theorem tendsto_integral_multPeanoH_logDist_deriv2 {m : ℝ → ℝ} {a b : ℝ}
+    (hw : IsMultWeight m a b) (j : ℤ) :
+    Tendsto (fun ε : ℝ ↦ ∫ t in multPt m j..multPt m (j + 1), multPeanoH m t *
+        ((((ε : ℂ) * I).im ^ 2 - (t - ((ε : ℂ) * I).re) ^ 2) /
+          ((t - ((ε : ℂ) * I).re) ^ 2 + ((ε : ℂ) * I).im ^ 2) ^ 2)) (𝓝[>] (0 : ℝ))
+      (𝓝 (-∫ t in multPt m j..multPt m (j + 1), multPeanoH m t / t ^ 2)) := by
+  set x₀ := multPt m j
+  set x₁ := multPt m (j + 1)
+  have := hw.b_pos
+  set p : ℝ → ℂ := fun ε ↦ (ε : ℂ) * I with hp_def
+  have hpre : ∀ ε, (p ε).re = 0 := fun ε ↦ by simp [hp_def]
+  set l := 𝓝[>] (0 : ℝ)
+  have hl : Tendsto p l (𝓝 0) := by
+    have : Tendsto p (𝓝 0) (𝓝 (p 0)) := (by fun_prop : Continuous p).continuousAt.tendsto
+    rw [show p 0 = 0 by simp [hp_def]] at this
+    exact this.mono_left nhdsWithin_le_nhds
+  have hsmall : ∀ᶠ ε in l, ε ∈ Ioo (0 : ℝ) 1 := Ioo_mem_nhdsGT one_pos
+  have hlim : (∫ t in x₀..x₁, multPeanoH m t *
+      (((0 : ℂ).im ^ 2 - (t - (0 : ℂ).re) ^ 2) / ((t - (0 : ℂ).re) ^ 2 + (0 : ℂ).im ^ 2) ^ 2)) =
+      -∫ t in x₀..x₁, multPeanoH m t / t ^ 2 := by
+    rw [← intervalIntegral.integral_neg]
+    refine intervalIntegral.integral_congr fun t _ ↦ ?_
+    simp only [Complex.zero_re, Complex.zero_im, sub_zero]
+    rcases eq_or_ne t 0 with h | h
+    · simp [h]
+    · field_simp
+      ring
+  rw [← hlim]
+  refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
+    (fun t ↦ |multPeanoH m t / t ^ 2|) ?_ ?_ ?_ ?_
+  · exact Eventually.of_forall fun ε ↦ ((measurable_multPeanoH hw).mul
+      (by fun_prop)).aestronglyMeasurable
+  · filter_upwards [hsmall] with ε _
+    filter_upwards [ae_ne_real 0] with t ht _
+    have htre : t ≠ (p ε).re := by rw [hpre]; exact ht
+    have := abs_logDist_deriv2_le (p ε) htre
+    rw [hpre, sub_zero] at this
+    rw [hpre, sub_zero, Real.norm_eq_abs, abs_mul, abs_div (multPeanoH m t),
+      abs_of_nonneg (sq_nonneg t), div_eq_mul_inv |multPeanoH m t|]
+    exact mul_le_mul_of_nonneg_left this (abs_nonneg _)
+  · exact (integrable_multPeanoH_div_sq hw).abs.intervalIntegrable
+  · filter_upwards [ae_ne_real 0] with t ht _
+    have hden : ((t - (0 : ℂ).re) ^ 2 + (0 : ℂ).im ^ 2) ^ 2 ≠ 0 := by
+      simp only [Complex.zero_re, Complex.zero_im, sub_zero]
+      positivity
+    have hre : Continuous fun z : ℂ ↦ (t - z.re) ^ 2 :=
+      (continuous_const.sub Complex.continuous_re).pow 2
+    have him : Continuous fun z : ℂ ↦ z.im ^ 2 := Complex.continuous_im.pow 2
+    have : ContinuousAt (fun z : ℂ ↦ multPeanoH m t *
+        ((z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2)) 0 :=
+      continuousAt_const.mul
+        ((him.sub hre).continuousAt.div ((hre.add him).pow 2).continuousAt hden)
+    exact this.tendsto.comp hl
+
 /-- `E_j(log|·|) = −∫_{I_j} H(t)/t² dt` for every `j`: let `z = iε → 0` in
 `multErr_logDist_eq_integral` (dominated convergence on both sides). -/
 theorem multErr_log_eq_neg_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (j : ℤ) :
@@ -834,13 +949,8 @@ theorem multErr_log_eq_neg_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWe
   set x₁ := multPt m (j + 1)
   have := hw.b_pos
   set p : ℝ → ℂ := fun ε ↦ (ε : ℂ) * I with hp_def
-  have hpre : ∀ ε, (p ε).re = 0 := fun ε ↦ by simp [hp_def]
   have hpim : ∀ ε, (p ε).im = ε := fun ε ↦ by simp [hp_def]
   set l := 𝓝[>] (0 : ℝ)
-  have hl : Tendsto p l (𝓝 0) := by
-    have : Tendsto p (𝓝 0) (𝓝 (p 0)) := (by fun_prop : Continuous p).continuousAt.tendsto
-    rw [show p 0 = 0 by simp [hp_def]] at this
-    exact this.mono_left nhdsWithin_le_nhds
   have hsmall : ∀ᶠ ε in l, ε ∈ Ioo (0 : ℝ) 1 := Ioo_mem_nhdsGT one_pos
   -- the identity for `ε > 0`
   have hid : (fun ε ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - p ε‖) j) =ᶠ[l]
@@ -850,88 +960,12 @@ theorem multErr_log_eq_neg_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWe
     exact multErr_logDist_eq_integral hw (by rw [hpim]; exact hε.1.ne') j
   -- limit of the left side
   have hL : Tendsto (fun ε ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - p ε‖) j) l
-      (𝓝 (multErr m (fun t : ℝ ↦ Real.log ‖(t : ℂ) - 0‖) j)) := by
-    unfold multErr
-    refine Tendsto.sub ?_ ?_
-    · have hγ : ((multBary m j : ℝ) : ℂ) - 0 ≠ 0 := by
-        rw [sub_zero, Complex.ofReal_ne_zero]
-        exact fun h ↦ zero_notMem_multGamma hw ⟨j, h⟩
-      have : ContinuousAt (fun z : ℂ ↦ Real.log ‖((multBary m j : ℝ) : ℂ) - z‖) 0 :=
-        ContinuousAt.log (by fun_prop) (norm_ne_zero_iff.mpr hγ)
-      exact this.tendsto.comp hl
-    · refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
-        (fun t ↦ (|Real.log ‖(t : ℂ) - 0‖| + |t| + 1) * b) ?_ ?_ ?_ ?_
-      · exact Eventually.of_forall fun ε ↦ ((Real.measurable_log.comp
-          ((Complex.measurable_ofReal.sub_const _).norm)).mul hw.measurable).aestronglyMeasurable
-      · filter_upwards [hsmall] with ε hε
-        filter_upwards [ae_ne_real 0] with t ht _
-        rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hw.nonneg t)]
-        refine mul_le_mul ?_ (hw.ge t) (hw.nonneg t) (by positivity)
-        have h1 : ‖(t : ℂ) - 0‖ = |t| := by rw [sub_zero, Complex.norm_real, Real.norm_eq_abs]
-        have ht0 : 0 < |t| := abs_pos.mpr ht
-        have hlow : |t| ≤ ‖(t : ℂ) - p ε‖ := by
-          have := Complex.abs_re_le_norm ((t : ℂ) - p ε)
-          simpa [hpre] using this
-        have hup : ‖(t : ℂ) - p ε‖ ≤ |t| + 1 := by
-          refine (norm_sub_le _ _).trans ?_
-          rw [Complex.norm_real, Real.norm_eq_abs, hp_def, norm_mul, Complex.norm_I, mul_one,
-            Complex.norm_real, Real.norm_eq_abs, abs_of_pos hε.1]
-          linarith [hε.2]
-        have l1 : Real.log |t| ≤ Real.log ‖(t : ℂ) - p ε‖ := Real.log_le_log ht0 hlow
-        have l2 : Real.log ‖(t : ℂ) - p ε‖ ≤ |t| := by
-          have hpos : 0 < ‖(t : ℂ) - p ε‖ := ht0.trans_le hlow
-          linarith [Real.log_le_sub_one_of_pos hpos]
-        rw [h1, abs_le]
-        constructor
-        · linarith [neg_abs_le (Real.log |t|)]
-        · linarith [abs_nonneg (Real.log |t|)]
-      · exact (((intervalIntegrable_log_norm_sub 0 _ _).abs.add
-          (continuous_abs.intervalIntegrable _ _)).add intervalIntegrable_const).mul_const _
-      · filter_upwards [ae_ne_real 0] with t ht _
-        have hne : (t : ℂ) - 0 ≠ 0 := by rw [sub_zero]; exact_mod_cast ht
-        have : ContinuousAt (fun z : ℂ ↦ Real.log ‖(t : ℂ) - z‖) 0 :=
-          ContinuousAt.log (by fun_prop) (norm_ne_zero_iff.mpr hne)
-        exact (this.tendsto.comp hl).mul_const _
-  -- limit of the right side
+      (𝓝 (multErr m (fun t : ℝ ↦ Real.log ‖(t : ℂ) - 0‖) j)) :=
+    tendsto_multErr_log_sub_mul_I hw j
   have hR : Tendsto (fun ε ↦ ∫ t in x₀..x₁, multPeanoH m t *
         (((p ε).im ^ 2 - (t - (p ε).re) ^ 2) / ((t - (p ε).re) ^ 2 + (p ε).im ^ 2) ^ 2)) l
-      (𝓝 (-∫ t in x₀..x₁, multPeanoH m t / t ^ 2)) := by
-    have hlim : (∫ t in x₀..x₁, multPeanoH m t *
-        (((0 : ℂ).im ^ 2 - (t - (0 : ℂ).re) ^ 2) / ((t - (0 : ℂ).re) ^ 2 + (0 : ℂ).im ^ 2) ^ 2)) =
-        -∫ t in x₀..x₁, multPeanoH m t / t ^ 2 := by
-      rw [← intervalIntegral.integral_neg]
-      refine intervalIntegral.integral_congr fun t _ ↦ ?_
-      simp only [Complex.zero_re, Complex.zero_im, sub_zero]
-      rcases eq_or_ne t 0 with h | h
-      · simp [h]
-      · field_simp
-        ring
-    rw [← hlim]
-    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
-      (fun t ↦ |multPeanoH m t / t ^ 2|) ?_ ?_ ?_ ?_
-    · exact Eventually.of_forall fun ε ↦ ((measurable_multPeanoH hw).mul
-        (by fun_prop)).aestronglyMeasurable
-    · filter_upwards [hsmall] with ε _
-      filter_upwards [ae_ne_real 0] with t ht _
-      have htre : t ≠ (p ε).re := by rw [hpre]; exact ht
-      have := abs_logDist_deriv2_le (p ε) htre
-      rw [hpre, sub_zero] at this
-      rw [hpre, sub_zero, Real.norm_eq_abs, abs_mul, abs_div (multPeanoH m t),
-        abs_of_nonneg (sq_nonneg t), div_eq_mul_inv |multPeanoH m t|]
-      exact mul_le_mul_of_nonneg_left this (abs_nonneg _)
-    · exact (integrable_multPeanoH_div_sq hw).abs.intervalIntegrable
-    · filter_upwards [ae_ne_real 0] with t ht _
-      have hden : ((t - (0 : ℂ).re) ^ 2 + (0 : ℂ).im ^ 2) ^ 2 ≠ 0 := by
-        simp only [Complex.zero_re, Complex.zero_im, sub_zero]
-        positivity
-      have hre : Continuous fun z : ℂ ↦ (t - z.re) ^ 2 :=
-        (continuous_const.sub Complex.continuous_re).pow 2
-      have him : Continuous fun z : ℂ ↦ z.im ^ 2 := Complex.continuous_im.pow 2
-      have : ContinuousAt (fun z : ℂ ↦ multPeanoH m t *
-          ((z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2)) 0 :=
-        continuousAt_const.mul
-          ((him.sub hre).continuousAt.div ((hre.add him).pow 2).continuousAt hden)
-      exact this.tendsto.comp hl
+      (𝓝 (-∫ t in x₀..x₁, multPeanoH m t / t ^ 2)) :=
+    tendsto_integral_multPeanoH_logDist_deriv2 hw j
   rw [multErr_log_eq m j]
   exact tendsto_nhds_unique hL (hR.congr' hid.symm)
 

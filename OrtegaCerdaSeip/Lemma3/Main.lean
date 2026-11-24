@@ -343,6 +343,52 @@ theorem integral_indicator_inv_sq_translate (δ x : ℝ) :
   funext t
   simp only [indicator, Set.mem_ofPred_eq, sub_zero]
 
+/-- The far part of `∑_j E_j(log|· − z|)`: the terms with `|j − k| ≥ 2` (`k = multIdx m z.re`) are
+summable, with sum bounded by `K₃ = 1/(2a) ∫ 1_{|s| ≥ 1/b} s⁻² ds`, independently of `z`. -/
+private theorem multErr_far_part {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) :
+    Summable (fun j : ℤ ↦ if j ∈ Finset.Icc (multIdx m z.re - 1) (multIdx m z.re + 1) then (0 : ℝ)
+        else multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j) ∧
+      |∑' j : ℤ, (if j ∈ Finset.Icc (multIdx m z.re - 1) (multIdx m z.re + 1) then (0 : ℝ)
+        else multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j)| ≤
+      1 / (2 * a) * ∫ t, {s : ℝ | 1 / b ≤ |s - 0|}.indicator (fun s ↦ ((s - 0) ^ 2)⁻¹) t := by
+  have ha := hw.pos
+  have hb := hw.b_pos
+  set k := multIdx m z.re
+  set N := Finset.Icc (k - 1) (k + 1) with hN
+  set E : ℤ → ℝ := fun j ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j
+  -- the far part
+  set F : ℝ → ℝ := fun t ↦ {s : ℝ | 1 / b ≤ |s - z.re|}.indicator (fun s ↦ ((s - z.re) ^ 2)⁻¹) t
+  have hF : Integrable F := integrable_indicator_inv_sq (one_div_pos.mpr hb) z.re
+  have hF0 : ∀ t, 0 ≤ F t := fun t ↦ by
+    simp only [F, indicator]; split_ifs <;> positivity
+  set far : ℤ → ℝ := fun j ↦ if j ∈ N then 0 else E j with hfar
+  have hbound : ∀ j, |far j| ≤ 1 / (2 * a) * ∫ t in multPt m j..multPt m (j + 1), F t := by
+    intro j
+    by_cases hj : j ∈ N
+    · simp only [hfar, hj, ↓reduceIte, abs_zero]
+      exact mul_nonneg (by positivity) (intervalIntegral.integral_nonneg
+        (multPt_lt_succ hw j).le fun t _ ↦ hF0 t)
+    · simp only [hfar, hj, ↓reduceIte]
+      have h2 : 2 ≤ |j - k| := by
+        simp only [hN, Finset.mem_Icc, not_and_or, not_le] at hj
+        rcases hj with h | h
+        · rw [abs_of_neg (by omega)]; omega
+        · rw [abs_of_pos (by omega)]; omega
+      exact abs_multErr_logDist_le hw z h2
+  have hsumF := (hasSum_integral_multPt hw hF).mul_left (1 / (2 * a))
+  have hfar_abs : Summable fun j ↦ |far j| :=
+    Summable.of_nonneg_of_le (fun j ↦ abs_nonneg _) hbound hsumF.summable
+  have hfar_s : Summable far := hfar_abs.of_abs
+  have hfar_le : |∑' j, far j| ≤ 1 / (2 * a) *
+      ∫ t, {s : ℝ | 1 / b ≤ |s - 0|}.indicator (fun s ↦ ((s - 0) ^ 2)⁻¹) t := by
+    calc |∑' j, far j| ≤ ∑' j, |far j| := by
+          simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm (f := far) hfar_abs
+      _ ≤ ∑' j, 1 / (2 * a) * ∫ t in multPt m j..multPt m (j + 1), F t :=
+          hfar_abs.tsum_le_tsum hbound hsumF.summable
+      _ = _ := by
+          rw [hsumF.tsum_eq, integral_indicator_inv_sq_translate]
+  exact ⟨hfar_s, hfar_le⟩
+
 /-- Near the real axis: `|∑_j E_j(log|· − z|) − log dist(z, Γ)| ≤ K` (`K = K(a, b)`). -/
 theorem exists_abs_sum_multErr_sub_log_infDist_le {m : ℝ → ℝ} {a b : ℝ}
     (hw : IsMultWeight m a b) :
@@ -362,10 +408,6 @@ theorem exists_abs_sum_multErr_sub_log_infDist_le {m : ℝ → ℝ} {a b : ℝ}
   have : Summable E := (summable_multErr_logDist hw z).of_abs
   obtain ⟨i, hi, hmin, hd⟩ := exists_infDist_multGammaC_eq hw z
   -- the far part
-  set F : ℝ → ℝ := fun t ↦ {s : ℝ | 1 / b ≤ |s - z.re|}.indicator (fun s ↦ ((s - z.re) ^ 2)⁻¹) t
-  have hF : Integrable F := integrable_indicator_inv_sq (one_div_pos.mpr hb) z.re
-  have hF0 : ∀ t, 0 ≤ F t := fun t ↦ by
-    simp only [F, indicator]; split_ifs <;> positivity
   set far : ℤ → ℝ := fun j ↦ if j ∈ N then 0 else E j with hfar
   set near : ℤ → ℝ := fun j ↦ if j ∈ N then E j else 0 with hnear
   have hsplit : E = fun j ↦ near j + far j := by
@@ -375,30 +417,8 @@ theorem exists_abs_sum_multErr_sub_log_infDist_le {m : ℝ → ℝ} {a b : ℝ}
   have hnear_sum : ∑' j, near j = ∑ j ∈ N, E j := by
     rw [tsum_eq_sum (s := N) fun j hj ↦ by simp [hnear, hj]]
     exact Finset.sum_congr rfl fun j hj ↦ by simp [hnear, hj]
-  have hbound : ∀ j, |far j| ≤ 1 / (2 * a) * ∫ t in multPt m j..multPt m (j + 1), F t := by
-    intro j
-    by_cases hj : j ∈ N
-    · simp only [hfar, hj, ↓reduceIte, abs_zero]
-      exact mul_nonneg (by positivity) (intervalIntegral.integral_nonneg
-        (multPt_lt_succ hw j).le fun t _ ↦ hF0 t)
-    · simp only [hfar, hj, ↓reduceIte]
-      have h2 : 2 ≤ |j - k| := by
-        simp only [hN, Finset.mem_Icc, not_and_or, not_le] at hj
-        rcases hj with h | h
-        · rw [abs_of_neg (by omega)]; omega
-        · rw [abs_of_pos (by omega)]; omega
-      exact abs_multErr_logDist_le hw z h2
-  have hsumF := (hasSum_integral_multPt hw hF).mul_left (1 / (2 * a))
-  have hfar_abs : Summable fun j ↦ |far j| :=
-    Summable.of_nonneg_of_le (fun j ↦ abs_nonneg _) hbound hsumF.summable
-  have hfar_s : Summable far := hfar_abs.of_abs
-  have hfar_le : |∑' j, far j| ≤ K₃ := by
-    calc |∑' j, far j| ≤ ∑' j, |far j| := by
-          simpa only [Real.norm_eq_abs] using norm_tsum_le_tsum_norm (f := far) hfar_abs
-      _ ≤ ∑' j, 1 / (2 * a) * ∫ t in multPt m j..multPt m (j + 1), F t :=
-          hfar_abs.tsum_le_tsum hbound hsumF.summable
-      _ = K₃ := by
-          rw [hsumF.tsum_eq, integral_indicator_inv_sq_translate]
+  obtain ⟨hfar_s, hfar_le⟩ : Summable far ∧ |∑' j, far j| ≤ K₃ :=
+    multErr_far_part hw z
   -- the near part
   have hcard : (N.erase i).card ≤ 3 := by
     refine (Finset.card_erase_le).trans ?_

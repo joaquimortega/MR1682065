@@ -131,6 +131,56 @@ lemma integrableOn_Ioi_of_continuous_of_eq_zero {h : ℝ → ℂ} (hc : Continuo
   · linarith
   · exact h
 
+/-- The angular term of the polar form: `∫ Dα(w + r e^{iθ})(i e^{iθ}) dθ = 0` over a full turn,
+for `r > 0` (it is the integral of `∂_θ α(w + r e^{iθ})/r`). -/
+private lemma integral_fderiv_angular_eq_zero {α : ℂ → ℂ} (hαd : Differentiable ℝ α) (w : ℂ)
+    {r : ℝ} (hr : 0 < r)
+    (hcont : Continuous fun θ : ℝ => fderiv ℝ α (w + r * unitVec θ) (I * unitVec θ)) :
+    ∫ θ in Ioo (-Real.pi) Real.pi, fderiv ℝ α (w + r * unitVec θ) (I * unitVec θ) = 0 := by
+  have hderiv : ∀ θ : ℝ, HasDerivAt (fun θ : ℝ => α (w + (r:ℂ) * unitVec θ))
+      (r • fderiv ℝ α (w + r * unitVec θ) (I * unitVec θ)) θ := by
+    intro θ
+    have hγ : HasDerivAt (fun θ : ℝ => w + (r:ℂ) * unitVec θ) ((r:ℂ) * (I * unitVec θ)) θ :=
+      ((hasDerivAt_unitVec θ).const_mul (r:ℂ)).const_add w
+    have := (hαd (w + (r:ℂ) * unitVec θ)).hasFDerivAt.comp_hasDerivAt θ hγ
+    rw [show ((r:ℂ) * (I * unitVec θ)) = r • (I * unitVec θ) from (Complex.real_smul ..).symm,
+      map_smul] at this
+    exact this
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hderiv θ)
+    ((hcont.const_smul r).intervalIntegrable (-Real.pi) Real.pi)
+  rw [unitVec_pi, sub_self, intervalIntegral.integral_smul,
+    intervalIntegral.integral_of_le (by linarith [Real.pi_pos]), integral_Ioc_eq_integral_Ioo]
+    at hftc
+  exact (smul_eq_zero.mp hftc).resolve_left hr.ne'
+
+/-- The radial term of the polar form: if `α` has compact support, then
+`∫_0^∞ Dα(w + r e^{iθ})(e^{iθ}) dr = −α(w)`. -/
+private lemma integral_fderiv_radial_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) {w : ℂ} {R : ℝ}
+    (hR : tsupport α ⊆ closedBall w R) (θ : ℝ)
+    (hint : IntegrableOn (fun r : ℝ => fderiv ℝ α (w + r * unitVec θ) (unitVec θ)) (Ioi 0)) :
+    ∫ r in Ioi (0:ℝ), fderiv ℝ α (w + r * unitVec θ) (unitVec θ) = -α w := by
+  have hαd : Differentiable ℝ α := hα.differentiable one_ne_zero
+  have hderiv : ∀ r : ℝ, HasDerivAt (fun r : ℝ => α (w + (r:ℂ) * unitVec θ))
+      (fderiv ℝ α (w + r * unitVec θ) (unitVec θ)) r := by
+    intro r
+    have hγ : HasDerivAt (fun r : ℝ => w + (r:ℂ) * unitVec θ) (unitVec θ) r := by
+      have := (((hasDerivAt_id r).ofReal_comp).mul_const (unitVec θ)).const_add w
+      simpa using this
+    exact (hαd (w + (r:ℂ) * unitVec θ)).hasFDerivAt.comp_hasDerivAt r hγ
+  have hcf : Continuous (fun r : ℝ => α (w + (r:ℂ) * unitVec θ)) := by
+    exact hα.continuous.comp
+      (continuous_const.add (Complex.continuous_ofReal.mul continuous_const))
+  have hlim : Filter.Tendsto (fun r : ℝ => α (w + (r:ℂ) * unitVec θ)) Filter.atTop (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [Filter.eventually_gt_atTop (max R 0)] with r hr
+    symm
+    apply eq_zero_of_closedBall_lt hR
+    rw [norm_add_ofReal_mul_unitVec_sub]
+    exact lt_of_le_of_lt (le_max_left _ _) (lt_of_lt_of_le hr (le_abs_self r))
+  have := integral_Ioi_of_hasDerivAt_of_tendsto hcf.continuousWithinAt (fun r _ => hderiv r)
+    hint hlim
+  simpa using this
+
 /-- The polar form of `∫ ∂̄α(z)/(w − z)`. -/
 lemma integral_dbar_div_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : HasCompactSupport α)
     (w : ℂ) : ∫ z, dbar α z / (w - z) = Real.pi * α w := by
@@ -180,53 +230,22 @@ lemma integral_dbar_div_eq {α : ℂ → ℂ} (hα : ContDiff ℝ 1 α) (hc : Ha
     rw [Measure.volume_eq_prod, setIntegral_prod _ i2]
     refine (setIntegral_congr_fun measurableSet_Ioi (g := fun _ => (0:ℂ)) (fun r hr => ?_)).trans
       (by simp)
-    have hr : 0 < r := hr
-    have hderiv : ∀ θ : ℝ,
-        HasDerivAt (fun θ : ℝ => α (w + (r:ℂ) * unitVec θ)) (r • h2 (r, θ)) θ := by
-      intro θ
-      have hγ : HasDerivAt (fun θ : ℝ => w + (r:ℂ) * unitVec θ) ((r:ℂ) * (I * unitVec θ)) θ :=
-        ((hasDerivAt_unitVec θ).const_mul (r:ℂ)).const_add w
-      have := (hαd (w + (r:ℂ) * unitVec θ)).hasFDerivAt.comp_hasDerivAt θ hγ
-      rw [show ((r:ℂ) * (I * unitVec θ)) = r • (I * unitVec θ) from (Complex.real_smul ..).symm,
-        map_smul] at this
-      exact this
-    have hcont : Continuous (fun θ : ℝ => r • h2 (r, θ)) :=
-      (h2c.comp (Continuous.prodMk continuous_const continuous_id)).const_smul r
-    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hderiv θ)
-      (hcont.intervalIntegrable (-Real.pi) Real.pi)
-    rw [unitVec_pi, sub_self, intervalIntegral.integral_smul,
-      intervalIntegral.integral_of_le (by linarith [Real.pi_pos]), integral_Ioc_eq_integral_Ioo]
-      at hftc
-    exact (smul_eq_zero.mp hftc).resolve_left hr.ne'
+    have hr' : 0 < r := hr
+    have hc2 : Continuous fun θ : ℝ => h2 (r, θ) :=
+      h2c.comp (Continuous.prodMk continuous_const continuous_id)
+    exact integral_fderiv_angular_eq_zero hαd w hr' hc2
   -- Step 3: the radial term gives `-2π α(w)`
   have step3 : ∫ p in Ioi (0:ℝ) ×ˢ Ioo (-Real.pi) Real.pi, h1 p = -(2 * Real.pi) • α w := by
     rw [Measure.volume_eq_prod, setIntegral_prod _ i1]
     rw [integral_integral_swap (by rw [Measure.prod_restrict]; exact i1)]
     have inner : ∀ θ : ℝ, ∫ r in Ioi (0:ℝ), h1 (r, θ) = -α w := by
       intro θ
-      have hderiv : ∀ r : ℝ, HasDerivAt (fun r : ℝ => α (w + (r:ℂ) * unitVec θ)) (h1 (r, θ)) r := by
-        intro r
-        have hγ : HasDerivAt (fun r : ℝ => w + (r:ℂ) * unitVec θ) (unitVec θ) r := by
-          have := (((hasDerivAt_id r).ofReal_comp).mul_const (unitVec θ)).const_add w
-          simpa using this
-        exact (hαd (w + (r:ℂ) * unitVec θ)).hasFDerivAt.comp_hasDerivAt r hγ
-      have hcf : Continuous (fun r : ℝ => α (w + (r:ℂ) * unitVec θ)) := by
-        exact hα.continuous.comp
-          (continuous_const.add (Complex.continuous_ofReal.mul continuous_const))
       have hint : IntegrableOn (fun r => h1 (r, θ)) (Ioi 0) :=
         integrableOn_Ioi_of_continuous_of_eq_zero
           (h1c.comp (Continuous.prodMk continuous_id continuous_const))
           (R := R) (fun r hr => h1z _ (lt_of_lt_of_le hr (le_abs_self r)))
-      have hlim : Filter.Tendsto (fun r : ℝ => α (w + (r:ℂ) * unitVec θ)) Filter.atTop (𝓝 0) := by
-        refine tendsto_const_nhds.congr' ?_
-        filter_upwards [Filter.eventually_gt_atTop (max R 0)] with r hr
-        symm
-        apply eq_zero_of_closedBall_lt hR
-        rw [norm_add_ofReal_mul_unitVec_sub]
-        exact lt_of_le_of_lt (le_max_left _ _) (lt_of_lt_of_le hr (le_abs_self r))
-      have := integral_Ioi_of_hasDerivAt_of_tendsto hcf.continuousWithinAt (fun r _ => hderiv r)
-        hint hlim
-      simpa using this
+      have h := integral_fderiv_radial_eq hα hR θ hint
+      exact h
     rw [setIntegral_congr_fun measurableSet_Ioo (fun θ _ => inner θ), setIntegral_const]
     rw [Measure.real, Real.volume_Ioo, ENNReal.toReal_ofReal (by linarith [Real.pi_pos]),
       smul_neg, neg_smul]
