@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joaquim Ortega-Cerdà
 -/
 import OrtegaCerdaSeip.Bernstein.Sinc
+import OrtegaCerdaSeip.Foundations.Basic
 import OrtegaCerdaSeip.Interpolation.Basic
 import OrtegaCerdaSeip.Sampling.Lemma5
 
@@ -73,10 +74,6 @@ theorem norm_csinc_mul_norm_le (w : ℂ) : ‖csinc w‖ * ‖w‖ ≤ Real.exp 
   · simp
   · rw [← le_div_iff₀ (norm_pos_iff.2 hw)]
     exact norm_csinc_le_div hw
-
-private theorem abs_im_ofReal_mul {c : ℝ} (hc : 0 ≤ c) (z : ℂ) :
-    |((c : ℂ) * z).im| = c * |z.im| := by
-  simp [abs_mul, abs_of_nonneg hc]
 
 private theorem decayApprox_type (τ : ℝ) (j : ℕ) :
     (1 - 1 / ((j : ℝ) + 1)) * τ + 2 * (τ / (2 * ((j : ℝ) + 1))) = τ := by

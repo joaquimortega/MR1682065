@@ -30,6 +30,16 @@ noncomputable section
 
 namespace OCS
 
+/-- `|w|² = (Re w)² + (Im w)²`. -/
+theorem norm_sq_eq_re_im (w : ℂ) : ‖w‖ ^ 2 = w.re ^ 2 + w.im ^ 2 := by
+  rw [Complex.sq_norm, Complex.normSq_apply]
+  ring
+
+/-- `|z − w|² = (Re z − Re w)² + (Im z − Im w)²`. -/
+theorem norm_sub_sq_eq (z w : ℂ) : ‖z - w‖ ^ 2 = (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
+  rw [norm_sq_eq_re_im]
+  simp
+
 /-! ## The pseudo-hyperbolic distance -/
 
 /-- The pseudo-hyperbolic distance `ρ(z, w) = |z − w|/|z − w̄|` (`= 0` at `z = w̄` by the Lean

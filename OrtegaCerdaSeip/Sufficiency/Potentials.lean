@@ -49,17 +49,6 @@ namespace OCS
 
 /-! ## Definitions -/
 
-/-- The Poisson kernel of the upper half-plane at the point `ξ + i s`, as a function of `t ∈ ℝ`:
-`P_s(t − ξ) = s/(π((t − ξ)² + s²))`.  (Junk value `0` for `s = 0`.) -/
-def poissonKer (s ξ t : ℝ) : ℝ :=
-  s / (Real.pi * ((t - ξ) ^ 2 + s ^ 2))
-
-/-- `c(s, ξ) = ∫ (1 − χ_{[−1,1]}(t)) P_s(t − ξ) dt / t`: the coefficient of `Re z` in the
-potential `U_{P_s(·−ξ)}` of Lemma 3's form, and the corrected convergence factor of `F_A`
-(NOTEBOOK N-04). -/
-def poissonConv (s ξ : ℝ) : ℝ :=
-  ∫ t : ℝ, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * poissonKer s ξ t)
-
 /-- The lifted height `h_λ = |Im λ| + R` if `|Im λ| < A`, and `h_λ = |Im λ|` otherwise. -/
 def liftHeight (A R : ℝ) (w : ℂ) : ℝ :=
   |w.im| + if |w.im| < A then R else 0
@@ -97,56 +86,6 @@ def liftTerm (A R : ℝ) (w z : ℂ) : ℝ :=
   Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + |w.im| : ℝ) : ℂ) * I‖ -
     Real.log ‖((z.re - w.re : ℝ) : ℂ) + ((|z.im| + liftHeight A R w : ℝ) : ℂ) * I‖
 
-/-! ## The Poisson kernel -/
-
-/-- `poissonKer` is the helper kernel `pker` of `PoissonIntegrals.lean`. -/
-theorem poissonKer_eq_pker : poissonKer = pker := rfl
-
-theorem poissonKer_nonneg {s : ℝ} (hs : 0 ≤ s) (ξ t : ℝ) : 0 ≤ poissonKer s ξ t :=
-  pker_nonneg hs ξ t
-
-theorem poissonKer_le {s : ℝ} (hs : 0 < s) (ξ t : ℝ) : poissonKer s ξ t ≤ 1 / (Real.pi * s) :=
-  pker_le hs ξ t
-
-theorem integrable_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Integrable (poissonKer s ξ) :=
-  integrable_pker hs ξ
-
-/-- `∫ P_s(t − ξ) dt = 1`. -/
-theorem integral_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : ∫ t, poissonKer s ξ t = 1 :=
-  integral_pker hs ξ
-
-/-- **The semigroup law** `P_b * P_s = P_{b+s}`:
-`∫ P_b(t − a) P_s(t − ξ) dt = P_{b+s}(a − ξ)`. -/
-theorem integral_poissonKer_mul_poissonKer {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (a ξ : ℝ) :
-    ∫ t, poissonKer b a t * poissonKer s ξ t = poissonKer (b + s) ξ a :=
-  integral_pker_mul_pker hb hs a ξ
-
-theorem integrable_log_norm_sub_mul_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
-    Integrable fun t : ℝ ↦ Real.log ‖z - t‖ * poissonKer s ξ t :=
-  integrable_log_norm_sub_mul_pker hs ξ z
-
-/-- **Poisson identity** (p. 408, used implicitly):
-`∫ log|z − t| P_s(t − ξ) dt = log|Re z − ξ + i(|Im z| + s)|` for every `z ∈ ℂ` (including real
-`z`, where the integrand has a logarithmic singularity). -/
-theorem integral_log_norm_sub_mul_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
-    ∫ t : ℝ, Real.log ‖z - t‖ * poissonKer s ξ t =
-      Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * I‖ :=
-  integral_log_norm_sub_mul_pker hs ξ z
-
-/-- **The principal value** `PV ∫ P_s(t − ξ) dt/t = ξ/(ξ² + s²) = Re(1/(ξ + is))`, written as
-`c(s, ξ) = ξ/(ξ² + s²) − ∫_0^1 (P_s(t − ξ) − P_s(−t − ξ)) dt/t`; the last integral is
-`PV ∫_{−1}^{1} P_s(t − ξ) dt/t`, the paper's `κ_λ` of NOTEBOOK N-04. -/
-theorem poissonConv_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
-    poissonConv s ξ = ξ / (ξ ^ 2 + s ^ 2) -
-      ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t :=
-  pconv_eq hs ξ
-
-/-- `|c(s, ξ) − ξ/(ξ² + s²)| ≤ 11 s/|ξ + is|³` once `|ξ + is| ≥ 2` (mean value theorem on
-`[−1, 1]`). -/
-theorem abs_poissonConv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) :
-    |poissonConv s ξ - ξ / (ξ ^ 2 + s ^ 2)| ≤ 11 * s / Real.sqrt (ξ ^ 2 + s ^ 2) ^ 3 :=
-  abs_pconv_sub_le hs hρ
-
 /-! ## Potentials -/
 
 /-- **The potential of one Poisson kernel**:
@@ -156,7 +95,7 @@ theorem multU_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
       Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * I‖ -
         Real.log ‖(ξ : ℂ) + (s : ℂ) * I‖ + z.re * poissonConv s ξ := by
   rw [multU, add_zero]
-  exact integral_multU_pker hs ξ z
+  exact integral_multU_poissonKer hs ξ z
 
 /-- Linearity of `m ↦ U_m` in a constant factor. -/
 theorem multU_const_mul (c : ℝ) (m : ℝ → ℝ) (z : ℂ) :
@@ -402,7 +341,7 @@ theorem hasSum_multU_poissonKer {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsT
   set Q : ℝ → ℝ := fun t ↦ ∑' w : Λ, q w t with hQ
   have hpos : ∀ w : Λ, 0 < liftHeight A R w := fun w ↦ liftHeight_pos hA hR w
   have hqnn : ∀ w t, 0 ≤ q w t := fun w t ↦ poissonKer_nonneg (hpos w).le _ _
-  have hqmeas : ∀ w, Measurable (q w) := fun w ↦ (continuous_pker (hpos w) _).measurable
+  have hqmeas : ∀ w, Measurable (q w) := fun w ↦ (continuous_poissonKer (hpos w) _).measurable
   have hQmeas : Measurable Q := Measurable.tsum hqmeas
   have hQnn : ∀ t, 0 ≤ Q t := fun t ↦ tsum_nonneg (hqnn · t)
   have hmU : ∀ w : Λ, multU (q w) 0 z = ∫ t, k t * q w t := fun w ↦ by
@@ -452,14 +391,6 @@ theorem eventually_cofinite_le_norm {Λ : Set ℂ} {r : ℝ} (hfin : (Λ ∩ bal
   intro w hw
   simp only [mem_ofPred_eq, not_le] at hw
   exact ⟨w.2, by rw [mem_ball, dist_zero_right]; exact hw⟩
-
-theorem norm_sq_eq_re_im (w : ℂ) : ‖w‖ ^ 2 = w.re ^ 2 + w.im ^ 2 := by
-  rw [Complex.sq_norm, Complex.normSq_apply]
-  ring
-
-theorem norm_sub_sq_eq (z w : ℂ) : ‖z - w‖ ^ 2 = (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
-  rw [norm_sq_eq_re_im]
-  simp
 
 /-- `|c(h_λ, ξ) − Re(1/λ)| ≤ (11(|η| + R) + R(2|η| + R))/|λ|³` for `|λ| ≥ 2` (Lemma 1.11). -/
 theorem abs_suffConv_sub_re_inv_le (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im ≠ 0)
@@ -1092,6 +1023,6 @@ theorem paperTerm_sub_multU_poissonKer {w : ℂ} (hw : w.im ≠ 0) (z : ℂ) :
 `h(x) = κ_λ x` is unbounded on `ℝ` (NOTEBOOK N-04 confirmed). -/
 theorem integral_poissonKer_sub_pos {s ξ : ℝ} (hs : 0 < s) (hξ : 0 < ξ) :
     0 < ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t :=
-  integral_pker_sub_div_pos hs hξ
+  integral_poissonKer_sub_div_pos hs hξ
 
 end OCS

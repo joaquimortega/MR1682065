@@ -739,7 +739,7 @@ theorem exists_neg_le_tsum_log_pseudoHyp {Λ : Set ℂ} (hsep : IsSeparated Λ)
     rintro _ ⟨v, hv, rfl⟩
     rw [Complex.conj_im]
     exact neg_pos.mpr hv.2
-  have hBc : IsBlaschkeSeq (conj '' Λm) := isBlaschkeSeq_image_conj (hB.mono inter_subset_left)
+  have hBc : IsBlaschkeSeq (conj '' Λm) := (hB.mono inter_subset_left).image_conj
   obtain ⟨δm, hδm, hum⟩ := exists_uniformSep hcup hBc
     (isTwoSidedCarlesonSeq_image_conj (isTwoSidedCarlesonSeq_mono hC inter_subset_left))
     (isHypSeparated_image_conj (hH.mono inter_subset_left))

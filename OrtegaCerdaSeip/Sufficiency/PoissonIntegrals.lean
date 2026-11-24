@@ -11,12 +11,12 @@ public import Mathlib
 # M12 helpers — explicit integrals against the Poisson kernel of the upper half-plane
 
 See `blueprint/M12_Potentials.md`, §1.1–§1.4.  Everything here is stated for the explicit kernel
-`pker s ξ t = s/(π((t − ξ)² + s²))`, which is definitionally `OCS.poissonKer`.
+`poissonKer s ξ t = s/(π((t − ξ)² + s²))` (used throughout the sufficiency part).
 
-* `integral_pker_mul_pker`: the semigroup law `P_b * P_s = P_{b+s}` (an explicit real primitive
-  for `a ≠ ξ`, then continuity in `a`);
-* `integrable_log_norm_sub_mul_pker`: `log|z − t| P_s(t − ξ)` is integrable;
-* `integral_log_norm_sub_mul_pker`: the Poisson identity
+* `integral_poissonKer_mul_poissonKer`: the semigroup law `P_b * P_s = P_{b+s}` (an explicit real
+  primitive for `a ≠ ξ`, then continuity in `a`);
+* `integrable_log_norm_sub_mul_poissonKer`: `log|z − t| P_s(t − ξ)` is integrable;
+* `integral_log_norm_sub_mul_poissonKer`: the Poisson identity
   `∫ log|z − t| P_s(t − ξ) dt = log|Re z − ξ + i(|Im z| + s)|` (Tonelli in the height, then the
   limit at infinite height).
 -/
@@ -28,8 +28,9 @@ open scoped Interval
 
 namespace OCS
 
-/-- The Poisson kernel `P_s(t − ξ)` (definitionally equal to `OCS.poissonKer`). -/
-def pker (s ξ t : ℝ) : ℝ :=
+/-- The Poisson kernel of the upper half-plane at the point `ξ + i s`, as a function of `t ∈ ℝ`:
+`P_s(t − ξ) = s/(π((t − ξ)² + s²))`.  (Junk value `0` for `s = 0`.) -/
+def poissonKer (s ξ t : ℝ) : ℝ :=
   s / (Real.pi * ((t - ξ) ^ 2 + s ^ 2))
 
 theorem log_norm_add_mul_I (x y : ℝ) :
@@ -110,33 +111,33 @@ theorem tendsto_arctan_sub_div_atBot {b : ℝ} (hb : 0 < b) (a : ℝ) :
 
 /-! ## The Poisson kernel -/
 
-theorem pker_eq_cauchyPDFReal {s : ℝ} (hs : 0 ≤ s) (ξ : ℝ) :
-    pker s ξ = ProbabilityTheory.cauchyPDFReal ξ s.toNNReal := by
+theorem poissonKer_eq_cauchyPDFReal {s : ℝ} (hs : 0 ≤ s) (ξ : ℝ) :
+    poissonKer s ξ = ProbabilityTheory.cauchyPDFReal ξ s.toNNReal := by
   funext t
-  rw [ProbabilityTheory.cauchyPDFReal_def, pker, Real.coe_toNNReal _ hs]
+  rw [ProbabilityTheory.cauchyPDFReal_def, poissonKer, Real.coe_toNNReal _ hs]
   simp only [div_eq_mul_inv, mul_inv]
   ring
 
-theorem pker_nonneg {s : ℝ} (hs : 0 ≤ s) (ξ t : ℝ) : 0 ≤ pker s ξ t :=
+theorem poissonKer_nonneg {s : ℝ} (hs : 0 ≤ s) (ξ t : ℝ) : 0 ≤ poissonKer s ξ t :=
   div_nonneg hs (by positivity)
 
-theorem pker_pos {s : ℝ} (hs : 0 < s) (ξ t : ℝ) : 0 < pker s ξ t :=
+theorem poissonKer_pos {s : ℝ} (hs : 0 < s) (ξ t : ℝ) : 0 < poissonKer s ξ t :=
   div_pos hs (by positivity)
 
-theorem pker_le {s : ℝ} (hs : 0 < s) (ξ t : ℝ) : pker s ξ t ≤ 1 / (Real.pi * s) := by
-  rw [pker, div_le_div_iff₀ (by positivity) (by positivity)]
+theorem poissonKer_le {s : ℝ} (hs : 0 < s) (ξ t : ℝ) : poissonKer s ξ t ≤ 1 / (Real.pi * s) := by
+  rw [poissonKer, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith [mul_nonneg Real.pi_pos.le (sq_nonneg (t - ξ))]
 
-theorem continuous_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Continuous (pker s ξ) := by
-  unfold pker
+theorem continuous_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Continuous (poissonKer s ξ) := by
+  unfold poissonKer
   exact continuous_const.div (by fun_prop) (fun t ↦ by positivity)
 
-theorem integrable_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Integrable (pker s ξ) := by
-  rw [pker_eq_cauchyPDFReal hs.le]
+theorem integrable_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Integrable (poissonKer s ξ) := by
+  rw [poissonKer_eq_cauchyPDFReal hs.le]
   exact ProbabilityTheory.integrable_cauchyPDFReal ξ
 
-theorem integral_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) : ∫ t, pker s ξ t = 1 := by
-  rw [pker_eq_cauchyPDFReal hs.le]
+theorem integral_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : ∫ t, poissonKer s ξ t = 1 := by
+  rw [poissonKer_eq_cauchyPDFReal hs.le]
   exact ProbabilityTheory.integral_cauchyPDFReal_eq_one ξ (by simpa using hs)
 
 /-! ## Derivatives of the elementary primitives -/
@@ -164,16 +165,16 @@ theorem semigroup_poly (t a ξ b s : ℝ) :
       (2 * (a - ξ) * (t - ξ) + (a - ξ) ^ 2 + b ^ 2 - s ^ 2) * ((t - a) ^ 2 + b ^ 2) =
     ((a - ξ) ^ 2 + (b - s) ^ 2) * ((a - ξ) ^ 2 + (b + s) ^ 2) := by ring
 
-theorem integrable_pker_mul_pker {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (a ξ : ℝ) :
-    Integrable fun t ↦ pker b a t * pker s ξ t := by
-  refine ((integrable_pker hs ξ).const_mul (1 / (Real.pi * b))).mono'
-    ((continuous_pker hb a).mul (continuous_pker hs ξ)).aestronglyMeasurable
+theorem integrable_poissonKer_mul_poissonKer {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (a ξ : ℝ) :
+    Integrable fun t ↦ poissonKer b a t * poissonKer s ξ t := by
+  refine ((integrable_poissonKer hs ξ).const_mul (1 / (Real.pi * b))).mono'
+    ((continuous_poissonKer hb a).mul (continuous_poissonKer hs ξ)).aestronglyMeasurable
     (ae_of_all _ fun t ↦ ?_)
-  rw [Real.norm_of_nonneg (mul_nonneg (pker_nonneg hb.le _ _) (pker_nonneg hs.le _ _))]
-  exact mul_le_mul_of_nonneg_right (pker_le hb a t) (pker_nonneg hs.le _ _)
+  rw [Real.norm_of_nonneg (mul_nonneg (poissonKer_nonneg hb.le _ _) (poissonKer_nonneg hs.le _ _))]
+  exact mul_le_mul_of_nonneg_right (poissonKer_le hb a t) (poissonKer_nonneg hs.le _ _)
 
-theorem integral_pker_mul_pker_of_ne {b s : ℝ} (hb : 0 < b) (hs : 0 < s) {a ξ : ℝ}
-    (hne : a ≠ ξ) : ∫ t, pker b a t * pker s ξ t = pker (b + s) ξ a := by
+theorem integral_poissonKer_mul_poissonKer_of_ne {b s : ℝ} (hb : 0 < b) (hs : 0 < s) {a ξ : ℝ}
+    (hne : a ≠ ξ) : ∫ t, poissonKer b a t * poissonKer s ξ t = poissonKer (b + s) ξ a := by
   set u := a - ξ with hu
   have : u ≠ 0 := sub_ne_zero.mpr hne
   set M := u ^ 2 + (b - s) ^ 2
@@ -187,7 +188,7 @@ theorem integral_pker_mul_pker_of_ne {b s : ℝ} (hb : 0 < b) (hs : 0 < s) {a ξ
   set G : ℝ → ℝ := fun t ↦ K * (-u * (Real.log ((t - a) ^ 2 + b ^ 2) -
       Real.log ((t - ξ) ^ 2 + s ^ 2)) + K1 * Real.arctan ((t - a) / b) +
       K2 * Real.arctan ((t - ξ) / s)) with hG
-  have hderiv : ∀ t, HasDerivAt G (pker b a t * pker s ξ t) t := by
+  have hderiv : ∀ t, HasDerivAt G (poissonKer b a t * poissonKer s ξ t) t := by
     intro t
     have hQ1 : 0 < (t - a) ^ 2 + b ^ 2 := by positivity
     have hQ2 : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
@@ -198,7 +199,7 @@ theorem integral_pker_mul_pker_of_ne {b s : ℝ} (hb : 0 < b) (hs : 0 < s) {a ξ
     convert h using 1
     have hpoly := semigroup_poly t a ξ b s
     rw [← hu] at hpoly
-    simp only [pker, hK, hK1, hK2]
+    simp only [poissonKer, hK, hK1, hK2]
     field_simp
     linear_combination (b * s * Real.pi ^ 2) * hpoly
   have htop : Tendsto G atTop (𝓝 (K * (-u * 0 + K1 * (Real.pi / 2) + K2 * (Real.pi / 2)))) :=
@@ -210,30 +211,32 @@ theorem integral_pker_mul_pker_of_ne {b s : ℝ} (hb : 0 < b) (hs : 0 < s) {a ξ
     ((((tendsto_log_sub_log_atBot a b ξ s).const_mul (-u)).add
       ((tendsto_arctan_sub_div_atBot hb a).const_mul K1)).add
       ((tendsto_arctan_sub_div_atBot hs ξ).const_mul K2)).const_mul K
-  rw [integral_of_hasDerivAt_of_tendsto hderiv (integrable_pker_mul_pker hb hs a ξ) hbot htop]
-  simp only [pker, hK, hK1, hK2]
+  rw [integral_of_hasDerivAt_of_tendsto hderiv (integrable_poissonKer_mul_poissonKer hb hs a ξ)
+    hbot htop]
+  simp only [poissonKer, hK, hK1, hK2]
   rw [← hu, ← hN_def]
   field_simp
   ring
 
-theorem continuous_integral_pker_mul_pker {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (ξ : ℝ) :
-    Continuous fun a ↦ ∫ t, pker b a t * pker s ξ t := by
-  refine continuous_of_dominated (bound := fun t ↦ 1 / (Real.pi * b) * pker s ξ t)
-    (fun a ↦ ((continuous_pker hb a).mul (continuous_pker hs ξ)).aestronglyMeasurable)
-    (fun a ↦ ae_of_all _ fun t ↦ ?_) ((integrable_pker hs ξ).const_mul _)
+theorem continuous_integral_poissonKer_mul_poissonKer {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (ξ : ℝ) :
+    Continuous fun a ↦ ∫ t, poissonKer b a t * poissonKer s ξ t := by
+  refine continuous_of_dominated (bound := fun t ↦ 1 / (Real.pi * b) * poissonKer s ξ t)
+    (fun a ↦ ((continuous_poissonKer hb a).mul (continuous_poissonKer hs ξ)).aestronglyMeasurable)
+    (fun a ↦ ae_of_all _ fun t ↦ ?_) ((integrable_poissonKer hs ξ).const_mul _)
     (ae_of_all _ fun t ↦ ?_)
-  · rw [Real.norm_of_nonneg (mul_nonneg (pker_nonneg hb.le _ _) (pker_nonneg hs.le _ _))]
-    exact mul_le_mul_of_nonneg_right (pker_le hb a t) (pker_nonneg hs.le _ _)
-  · unfold pker
+  · rw [Real.norm_of_nonneg
+      (mul_nonneg (poissonKer_nonneg hb.le _ _) (poissonKer_nonneg hs.le _ _))]
+    exact mul_le_mul_of_nonneg_right (poissonKer_le hb a t) (poissonKer_nonneg hs.le _ _)
+  · unfold poissonKer
     exact (continuous_const.div (by fun_prop) (fun a ↦ by positivity)).mul continuous_const
 
 /-- **The semigroup law** `∫ P_b(t − a) P_s(t − ξ) dt = P_{b+s}(a − ξ)`. -/
-theorem integral_pker_mul_pker {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (a ξ : ℝ) :
-    ∫ t, pker b a t * pker s ξ t = pker (b + s) ξ a := by
-  have hR : Continuous fun a ↦ pker (b + s) ξ a := continuous_pker (by linarith) ξ
+theorem integral_poissonKer_mul_poissonKer {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (a ξ : ℝ) :
+    ∫ t, poissonKer b a t * poissonKer s ξ t = poissonKer (b + s) ξ a := by
+  have hR : Continuous fun a ↦ poissonKer (b + s) ξ a := continuous_poissonKer (by linarith) ξ
   have h := Continuous.ext_on (dense_compl_singleton ξ)
-    (continuous_integral_pker_mul_pker hb hs ξ) hR
-    (fun a ha ↦ integral_pker_mul_pker_of_ne hb hs ha)
+    (continuous_integral_poissonKer_mul_poissonKer hb hs ξ) hR
+    (fun a ha ↦ integral_poissonKer_mul_poissonKer_of_ne hb hs ha)
   exact congrFun h a
 
 /-! ## Integrability of `log|z − t| P_s(t − ξ)` -/
@@ -250,10 +253,10 @@ theorem log_norm_sub_ofReal (z : ℂ) (t : ℝ) :
   rw [norm_sub_ofReal_eq, Real.log_sqrt (by positivity)]
 
 /-- `P_s(v) ≤ C/(1 + |v|)²`. -/
-theorem pker_le_div_one_add_abs_sq {s : ℝ} (hs : 0 < s) (v : ℝ) :
-    pker s 0 v ≤ 2 * (s + 1 / s) / Real.pi / (1 + |v|) ^ 2 := by
+theorem poissonKer_le_div_one_add_abs_sq {s : ℝ} (hs : 0 < s) (v : ℝ) :
+    poissonKer s 0 v ≤ 2 * (s + 1 / s) / Real.pi / (1 + |v|) ^ 2 := by
   have := Real.pi_pos
-  rw [pker, sub_zero, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+  rw [poissonKer, sub_zero, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
   have h1 : (1 + |v|) ^ 2 ≤ 2 * (1 + v ^ 2) := by
     nlinarith [sq_abs v, sq_nonneg (1 - |v|)]
   have h2 : s * (2 * (1 + v ^ 2)) ≤ 2 * (s + 1 / s) * (v ^ 2 + s ^ 2) := by
@@ -270,15 +273,15 @@ theorem pker_le_div_one_add_abs_sq {s : ℝ} (hs : 0 < s) (v : ℝ) :
     _ ≤ Real.pi * (2 * (s + 1 / s) * (v ^ 2 + s ^ 2)) := by gcongr
     _ = 2 * (s + 1 / s) * (Real.pi * (v ^ 2 + s ^ 2)) := by ring
 
-theorem integrable_log_one_add_abs_mul_pker_zero {s : ℝ} (hs : 0 < s) :
-    Integrable fun v : ℝ ↦ Real.log (1 + |v|) * pker s 0 v := by
+theorem integrable_log_one_add_abs_mul_poissonKer_zero {s : ℝ} (hs : 0 < s) :
+    Integrable fun v : ℝ ↦ Real.log (1 + |v|) * poissonKer s 0 v := by
   set C := 2 * (s + 1 / s) / Real.pi
   have : 0 ≤ C := by positivity
   have hint : Integrable fun v : ℝ ↦ 2 * C * (1 + ‖v‖) ^ (-(3 / 2 : ℝ)) :=
     (integrable_one_add_norm (by simp; norm_num)).const_mul _
   refine hint.mono' ?_ (ae_of_all _ fun v ↦ ?_)
   · exact ((Real.measurable_log.comp (by fun_prop)).mul
-      (continuous_pker hs 0).measurable).aestronglyMeasurable
+      (continuous_poissonKer hs 0).measurable).aestronglyMeasurable
   have hw : 1 ≤ 1 + |v| := by linarith [abs_nonneg v]
   have hw0 : 0 < 1 + |v| := by linarith
   have hlog0 : 0 ≤ Real.log (1 + |v|) := Real.log_nonneg hw
@@ -288,26 +291,27 @@ theorem integrable_log_one_add_abs_mul_pker_zero {s : ℝ} (hs : 0 < s) :
   have hrpow : (1 + |v|) ^ (-(3 / 2 : ℝ)) = (1 + |v|) ^ (1 / 2 : ℝ) / (1 + |v|) ^ 2 := by
     rw [show (-(3 / 2 : ℝ)) = 1 / 2 - 2 by norm_num, Real.rpow_sub hw0, Real.rpow_two]
   rw [Real.norm_eq_abs, Real.norm_eq_abs, hrpow,
-    abs_of_nonneg (mul_nonneg hlog0 (pker_nonneg hs.le _ _))]
-  calc Real.log (1 + |v|) * pker s 0 v ≤ (2 * (1 + |v|) ^ (1 / 2 : ℝ)) * (C / (1 + |v|) ^ 2) :=
-        mul_le_mul hlog (pker_le_div_one_add_abs_sq hs v) (pker_nonneg hs.le _ _)
+    abs_of_nonneg (mul_nonneg hlog0 (poissonKer_nonneg hs.le _ _))]
+  calc Real.log (1 + |v|) * poissonKer s 0 v
+      ≤ (2 * (1 + |v|) ^ (1 / 2 : ℝ)) * (C / (1 + |v|) ^ 2) :=
+        mul_le_mul hlog (poissonKer_le_div_one_add_abs_sq hs v) (poissonKer_nonneg hs.le _ _)
           (by positivity)
     _ = 2 * C * ((1 + |v|) ^ (1 / 2 : ℝ) / (1 + |v|) ^ 2) := by ring
 
-theorem integrable_log_one_add_abs_mul_pker {s : ℝ} (hs : 0 < s) (c ξ : ℝ) :
-    Integrable fun t : ℝ ↦ Real.log (1 + |t - c|) * pker s ξ t := by
-  have h1 : Integrable fun t : ℝ ↦ Real.log (1 + |t - ξ|) * pker s ξ t := by
-    have := (integrable_log_one_add_abs_mul_pker_zero hs).comp_sub_right ξ
+theorem integrable_log_one_add_abs_mul_poissonKer {s : ℝ} (hs : 0 < s) (c ξ : ℝ) :
+    Integrable fun t : ℝ ↦ Real.log (1 + |t - c|) * poissonKer s ξ t := by
+  have h1 : Integrable fun t : ℝ ↦ Real.log (1 + |t - ξ|) * poissonKer s ξ t := by
+    have := (integrable_log_one_add_abs_mul_poissonKer_zero hs).comp_sub_right ξ
     refine this.congr (ae_of_all _ fun t ↦ ?_)
-    simp [pker]
+    simp [poissonKer]
   have h2 : Integrable fun t : ℝ ↦
-      (Real.log (1 + |t - ξ|) + Real.log (1 + |c - ξ|)) * pker s ξ t := by
+      (Real.log (1 + |t - ξ|) + Real.log (1 + |c - ξ|)) * poissonKer s ξ t := by
     simp_rw [add_mul]
-    exact h1.add ((integrable_pker hs ξ).const_mul _)
+    exact h1.add ((integrable_poissonKer hs ξ).const_mul _)
   refine h2.mono' ?_ (ae_of_all _ fun t ↦ ?_)
   · exact ((Real.measurable_log.comp (by fun_prop)).mul
-      (continuous_pker hs ξ).measurable).aestronglyMeasurable
-  have hP := pker_nonneg hs.le ξ t
+      (continuous_poissonKer hs ξ).measurable).aestronglyMeasurable
+  have hP := poissonKer_nonneg hs.le ξ t
   have hl0 : 0 ≤ Real.log (1 + |t - c|) := Real.log_nonneg (by linarith [abs_nonneg (t - c)])
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hl0 hP)]
   refine mul_le_mul_of_nonneg_right ?_ hP
@@ -370,34 +374,35 @@ theorem abs_log_norm_sub_le (z : ℂ) {t : ℝ} (ht : t ≠ z.re) :
     exact hup
 
 /-- **Lemma 1.3**: `t ↦ log|z − t| P_s(t − ξ)` is integrable. -/
-theorem integrable_log_norm_sub_mul_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
-    Integrable fun t : ℝ ↦ Real.log ‖z - t‖ * pker s ξ t := by
+theorem integrable_log_norm_sub_mul_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
+    Integrable fun t : ℝ ↦ Real.log ‖z - t‖ * poissonKer s ξ t := by
   have hg : Integrable fun t : ℝ ↦
       (Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t / (Real.pi * s) +
-        (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|)) * pker s ξ t := by
+        (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|)) * poissonKer s ξ t := by
     refine Integrable.add ?_ ?_
     · exact ((integrableOn_abs_log_sub z.re).integrable_indicator measurableSet_Icc).div_const _
     · simp_rw [add_mul]
-      exact (integrable_log_one_add_abs_mul_pker hs z.re ξ).add
-        ((integrable_pker hs ξ).const_mul _)
+      exact (integrable_log_one_add_abs_mul_poissonKer hs z.re ξ).add
+        ((integrable_poissonKer hs ξ).const_mul _)
   refine hg.mono' ?_ ?_
   · exact ((Real.measurable_log.comp (by fun_prop)).mul
-      (continuous_pker hs ξ).measurable).aestronglyMeasurable
+      (continuous_poissonKer hs ξ).measurable).aestronglyMeasurable
   have hnull : ∀ᵐ t : ℝ, t ≠ z.re := by
     simp [ae_iff]
   filter_upwards [hnull] with t ht
-  have hP := pker_nonneg hs.le ξ t
-  have hPle := pker_le hs ξ t
+  have hP := poissonKer_nonneg hs.le ξ t
+  have hPle := poissonKer_le hs ξ t
   have hb := abs_log_norm_sub_le z ht
   have hi : 0 ≤ (Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t :=
     indicator_nonneg (fun _ _ ↦ abs_nonneg _) _
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hP]
-  calc |Real.log ‖z - t‖| * pker s ξ t
+  calc |Real.log ‖z - t‖| * poissonKer s ξ t
       ≤ ((Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t +
-          (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|))) * pker s ξ t :=
+          (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|))) * poissonKer s ξ t :=
         mul_le_mul_of_nonneg_right hb hP
     _ ≤ (Icc (z.re - 1) (z.re + 1)).indicator (fun t ↦ |Real.log (t - z.re)|) t /
-          (Real.pi * s) + (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|)) * pker s ξ t := by
+          (Real.pi * s) +
+        (Real.log (1 + |t - z.re|) + Real.log (1 + |z.im|)) * poissonKer s ξ t := by
         rw [add_mul]
         gcongr
         rw [div_eq_mul_one_div]
@@ -407,11 +412,11 @@ theorem integrable_log_norm_sub_mul_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : 
 
 /-- `L(a, b) = ∫ ½ log((t − a)² + b²) P_s(t − ξ) dt`. -/
 def logPot (s ξ a b : ℝ) : ℝ :=
-  ∫ t, Real.log ((t - a) ^ 2 + b ^ 2) / 2 * pker s ξ t
+  ∫ t, Real.log ((t - a) ^ 2 + b ^ 2) / 2 * poissonKer s ξ t
 
 theorem integrable_logPot_integrand {s : ℝ} (hs : 0 < s) (ξ a b : ℝ) :
-    Integrable fun t ↦ Real.log ((t - a) ^ 2 + b ^ 2) / 2 * pker s ξ t := by
-  have := integrable_log_norm_sub_mul_pker hs ξ ((a : ℂ) + (b : ℂ) * Complex.I)
+    Integrable fun t ↦ Real.log ((t - a) ^ 2 + b ^ 2) / 2 * poissonKer s ξ t := by
+  have := integrable_log_norm_sub_mul_poissonKer hs ξ ((a : ℂ) + (b : ℂ) * Complex.I)
   refine this.congr (ae_of_all _ fun t ↦ ?_)
   simp only
   rw [log_norm_sub_ofReal]
@@ -462,16 +467,16 @@ theorem integral_shifted_deriv {u s c b : ℝ} (hs : 0 < s) (hc : 0 ≤ c) (hcb 
 theorem logPot_sub {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {c b : ℝ} (hc : 0 ≤ c) (hcb : c ≤ b) :
     logPot s ξ a b - logPot s ξ a c =
       Real.log ((a - ξ) ^ 2 + (b + s) ^ 2) / 2 - Real.log ((a - ξ) ^ 2 + (c + s) ^ 2) / 2 := by
-  set F : ℝ → ℝ → ℝ := fun β t ↦ β / ((t - a) ^ 2 + β ^ 2) * pker s ξ t with hF
-  have hFpk : ∀ β, 0 < β → ∀ t, F β t = Real.pi * (pker β a t * pker s ξ t) := by
+  set F : ℝ → ℝ → ℝ := fun β t ↦ β / ((t - a) ^ 2 + β ^ 2) * poissonKer s ξ t with hF
+  have hFpk : ∀ β, 0 < β → ∀ t, F β t = Real.pi * (poissonKer β a t * poissonKer s ξ t) := by
     intro β hβ t
-    simp only [hF, pker]
+    simp only [hF, poissonKer]
     have : 0 < (t - a) ^ 2 + β ^ 2 := by positivity
     field_simp
   have hinner : ∀ β, 0 < β → ∫ t, F β t = (β + s) / ((a - ξ) ^ 2 + (β + s) ^ 2) := by
     intro β hβ
     simp_rw [hFpk β hβ]
-    rw [integral_const_mul, integral_pker_mul_pker hβ hs, pker]
+    rw [integral_const_mul, integral_poissonKer_mul_poissonKer hβ hs, poissonKer]
     field_simp
   have h1 : logPot s ξ a b - logPot s ξ a c = ∫ t, ∫ β in c..b, F β t := by
     rw [logPot, logPot, ← integral_sub (integrable_logPot_integrand hs ξ a b)
@@ -484,7 +489,7 @@ theorem logPot_sub {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {c b : ℝ} (hc : 0 ≤ c
   have hmeas : AEStronglyMeasurable (Function.uncurry F)
       ((volume.restrict (uIoc c b)).prod volume) := by
     refine Measurable.aestronglyMeasurable ?_
-    simp only [hF, pker, Function.uncurry_def]
+    simp only [hF, poissonKer, Function.uncurry_def]
     fun_prop
   have hint : Integrable (Function.uncurry F) ((volume.restrict (uIoc c b)).prod volume) := by
     rw [integrable_prod_iff hmeas]
@@ -495,7 +500,7 @@ theorem logPot_sub {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {c b : ℝ} (hc : 0 ≤ c
       have hβ0 : 0 < β := hc.trans_lt hβ.1
       simp only [Function.uncurry_apply_pair]
       simp_rw [hFpk β hβ0]
-      exact (integrable_pker_mul_pker hβ0 hs a ξ).const_mul _
+      exact (integrable_poissonKer_mul_poissonKer hβ0 hs a ξ).const_mul _
     · have hcont : ContinuousOn (fun β ↦ (β + s) / ((a - ξ) ^ 2 + (β + s) ^ 2)) (Icc c b) := by
         refine (continuousOn_id.add continuousOn_const).div (by fun_prop) (fun β hβ ↦ ?_)
         have : 0 < β + s := by linarith [hβ.1]
@@ -510,7 +515,7 @@ theorem logPot_sub {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {c b : ℝ} (hc : 0 ≤ c
       simp only
       rw [Real.norm_of_nonneg]
       simp only [hF]
-      exact mul_nonneg (div_nonneg hβ0.le (by positivity)) (pker_nonneg hs.le _ _)
+      exact mul_nonneg (div_nonneg hβ0.le (by positivity)) (poissonKer_nonneg hs.le _ _)
   rw [h1, ← intervalIntegral_integral_swap hint]
   rw [intervalIntegral.integral_congr_ae (g := fun β ↦ (β + s) / ((a - ξ) ^ 2 + (β + s) ^ 2))]
   · exact integral_shifted_deriv hs hc hcb
@@ -522,26 +527,27 @@ theorem logPot_sub {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {c b : ℝ} (hc : 0 ≤ c
 theorem tendsto_logPot_sub_log {s : ℝ} (hs : 0 < s) (ξ a : ℝ) :
     Tendsto (fun b ↦ logPot s ξ a b - Real.log (b ^ 2) / 2) atTop (𝓝 0) := by
   set F : ℝ → ℝ → ℝ := fun b t ↦
-    (Real.log ((t - a) ^ 2 + b ^ 2) - Real.log (b ^ 2)) / 2 * pker s ξ t with hF
+    (Real.log ((t - a) ^ 2 + b ^ 2) - Real.log (b ^ 2)) / 2 * poissonKer s ξ t with hF
   have heq : ∀ b, ∫ t, F b t = logPot s ξ a b - Real.log (b ^ 2) / 2 := by
     intro b
-    have : ∀ t, F b t = Real.log ((t - a) ^ 2 + b ^ 2) / 2 * pker s ξ t -
-        Real.log (b ^ 2) / 2 * pker s ξ t := fun t ↦ by simp only [hF]; ring
+    have : ∀ t, F b t = Real.log ((t - a) ^ 2 + b ^ 2) / 2 * poissonKer s ξ t -
+        Real.log (b ^ 2) / 2 * poissonKer s ξ t := fun t ↦ by simp only [hF]; ring
     simp_rw [this]
-    rw [integral_sub (integrable_logPot_integrand hs ξ a b) ((integrable_pker hs ξ).const_mul _),
-      integral_const_mul, integral_pker hs, mul_one, logPot]
+    rw [integral_sub (integrable_logPot_integrand hs ξ a b)
+        ((integrable_poissonKer hs ξ).const_mul _),
+      integral_const_mul, integral_poissonKer hs, mul_one, logPot]
   have hlim : Tendsto (fun b ↦ ∫ t, F b t) atTop (𝓝 (∫ _ : ℝ, (0 : ℝ))) := by
     refine tendsto_integral_filter_of_dominated_convergence
-      (fun t ↦ Real.log ((t - a) ^ 2 + 1 ^ 2) / 2 * pker s ξ t) ?_ ?_
+      (fun t ↦ Real.log ((t - a) ^ 2 + 1 ^ 2) / 2 * poissonKer s ξ t) ?_ ?_
       (integrable_logPot_integrand hs ξ a 1) ?_
     · refine Eventually.of_forall fun b ↦ ?_
       refine Measurable.aestronglyMeasurable ?_
-      simp only [hF, pker]
+      simp only [hF, poissonKer]
       fun_prop
     · filter_upwards [eventually_ge_atTop 1] with b hb
       refine ae_of_all _ fun t ↦ ?_
       have hb2 : 1 ≤ b ^ 2 := by nlinarith
-      have hP := pker_nonneg hs.le ξ t
+      have hP := poissonKer_nonneg hs.le ξ t
       have hlow : Real.log (b ^ 2) ≤ Real.log ((t - a) ^ 2 + b ^ 2) :=
         Real.log_le_log (by positivity) (by nlinarith [sq_nonneg (t - a)])
       have hup : Real.log ((t - a) ^ 2 + b ^ 2) ≤ Real.log ((t - a) ^ 2 + 1 ^ 2) +
@@ -556,7 +562,7 @@ theorem tendsto_logPot_sub_log {s : ℝ} (hs : 0 < s) (ξ a : ℝ) :
       rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by linarith) hP)]
       exact mul_le_mul_of_nonneg_right hle hP
     · refine ae_of_all _ fun t ↦ ?_
-      have h := ((tendsto_log_sub_log_atTop 0 (t - a) 0 0).div_const 2).mul_const (pker s ξ t)
+      have h := ((tendsto_log_sub_log_atTop 0 (t - a) 0 0).div_const 2).mul_const (poissonKer s ξ t)
       simp only [zero_div, zero_mul] at h
       refine h.congr fun b ↦ ?_
       simp only [hF, sub_zero]
@@ -593,21 +599,25 @@ theorem logPot_eq {s : ℝ} (hs : 0 < s) (ξ a : ℝ) {b : ℝ} (hb : 0 ≤ b) :
   simp only [hD] at this hD0
   linarith
 
-/-- **The Poisson identity** `∫ log|z − t| P_s(t − ξ) dt = log|Re z − ξ + i(|Im z| + s)|`. -/
-theorem integral_log_norm_sub_mul_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
-    ∫ t : ℝ, Real.log ‖z - t‖ * pker s ξ t =
+/-- **Poisson identity** (p. 408, used implicitly):
+`∫ log|z − t| P_s(t − ξ) dt = log|Re z − ξ + i(|Im z| + s)|` for every `z ∈ ℂ` (including real
+`z`, where the integrand has a logarithmic singularity). -/
+theorem integral_log_norm_sub_mul_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
+    ∫ t : ℝ, Real.log ‖z - t‖ * poissonKer s ξ t =
       Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * Complex.I‖ := by
   rw [log_norm_add_mul_I]
-  have : (fun t : ℝ ↦ Real.log ‖z - t‖ * pker s ξ t) =
-      fun t ↦ Real.log ((t - z.re) ^ 2 + |z.im| ^ 2) / 2 * pker s ξ t :=
+  have : (fun t : ℝ ↦ Real.log ‖z - t‖ * poissonKer s ξ t) =
+      fun t ↦ Real.log ((t - z.re) ^ 2 + |z.im| ^ 2) / 2 * poissonKer s ξ t :=
     funext fun t ↦ by rw [log_norm_sub_ofReal]
   rw [this, ← logPot, logPot_eq hs ξ z.re (abs_nonneg _)]
 
 /-! ## The principal value `PV ∫ P_s(t − ξ) dt/t` -/
 
-/-- `c(s, ξ) = ∫ (1 − χ_{[−1,1]}(t)) t⁻¹ P_s(t − ξ) dt` (definitionally `OCS.poissonConv`). -/
-def pconv (s ξ : ℝ) : ℝ :=
-  ∫ t : ℝ, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * pker s ξ t)
+/-- `c(s, ξ) = ∫ (1 − χ_{[−1,1]}(t)) P_s(t − ξ) dt / t`: the coefficient of `Re z` in the
+potential `U_{P_s(·−ξ)}` of Lemma 3's form, and the corrected convergence factor of `F_A`
+(NOTEBOOK N-04). -/
+def poissonConv (s ξ : ℝ) : ℝ :=
+  ∫ t : ℝ, (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * poissonKer s ξ t)
 
 /-- The primitive of `t⁻¹ P_s(t − ξ)` on `t ≠ 0`. -/
 def pvPrim (s ξ t : ℝ) : ℝ :=
@@ -625,12 +635,12 @@ def pvKer (s ξ t : ℝ) : ℝ :=
   4 * s * ξ / (Real.pi * (((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2)))
 
 theorem pvKer_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : t ≠ 0) :
-    (pker s ξ t - pker s ξ (-t)) / t = pvKer s ξ t := by
+    (poissonKer s ξ t - poissonKer s ξ (-t)) / t = pvKer s ξ t := by
   have : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
   have : 0 < (t + ξ) ^ 2 + s ^ 2 := by positivity
   have : 0 < (-t - ξ) ^ 2 + s ^ 2 := by positivity
   have e : (-t - ξ) ^ 2 + s ^ 2 = (t + ξ) ^ 2 + s ^ 2 := by ring
-  simp only [pker, pvKer, e]
+  simp only [poissonKer, pvKer, e]
   field_simp
   ring
 
@@ -656,8 +666,9 @@ theorem hasDerivAt_pvSym {s : ℝ} (hs : 0 < s) (ξ t : ℝ) :
   field_simp
   ring
 
-theorem integral_pker_sub_div_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
-    ∫ t in (0 : ℝ)..1, (pker s ξ t - pker s ξ (-t)) / t = ∫ t in (0 : ℝ)..1, pvKer s ξ t := by
+theorem integral_poissonKer_sub_div_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t
+      = ∫ t in (0 : ℝ)..1, pvKer s ξ t := by
   refine intervalIntegral.integral_congr_ae (ae_of_all _ fun t ht ↦ ?_)
   rw [uIoc_of_le zero_le_one] at ht
   exact pvKer_eq hs ξ ht.1.ne'
@@ -672,7 +683,7 @@ theorem integral_pvKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
   rw [this, sub_zero]
 
 theorem hasDerivAt_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : t ≠ 0) :
-    HasDerivAt (pvPrim s ξ) (t⁻¹ * pker s ξ t) t := by
+    HasDerivAt (pvPrim s ξ) (t⁻¹ * poissonKer s ξ t) t := by
   have h0 : (t - 0) ^ 2 + 0 ^ 2 ≠ 0 := by simp [ht]
   have h1 : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
   have h := ((((hasDerivAt_log_sq_add 0 0 t h0).sub
@@ -681,7 +692,7 @@ theorem hasDerivAt_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : t �
     (s / (Real.pi * (ξ ^ 2 + s ^ 2)))
   refine h.congr_deriv ?_
   have : 0 < ξ ^ 2 + s ^ 2 := by positivity
-  simp only [pker, sub_zero]
+  simp only [poissonKer, sub_zero]
   field_simp
   ring
 
@@ -711,23 +722,23 @@ theorem tendsto_pvPrim_atBot {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
   rw [e]
   exact h
 
-theorem abs_inv_mul_pker_le {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : 1 ≤ |t|) :
-    ‖t⁻¹ * pker s ξ t‖ ≤ pker s ξ t := by
-  rw [norm_mul, Real.norm_of_nonneg (pker_nonneg hs.le _ _), norm_inv, Real.norm_eq_abs]
-  exact mul_le_of_le_one_left (pker_nonneg hs.le _ _) (inv_le_one_of_one_le₀ ht)
+theorem abs_inv_mul_poissonKer_le {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : 1 ≤ |t|) :
+    ‖t⁻¹ * poissonKer s ξ t‖ ≤ poissonKer s ξ t := by
+  rw [norm_mul, Real.norm_of_nonneg (poissonKer_nonneg hs.le _ _), norm_inv, Real.norm_eq_abs]
+  exact mul_le_of_le_one_left (poissonKer_nonneg hs.le _ _) (inv_le_one_of_one_le₀ ht)
 
-theorem integrableOn_inv_mul_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) {S : Set ℝ}
+theorem integrableOn_inv_mul_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) {S : Set ℝ}
     (hS : MeasurableSet S) (hS1 : ∀ t ∈ S, 1 ≤ |t|) :
-    IntegrableOn (fun t ↦ t⁻¹ * pker s ξ t) S := by
-  refine (integrable_pker hs ξ).integrableOn.mono' ?_ ?_
-  · exact (measurable_inv.mul (continuous_pker hs ξ).measurable).aestronglyMeasurable
+    IntegrableOn (fun t ↦ t⁻¹ * poissonKer s ξ t) S := by
+  refine (integrable_poissonKer hs ξ).integrableOn.mono' ?_ ?_
+  · exact (measurable_inv.mul (continuous_poissonKer hs ξ).measurable).aestronglyMeasurable
   · rw [ae_restrict_iff' hS]
-    exact ae_of_all _ fun t ht ↦ abs_inv_mul_pker_le hs ξ (hS1 t ht)
+    exact ae_of_all _ fun t ht ↦ abs_inv_mul_poissonKer_le hs ξ (hS1 t ht)
 
 /-- `c(s, ξ) = ξ/ρ² − (Q(1) − Q(−1))` with the primitive `Q`. -/
-theorem pconv_eq_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
-    pconv s ξ = ξ / (ξ ^ 2 + s ^ 2) - (pvPrim s ξ 1 - pvPrim s ξ (-1)) := by
-  set g : ℝ → ℝ := fun t ↦ t⁻¹ * pker s ξ t
+theorem poissonConv_eq_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    poissonConv s ξ = ξ / (ξ ^ 2 + s ^ 2) - (pvPrim s ξ 1 - pvPrim s ξ (-1)) := by
+  set g : ℝ → ℝ := fun t ↦ t⁻¹ * poissonKer s ξ t
   set f : ℝ → ℝ := fun t ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * g t with hf
   have hfIio : ∀ t ∈ Iio (-1 : ℝ), f t = g t := fun t ht ↦ by
     have : t ∉ Icc (-1 : ℝ) 1 := fun h ↦ absurd h.1 (not_le.mpr ht)
@@ -743,17 +754,17 @@ theorem pconv_eq_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
     rw [abs_of_pos (by linarith [mem_Ioi.mp ht])]; linarith [mem_Ioi.mp ht]
   have habs3 : ∀ t ∈ Iic (-1 : ℝ), 1 ≤ |t| := fun t ht ↦ by
     rw [abs_of_neg (by linarith [mem_Iic.mp ht])]; linarith [mem_Iic.mp ht]
-  have hgIio := integrableOn_inv_mul_pker hs ξ measurableSet_Iio habs1
-  have hgIoi := integrableOn_inv_mul_pker hs ξ measurableSet_Ioi habs2
-  have hgIic := integrableOn_inv_mul_pker hs ξ measurableSet_Iic habs3
+  have hgIio := integrableOn_inv_mul_poissonKer hs ξ measurableSet_Iio habs1
+  have hgIoi := integrableOn_inv_mul_poissonKer hs ξ measurableSet_Ioi habs2
+  have hgIic := integrableOn_inv_mul_poissonKer hs ξ measurableSet_Iic habs3
   have hfIio' : IntegrableOn f (Iio (-1)) := hgIio.congr_fun (fun t ht ↦ (hfIio t ht).symm)
     measurableSet_Iio
   have hfIoi' : IntegrableOn f (Ioi 1) := hgIoi.congr_fun (fun t ht ↦ (hfIoi t ht).symm)
     measurableSet_Ioi
   have hfIcc' : IntegrableOn f (Icc (-1) 1) :=
     (integrableOn_zero).congr_fun (fun t ht ↦ (hfIcc t ht).symm) measurableSet_Icc
-  have hsplit : pconv s ξ = (∫ t in Iio (-1 : ℝ), g t) + ∫ t in Ioi (1 : ℝ), g t := by
-    have e1 : pconv s ξ = (∫ t in Iio (-1 : ℝ), f t) + ∫ t in Ici (-1 : ℝ), f t :=
+  have hsplit : poissonConv s ξ = (∫ t in Iio (-1 : ℝ), g t) + ∫ t in Ioi (1 : ℝ), g t := by
+    have e1 : poissonConv s ξ = (∫ t in Iio (-1 : ℝ), f t) + ∫ t in Ici (-1 : ℝ), f t :=
       (intervalIntegral.integral_Iio_add_Ici hfIio' (by
         rw [← Icc_union_Ioi_eq_Ici (by norm_num : (-1 : ℝ) ≤ 1)]
         exact hfIcc'.union hfIoi')).symm
@@ -786,16 +797,18 @@ theorem pvPrim_sub_eq_pvSym (s ξ : ℝ) :
   norm_num
   ring
 
-/-- **The principal value** in the form of `poissonConv_eq`. -/
-theorem pconv_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
-    pconv s ξ = ξ / (ξ ^ 2 + s ^ 2) -
-      ∫ t in (0 : ℝ)..1, (pker s ξ t - pker s ξ (-t)) / t := by
-  rw [pconv_eq_pvPrim hs, integral_pker_sub_div_eq hs, integral_pvKer hs,
+/-- **The principal value** `PV ∫ P_s(t − ξ) dt/t = ξ/(ξ² + s²) = Re(1/(ξ + is))`, written as
+`c(s, ξ) = ξ/(ξ² + s²) − ∫_0^1 (P_s(t − ξ) − P_s(−t − ξ)) dt/t`; the last integral is
+`PV ∫_{−1}^{1} P_s(t − ξ) dt/t`, the paper's `κ_λ` of NOTEBOOK N-04. -/
+theorem poissonConv_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    poissonConv s ξ = ξ / (ξ ^ 2 + s ^ 2) -
+      ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t := by
+  rw [poissonConv_eq_pvPrim hs, integral_poissonKer_sub_div_eq hs, integral_pvKer hs,
     pvPrim_sub_eq_pvSym]
 
-theorem integral_pker_sub_div_pos {s ξ : ℝ} (hs : 0 < s) (hξ : 0 < ξ) :
-    0 < ∫ t in (0 : ℝ)..1, (pker s ξ t - pker s ξ (-t)) / t := by
-  rw [integral_pker_sub_div_eq hs]
+theorem integral_poissonKer_sub_div_pos {s ξ : ℝ} (hs : 0 < s) (hξ : 0 < ξ) :
+    0 < ∫ t in (0 : ℝ)..1, (poissonKer s ξ t - poissonKer s ξ (-t)) / t := by
+  rw [integral_poissonKer_sub_div_eq hs]
   refine intervalIntegral.intervalIntegral_pos_of_pos_on
     ((continuous_pvKer hs ξ).intervalIntegrable _ _) (fun t _ ↦ ?_) zero_lt_one
   unfold pvKer
@@ -815,9 +828,9 @@ theorem pvKer_denom_ge {s ξ t : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) (ht0 : 0 ≤ 
   have : 2 * t ^ 2 * P ≤ 2 * P := by nlinarith
   nlinarith [sq_nonneg (t ^ 2)]
 
-theorem abs_pconv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) :
-    |pconv s ξ - ξ / (ξ ^ 2 + s ^ 2)| ≤ 11 * s / Real.sqrt (ξ ^ 2 + s ^ 2) ^ 3 := by
-  rw [pconv_eq hs, sub_sub_cancel_left, abs_neg, integral_pker_sub_div_eq hs]
+theorem abs_poissonConv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) :
+    |poissonConv s ξ - ξ / (ξ ^ 2 + s ^ 2)| ≤ 11 * s / Real.sqrt (ξ ^ 2 + s ^ 2) ^ 3 := by
+  rw [poissonConv_eq hs, sub_sub_cancel_left, abs_neg, integral_poissonKer_sub_div_eq hs]
   set P := ξ ^ 2 + s ^ 2 with hP
   set r := Real.sqrt P
   have hP0 : 0 < P := by positivity
@@ -845,31 +858,31 @@ theorem abs_pconv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ ^ 2 +
 
 /-! ## The potential of one Poisson kernel -/
 
-theorem integrable_pconv_integrand {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
-    Integrable fun t : ℝ ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * pker s ξ t) := by
-  refine (integrable_pker hs ξ).mono' ?_ (ae_of_all _ fun t ↦ ?_)
+theorem integrable_poissonConv_integrand {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
+    Integrable fun t : ℝ ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * poissonKer s ξ t) := by
+  refine (integrable_poissonKer hs ξ).mono' ?_ (ae_of_all _ fun t ↦ ?_)
   · refine Measurable.aestronglyMeasurable ?_
     exact (measurable_const.sub (measurable_one.indicator measurableSet_Icc)).mul
-      (measurable_inv.mul (continuous_pker hs ξ).measurable)
+      (measurable_inv.mul (continuous_poissonKer hs ξ).measurable)
   · by_cases ht : t ∈ Icc (-1 : ℝ) 1
-    · simp [indicator_of_mem ht, pker_nonneg hs.le]
+    · simp [indicator_of_mem ht, poissonKer_nonneg hs.le]
     · rw [indicator_of_notMem ht, sub_zero, one_mul]
-      refine abs_inv_mul_pker_le hs ξ ?_
+      refine abs_inv_mul_poissonKer_le hs ξ ?_
       simp only [mem_Icc, not_and_or, not_le] at ht
       rcases ht with h | h
       · rw [abs_of_neg (by linarith)]; linarith
       · rw [abs_of_pos (by linarith)]; linarith
 
 /-- **Lemma 1.7** (explicit form): the potential of `P_s(· − ξ)`. -/
-theorem integral_multU_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
+theorem integral_multU_poissonKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
     ∫ t : ℝ, (Real.log ‖1 - z / t‖ + (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (z / t).re) *
-        pker s ξ t =
+        poissonKer s ξ t =
       Real.log ‖((z.re - ξ : ℝ) : ℂ) + ((|z.im| + s : ℝ) : ℂ) * Complex.I‖ -
-        Real.log ‖(ξ : ℂ) + (s : ℂ) * Complex.I‖ + z.re * pconv s ξ := by
+        Real.log ‖(ξ : ℂ) + (s : ℂ) * Complex.I‖ + z.re * poissonConv s ξ := by
   have hae : ∀ᵐ t : ℝ, (Real.log ‖1 - z / t‖ + (1 - (Icc (-1 : ℝ) 1).indicator 1 t) *
-      (z / t).re) * pker s ξ t = Real.log ‖z - t‖ * pker s ξ t -
-        Real.log ‖(0 : ℂ) - t‖ * pker s ξ t +
-        z.re * ((1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * pker s ξ t)) := by
+      (z / t).re) * poissonKer s ξ t = Real.log ‖z - t‖ * poissonKer s ξ t -
+        Real.log ‖(0 : ℂ) - t‖ * poissonKer s ξ t +
+        z.re * ((1 - (Icc (-1 : ℝ) 1).indicator 1 t) * (t⁻¹ * poissonKer s ξ t)) := by
     filter_upwards [ae_ne_pt_real 0, ae_ne_pt_real z.re] with t ht0 htz
     have hzt : z - t ≠ 0 := by
       intro h
@@ -886,13 +899,14 @@ theorem integral_multU_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) (z : ℂ) :
     rw [h2, h3]
     ring
   rw [integral_congr_ae hae, integral_add, integral_sub, integral_const_mul,
-    integral_log_norm_sub_mul_pker hs, integral_log_norm_sub_mul_pker hs]
-  · rw [log_norm_add_mul_I, log_norm_add_mul_I, log_norm_add_mul_I, pconv]
+    integral_log_norm_sub_mul_poissonKer hs, integral_log_norm_sub_mul_poissonKer hs]
+  · rw [log_norm_add_mul_I, log_norm_add_mul_I, log_norm_add_mul_I, poissonConv]
     simp only [Complex.zero_re, Complex.zero_im, abs_zero, zero_add, zero_sub, neg_sq]
-  · exact integrable_log_norm_sub_mul_pker hs ξ z
-  · exact integrable_log_norm_sub_mul_pker hs ξ 0
-  · exact (integrable_log_norm_sub_mul_pker hs ξ z).sub (integrable_log_norm_sub_mul_pker hs ξ 0)
-  · exact (integrable_pconv_integrand hs ξ).const_mul _
+  · exact integrable_log_norm_sub_mul_poissonKer hs ξ z
+  · exact integrable_log_norm_sub_mul_poissonKer hs ξ 0
+  · exact (integrable_log_norm_sub_mul_poissonKer hs ξ z).sub
+      (integrable_log_norm_sub_mul_poissonKer hs ξ 0)
+  · exact (integrable_poissonConv_integrand hs ξ).const_mul _
 
 /-! ## The limit for `U_1` -/
 

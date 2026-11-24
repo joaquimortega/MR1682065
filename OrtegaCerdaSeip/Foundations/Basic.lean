@@ -43,4 +43,8 @@ def IsWeakDbarSol (Ω : Set ℂ) (u g : ℂ → ℂ) : Prop :=
     ∀ α : ℂ → ℂ, ContDiff ℝ (⊤ : ℕ∞) α → HasCompactSupport α → tsupport α ⊆ Ω →
       ∫ z, u z * dbar α z = -∫ z, g z * α z
 
+/-- `|Im (c z)| = c |Im z|` for real `c ≥ 0`. -/
+theorem abs_im_ofReal_mul {c : ℝ} (hc : 0 ≤ c) (z : ℂ) : |((c : ℂ) * z).im| = c * |z.im| := by
+  simp [abs_mul, abs_of_nonneg hc]
+
 end OCS

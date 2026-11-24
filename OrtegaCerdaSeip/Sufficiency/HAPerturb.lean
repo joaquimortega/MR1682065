@@ -159,9 +159,8 @@ private theorem abs_log_one_add_le {u : ℝ} (hu : |u| ≤ 1 / 2) : |Real.log (1
 
 private theorem norm_sub_ofReal_sq (z : ℂ) (γ : ℝ) :
     ‖z - (γ : ℂ)‖ ^ 2 = (z.re - γ) ^ 2 + z.im ^ 2 := by
-  rw [Complex.sq_norm, Complex.normSq_apply]
-  simp only [sub_re, ofReal_re, sub_im, ofReal_im, sub_zero]
-  ring
+  rw [norm_sub_sq_eq]
+  simp
 
 private theorem norm_sub_perturb_sq (z : ℂ) (γ d : ℝ) :
     ‖z - ((γ : ℂ) + (d : ℂ) * I)‖ ^ 2 = (z.re - γ) ^ 2 + (z.im - d) ^ 2 := by

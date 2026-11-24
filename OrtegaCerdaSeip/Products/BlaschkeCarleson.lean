@@ -118,10 +118,6 @@ theorem isTwoSidedCarlesonSeq_image_conj {Λ : Set ℂ} (h : IsTwoSidedCarlesonS
   simp only [conj_im, abs_neg]
   exact hC x r hr
 
-theorem isBlaschkeSeq_image_conj {Λ : Set ℂ} (h : IsBlaschkeSeq Λ) :
-    IsBlaschkeSeq (conj '' Λ) := by
-  exact h.image_conj
-
 theorem isHypSeparated_image_conj {Λ : Set ℂ} (h : IsHypSeparated Λ) :
     IsHypSeparated (conj '' Λ) := by
   obtain ⟨δ, hδ, h⟩ := h

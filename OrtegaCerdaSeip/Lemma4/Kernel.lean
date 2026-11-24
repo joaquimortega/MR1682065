@@ -118,9 +118,6 @@ theorem norm_sinKernel_eq {ε : ℝ} (hε : 0 < ε) (w : ℂ) :
   rw [sinKernel, norm_div, norm_mul, norm_mul, norm_pow, Complex.norm_real, Complex.norm_real,
     Real.norm_of_nonneg Real.pi_pos.le, Real.norm_of_nonneg hε.le]
 
-theorem abs_im_ofReal_mul {ε : ℝ} (hε : 0 ≤ ε) (w : ℂ) : |((ε : ℂ) * w).im| = ε * |w.im| := by
-  simp [abs_mul, abs_of_nonneg hε]
-
 /-- `|k(w)| ≤ e^{ε|Im w|}/(π|w|)` (from `|sin a| ≤ |a| e^{|Im a|}`). -/
 theorem norm_sinKernel_le {ε : ℝ} (hε : 0 < ε) (w : ℂ) :
     ‖sinKernel ε w‖ ≤ Real.exp (ε * |w.im|) / (Real.pi * ‖w‖) := by

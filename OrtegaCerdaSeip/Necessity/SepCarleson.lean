@@ -84,12 +84,6 @@ private theorem sq_norm_sub_conj_aux (z w : ℂ) :
   simp only [Complex.sub_re, Complex.conj_re, Complex.sub_im, Complex.conj_im]
   ring
 
-private theorem sq_norm_sub_aux (z w : ℂ) :
-    ‖z - w‖ ^ 2 = (z.re - w.re) ^ 2 + (z.im - w.im) ^ 2 := by
-  rw [Complex.sq_norm, Complex.normSq_apply]
-  simp only [Complex.sub_re, Complex.sub_im]
-  ring
-
 /-- Finite partial sums bound the `ℝ≥0∞`-valued sum over a set. -/
 private theorem tsum_ofReal_le_of_sum_le_aux {S : Set ℂ} {g : ℂ → ℝ} (hg : ∀ z ∈ S, 0 ≤ g z) {A : ℝ}
     (h : ∀ F : Finset ℂ, (∀ z ∈ F, z ∈ S) → ∑ z ∈ F, g z ≤ A) :
@@ -221,7 +215,7 @@ theorem IsInterpolatingWithConst.le_sigmaDist_of_im_nonneg (hτ : 0 ≤ τ)
       linarith
     have h2 : ‖w - conj w'‖ ≤ ‖w - w'‖ := by
       refine le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg _) ?_
-      rw [sq_norm_sub_conj_aux, sq_norm_sub_aux]
+      rw [sq_norm_sub_conj_aux, norm_sub_sq_eq]
       nlinarith
     nlinarith
 
