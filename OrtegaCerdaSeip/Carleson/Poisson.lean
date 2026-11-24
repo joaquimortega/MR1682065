@@ -54,7 +54,8 @@ theorem lintegral_sqrt_div_eq {t : ℝ} (ht : 0 < t) :
 theorem lintegral_sqrt_div_add_one_le {t : ℝ} (ht : 1 ≤ t) :
     ∫⁻ s in Ioo 0 (1 / t), ENNReal.ofReal (Real.sqrt (t / s) + 1) ≤ 3 := by
   have ht0 : 0 < t := by linarith
-  have hsplit : ∀ s, ENNReal.ofReal (Real.sqrt (t / s) + 1) = ENNReal.ofReal (Real.sqrt (t / s)) + 1 :=
+  have hsplit : ∀ s, ENNReal.ofReal (Real.sqrt (t / s) + 1)
+      = ENNReal.ofReal (Real.sqrt (t / s)) + 1 :=
     fun s ↦ by rw [ENNReal.ofReal_add (Real.sqrt_nonneg _) zero_le_one, ENNReal.ofReal_one]
   simp_rw [hsplit]
   rw [lintegral_add_right _ measurable_const, setLIntegral_const, one_mul, Real.volume_Ioo,
@@ -76,12 +77,14 @@ theorem setOf_lt_poisson_eq_ball {t : ℝ} (ht : 0 < t) (s : ℝ) {lam : ℝ} (h
   rw [lt_div_iff₀ hpos, Real.lt_sqrt (norm_nonneg _), lt_sub_iff_add_lt, lt_div_iff₀ hlam]
   constructor <;> intro h <;> linarith
 
-/-- **Poisson bound.**  `∫ t/(|w - s|² + t²) dν(w) ≤ 3K` for `s ∈ ℝ` and `t ≥ 1`. -/
-theorem IsCarlesonLarge.lintegral_poisson_le {ν : Measure ℂ} {K : ℝ≥0} (h : IsCarlesonLarge ν K)
-    (s : ℝ) {t : ℝ} (ht : 1 ≤ t) :
-    ∫⁻ w, ENNReal.ofReal (t / (‖w - s‖ ^ 2 + t ^ 2)) ∂ν ≤ 3 * K := by
-  have ht0 : 0 < t := by linarith
-  set f : ℂ → ℝ := fun w ↦ t / (‖w - s‖ ^ 2 + t ^ 2) with hf
+/-- **Layer-cake reduction for the Poisson integrand.**  If the super-level sets of
+`w ↦ t/(|w - s|² + t²)` have `ν`-measure at most `g λ` for `λ ∈ (0, 1/t)`, then the Poisson
+integral is at most `∫_0^{1/t} g`. -/
+theorem lintegral_poisson_le_of_measure_lt_le {ν : Measure ℂ} (s : ℝ) {t : ℝ} (ht : 0 < t)
+    {g : ℝ → ℝ≥0∞}
+    (hg : ∀ lam ∈ Ioo 0 (1 / t), ν {w | lam < t / (‖w - s‖ ^ 2 + t ^ 2)} ≤ g lam) :
+    ∫⁻ w, ENNReal.ofReal (t / (‖w - s‖ ^ 2 + t ^ 2)) ∂ν ≤ ∫⁻ lam in Ioo 0 (1 / t), g lam := by
+  set f : ℂ → ℝ := fun w ↦ t / (‖w - s‖ ^ 2 + t ^ 2)
   have hf_nn : 0 ≤ᵐ[ν] f := ae_of_all _ fun w ↦ by positivity
   have hf_meas : AEMeasurable f ν := by
     have hden : Continuous fun w : ℂ ↦ ‖w - s‖ ^ 2 + t ^ 2 := by fun_prop
@@ -89,10 +92,10 @@ theorem IsCarlesonLarge.lintegral_poisson_le {ν : Measure ℂ} {K : ℝ≥0} (h
   have hf_le : ∀ w, f w ≤ 1 / t := by
     intro w
     calc f w ≤ t / t ^ 2 :=
-          div_le_div_of_nonneg_left ht0.le (by positivity) (by nlinarith [norm_nonneg (w - s)])
+          div_le_div_of_nonneg_left ht.le (by positivity) (by nlinarith [norm_nonneg (w - s)])
       _ = 1 / t := by field_simp
   rw [lintegral_eq_lintegral_meas_lt ν hf_nn hf_meas,
-    ← Ioo_union_Ici_eq_Ioi (one_div_pos.2 ht0), lintegral_union measurableSet_Ici
+    ← Ioo_union_Ici_eq_Ioi (one_div_pos.2 ht), lintegral_union measurableSet_Ici
       ((Iio_disjoint_Ici le_rfl).mono_left Ioo_subset_Iio_self)]
   have h2 : ∫⁻ lam in Ici (1 / t), ν {w | lam < f w} = 0 := by
     rw [setLIntegral_congr_fun measurableSet_Ici (g := fun _ ↦ 0), lintegral_zero]
@@ -102,18 +105,38 @@ theorem IsCarlesonLarge.lintegral_poisson_le {ν : Measure ℂ} {K : ℝ≥0} (h
       simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_lt]
       exact (hf_le w).trans hlam
     simp only [this, measure_empty]
-  have h1 : ∫⁻ lam in Ioo 0 (1 / t), ν {w | lam < f w} ≤
-      ∫⁻ lam in Ioo 0 (1 / t), K * ENNReal.ofReal (Real.sqrt (t / lam) + 1) := by
-    refine setLIntegral_mono' measurableSet_Ioo fun lam hlam ↦ ?_
-    rw [hf, setOf_lt_poisson_eq_ball ht0 s hlam.1]
+  rw [h2, add_zero]
+  exact setLIntegral_mono' measurableSet_Ioo hg
+
+/-- **Poisson bound.**  `∫ t/(|w - s|² + t²) dν(w) ≤ 3K` for `s ∈ ℝ` and `t ≥ 1`. -/
+theorem IsCarlesonLarge.lintegral_poisson_le {ν : Measure ℂ} {K : ℝ≥0} (h : IsCarlesonLarge ν K)
+    (s : ℝ) {t : ℝ} (ht : 1 ≤ t) :
+    ∫⁻ w, ENNReal.ofReal (t / (‖w - s‖ ^ 2 + t ^ 2)) ∂ν ≤ 3 * K := by
+  have ht0 : 0 < t := by linarith
+  refine (lintegral_poisson_le_of_measure_lt_le s ht0
+    (g := fun lam ↦ K * ENNReal.ofReal (Real.sqrt (t / lam) + 1)) fun lam hlam ↦ ?_).trans ?_
+  · rw [setOf_lt_poisson_eq_ball ht0 s hlam.1]
     refine (h.measure_ball_le s _).trans (mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _)
     refine max_le ?_ (by linarith [Real.sqrt_nonneg (t / lam)])
     have := Real.sqrt_le_sqrt (show t / lam - t ^ 2 ≤ t / lam by nlinarith)
     linarith
-  rw [h2, add_zero]
-  refine h1.trans ?_
-  rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, mul_comm]
-  exact mul_le_mul_left (lintegral_sqrt_div_add_one_le ht) _
+  · rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, mul_comm]
+    exact mul_le_mul_left (lintegral_sqrt_div_add_one_le ht) _
+
+/-- **Poisson bound, full scale.**  If `ν(D(x, r)) ≤ K r` for every disc centred on `ℝ`, then
+`∫ t/(|w − s|² + t²) dν(w) ≤ 2K` for `s ∈ ℝ`, `t > 0`. -/
+theorem IsCarlesonWith.lintegral_poisson_le_two {ν : Measure ℂ} {K : ℝ≥0}
+    (h : IsCarlesonWith ν K) (s : ℝ) {t : ℝ} (ht : 0 < t) :
+    ∫⁻ w, ENNReal.ofReal (t / (‖w - s‖ ^ 2 + t ^ 2)) ∂ν ≤ 2 * K := by
+  refine (lintegral_poisson_le_of_measure_lt_le s ht
+    (g := fun lam ↦ K * ENNReal.ofReal (Real.sqrt (t / lam))) fun lam hlam ↦ ?_).trans ?_
+  · rw [setOf_lt_poisson_eq_ball ht s hlam.1]
+    rcases le_or_gt (Real.sqrt (t / lam - t ^ 2)) 0 with hr | hr
+    · rw [ball_eq_empty.2 hr, measure_empty]
+      exact bot_le
+    · refine (h s _ hr).trans (mul_le_mul_right (ENNReal.ofReal_le_ofReal ?_) _)
+      exact Real.sqrt_le_sqrt (by nlinarith)
+  · rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, lintegral_sqrt_div_eq ht, mul_comm]
 
 /-- **Tail bound.**  `∫_{|x - w| ≥ R} dν(w)/|x - w|² ≤ 6K/R` for `x ∈ ℝ` and `R ≥ 1`. -/
 theorem IsCarlesonLarge.lintegral_tail_le {ν : Measure ℂ} {K : ℝ≥0} (h : IsCarlesonLarge ν K)
