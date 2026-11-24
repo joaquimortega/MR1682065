@@ -42,7 +42,7 @@ theorem mul_div_sq_add_sq_le_arctan_sub {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (n
   have hξ0 : 0 ≤ ξ := le_trans (by positivity) hξ.1.le
   have hξb : ξ ≤ c * (n + 1) / s := hξ.2.le
   have key : Real.arctan (c * (n + 1) / s) - Real.arctan (c * n / s) = c / s / (1 + ξ ^ 2) := by
-    have hcs : c / s ≠ 0 := by positivity
+    have : c / s ≠ 0 := by positivity
     field_simp at hd ⊢
     linarith
   rw [key]

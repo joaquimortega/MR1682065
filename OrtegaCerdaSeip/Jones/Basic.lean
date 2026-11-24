@@ -13,13 +13,14 @@ See `blueprint/M04_Jones.md` (§1.2–§1.3).
 Jones' solution of `∂̄v = θ ρ` in the upper half-plane (paper, p. 410, with the denominator
 `(z - ζ)(z - ζ̄)`; the printed `(z - ζ)(z - ζ)` is a typo):
 
-`v(z) = (2i/π) ∫ Im ζ / ((z - ζ)(z - ζ̄)) · exp(∫_{Im w ≤ Im ζ} (i/(ζ - w̄) - i/(z - w̄)) dρ(w)) θ(ζ) dρ(ζ)`.
+`v(z) = (2i/π) ∫ Im ζ / ((z - ζ)(z - ζ̄)) · exp(∫_{Im w ≤ Im ζ} (i/(ζ - w̄) - i/(z - w̄)) dρ(w))
+θ(ζ) dρ(ζ)`.
 
 Standing assumptions in M04: `ρ` is a finite positive measure carried by `{Im w ≥ 10}` (the paper's
 `|σ|`, `σ = θ ρ` with `|θ| ≤ 1`).  Then all inner integrals are integrals of bounded functions.
 
-`|exp(…)| = exp(A(ζ) - P(z, Im ζ))` with `P(z, t) = jonesPot ρ z t = ∫_{Im w ≤ t} (Im z + Im w)/|z - w̄|²`
-and `A(ζ) = P(ζ, Im ζ) ≤ 12K` for a Carleson constant `K` of `ρ`.
+`|exp(…)| = exp(A(ζ) - P(z, Im ζ))` with `P(z, t) = jonesPot ρ z t = ∫_{Im w ≤ t} (Im z + Im w)/|z -
+w̄|²` and `A(ζ) = P(ζ, Im ζ) ≤ 12K` for a Carleson constant `K` of `ρ`.
 -/
 
 open MeasureTheory Metric Set Complex Filter Topology
@@ -264,7 +265,7 @@ measurable set `{((z, ζ), w) | Im w ≤ Im ζ}`. -/
 theorem measurable_jonesExponent (ρ : Measure ℂ) [SFinite ρ] :
     Measurable fun p : ℂ × ℂ ↦ jonesExponent ρ p.1 p.2 := by
   set g : (ℂ × ℂ) × ℂ → ℂ := {q | q.2.im ≤ q.1.2.im}.indicator
-    fun q ↦ I / (q.1.2 - conj q.2) - I / (q.1.1 - conj q.2) with hg
+    fun q ↦ I / (q.1.2 - conj q.2) - I / (q.1.1 - conj q.2)
   have hgm : StronglyMeasurable g :=
     ((by fun_prop : Measurable fun q : (ℂ × ℂ) × ℂ ↦
       I / (q.1.2 - conj q.2) - I / (q.1.1 - conj q.2)).indicator

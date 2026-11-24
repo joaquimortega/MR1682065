@@ -59,7 +59,8 @@ bound). -/
 theorem norm_samplingTestFn_le (s : Finset ℂ) {P δ x₀ : ℝ} (hP : 0 < P) (hδ : 0 < δ)
     (hmax : ∀ x : ℝ, ‖sineProduct s P x‖ ≤ ‖sineProduct s P x₀‖)
     (hne : sineProduct s P x₀ ≠ 0) {z : ℂ} (hz : z ≠ x₀) :
-    ‖samplingTestFn s P δ x₀ z‖ ≤ Real.exp ((Real.pi * s.card / P + δ) * |z.im|) / (δ * ‖z - x₀‖) := by
+    ‖samplingTestFn s P δ x₀ z‖
+      ≤ Real.exp ((Real.pi * s.card / P + δ) * |z.im|) / (δ * ‖z - x₀‖) := by
   have hG := norm_le_mul_exp_abs_im (differentiable_sineProduct s P)
     (isExpTypeLE_sineProduct s hP) (by positivity) hmax z
   have hS := norm_csinc_mul_sub_le hδ x₀ hz
@@ -172,7 +173,7 @@ theorem ofReal_div_pi_le_lowerDensity {τ : ℝ} {Λ : Set ℂ} (h : IsSampling 
   have hC' : IsSamplingConst τ Λ C := hC
   have key : ∀ δ : ℝ, 0 < δ → δ < τ →
       ENNReal.ofReal ((τ - 2 * δ) / Real.pi) ≤ lowerDensity Λ := by
-    intro δ hδ hδτ
+    intro δ hδ _
     set A : ℝ := ((C : ℝ) + 1) / δ with hAdef
     have hA0 : 0 < A := by positivity
     have hA : (C : ℝ) < δ * A := by rw [hAdef]; field_simp; linarith

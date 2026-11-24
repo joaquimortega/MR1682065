@@ -233,7 +233,8 @@ theorem differentiable_finInterp {H u a c : ℂ → ℂ} {s : Finset ℂ} (hH : 
     exact hyz (hball y hys hyb)
   have hv_cont : ContinuousOn (u - k) (ball z r \ {z}) := by
     have hden : Continuous fun y : ℂ ↦ (Real.pi : ℂ) * (y - z) := by fun_prop
-    refine (hud.continuousOn.mono hsubO).sub ((continuousOn_const (c := c z)).div hden.continuousOn ?_)
+    refine (hud.continuousOn.mono hsubO).sub
+      ((continuousOn_const (c := c z)).div hden.continuousOn ?_)
     rintro y ⟨-, hyz⟩
     exact mul_ne_zero hπ (sub_ne_zero.2 hyz)
   have heq : EqOn (u - k) g (ball z r \ {z}) :=
@@ -330,13 +331,13 @@ theorem norm_div_deriv_mul_exp_le {τ ε c M : ℝ} (hc : 0 < c) {H a : ℂ → 
     (hH' : c * Real.exp ((τ - ε) * |w.im|) / (1 + |w.im|) ≤ ‖deriv H w‖) :
     ‖(Real.pi : ℂ) * a w / deriv H w‖ * Real.exp (-ε * |w.im|) ≤
       Real.pi * max M 0 / c * (1 + |w.im|) := by
-  set y := |w.im| with hy
+  set y := |w.im|
   have hy0 : 0 ≤ y := abs_nonneg _
   have hlow : 0 < c * Real.exp ((τ - ε) * y) / (1 + y) := by positivity
   have hD : 0 < ‖deriv H w‖ := hlow.trans_le hH'
   rw [norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
     div_mul_eq_mul_div, div_le_iff₀ hD]
-  have hπ := Real.pi_pos
+  have := Real.pi_pos
   calc Real.pi * ‖a w‖ * Real.exp (-ε * y)
       = Real.pi * (‖a w‖ * Real.exp (-τ * y)) * Real.exp ((τ - ε) * y) := by
         rw [mul_assoc Real.pi, mul_assoc, mul_assoc, ← Real.exp_add]
@@ -448,7 +449,7 @@ theorem exists_finite_interp {τ ε C c : ℝ} (hτ : 0 < τ) (hε : 0 < ε) (h�
   have hHr : ∀ x : ℝ, ‖H x‖ ≤ C := fun x ↦ by simpa using hHle x
   obtain ⟨δ, hδ, hΛδ⟩ := hsep.exists_pos_le_norm_sub
   obtain ⟨KΛ, hKΛ⟩ := exists_isCarlesonLarge_diracSum_le_mul hsep hC
-  set B : ℝ := Real.pi * max M 0 / c with hBdef
+  set B : ℝ := Real.pi * max M 0 / c
   have hB : 0 ≤ B := by positivity
   obtain ⟨CL, hCL⟩ := lemma4_strong hε (KΛ * B.toNNReal)
   refine ⟨CL * (C + (2 / δ + 1) ^ 2 * (2 * Real.exp ε * B * (C * Real.exp (2 * (τ - ε))))),
@@ -460,7 +461,7 @@ theorem exists_finite_interp {τ ε C c : ℝ} (hτ : 0 < τ) (hε : 0 < ε) (h�
     rw [h, norm_zero] at h1
     have h2 : 0 < c * Real.exp ((τ - ε) * |w.im|) / (1 + |w.im|) := by positivity
     linarith
-  set cc : ℂ → ℂ := fun w ↦ (Real.pi : ℂ) * a w / deriv H w with hccdef
+  set cc : ℂ → ℂ := fun w ↦ (Real.pi : ℂ) * a w / deriv H w
   have hcc_eq : ∀ w ∈ s, cc w * deriv H w = Real.pi * a w := fun w hw ↦
     div_mul_cancel₀ _ (hH'ne w (hs hw))
   have hcc_le : ∀ w ∈ Λ, ‖cc w‖ * Real.exp (-ε * |w.im|) ≤ B * (1 + |w.im|) := fun w hw ↦
@@ -569,7 +570,8 @@ theorem IsInterpolating.of_image_add {τ : ℝ} (hτ : 0 ≤ τ) {Λ : Set ℂ} 
 
 /-! ## Theorem 1, sufficiency -/
 
-/-- Sufficiency for `Λ ∩ ℝ = ∅` (`exists_HA`, `exists_finite_interp`, `isInterpolating_of_finite`). -/
+/-- Sufficiency for `Λ ∩ ℝ = ∅`
+(`exists_HA`, `exists_finite_interp`, `isInterpolating_of_finite`). -/
 theorem theorem1_sufficiency_of_im_ne_zero {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ}
     (hsep : IsSeparated Λ) (hC : IsTwoSidedCarlesonSeq Λ)
     (hD : upperDensity Λ < ENNReal.ofReal (τ / Real.pi)) (hreal : ∀ w ∈ Λ, w.im ≠ 0) :

@@ -70,7 +70,7 @@ theorem norm_genusOneFactor_sub_one_le {a c z : ℂ} (hw : ‖z / a‖ ≤ 1)
     (hd : ‖z * (c - a⁻¹)‖ ≤ 1) :
     ‖genusOneFactor a c z - 1‖ ≤ 9 * ‖z / a‖ ^ 2 + 2 * ‖z * (c - a⁻¹)‖ := by
   set w := z / a with hw_def
-  set e := z * (c - a⁻¹) with he_def
+  set e := z * (c - a⁻¹)
   have hzc : z * c = w + e := by simp only [w, e, div_eq_mul_inv]; ring
   have hid : genusOneFactor a c z - 1
       = ((exp w - 1 - w) - w * (exp w - 1)) * exp e + (exp e - 1) := by

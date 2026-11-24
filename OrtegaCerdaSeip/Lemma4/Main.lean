@@ -114,7 +114,7 @@ theorem map_lower_compl_eq_zero {ν : Measure ℂ} {L : Set ℂ} (hL : IsCompact
     (isCompact_lowerSet hL).isClosed.measurableSet.compl,
     Measure.restrict_apply' measurableSet_im_le_neg_ten]
   refine measure_mono_null (fun z hz ↦ ?_) hνL
-  show z ∉ L
+  change z ∉ L
   intro hzL
   apply hz.1
   simp only [mem_preimage, Complex.conj_conj]

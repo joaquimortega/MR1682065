@@ -139,8 +139,8 @@ def multU (m : ℝ → ℝ) (C : ℝ) (z : ℂ) : ℝ :=
 /-! ## External results used as black boxes
 
 The paper quotes the following results of Beurling [B] without proof.  They enter the formal
-statements as explicit hypotheses, never as axioms.  Each `Prop` below is implied by the statement in
-the source (see `blueprint/M00_Defs.md`). -/
+statements as explicit hypotheses, never as axioms.  Each `Prop` below is implied by the statement
+in the source (see `blueprint/M00_Defs.md`). -/
 
 /-- **Beurling's Lemma 2** ([B, p. 353]; paper, p. 403), in the form used on p. 404: given
 `τ, δ, k > 0` there is `C > 0` such that, if `Λ` is interpolating for `𝓑_τ` with constant `k` and

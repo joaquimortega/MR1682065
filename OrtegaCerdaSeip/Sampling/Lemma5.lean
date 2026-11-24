@@ -116,7 +116,7 @@ theorem IsSamplingConst.of_forall_exists_near {τ η : ℝ} (hτ : 0 ≤ τ) {C 
   have hTS : T' ≤ S := iSup₂_le fun w _ ↦ le_iSup (fun z ↦ ENNReal.ofReal (hfun z)) w
   have hT' : T' ≠ ⊤ := ne_top_of_le_ne_top hS hTS
   set T := T'.toReal
-  have hT0 : 0 ≤ T := ENNReal.toReal_nonneg
+  have : 0 ≤ T := ENNReal.toReal_nonneg
   have hwT : ∀ w ∈ Λ', hfun w ≤ T := fun w hw ↦
     (ENNReal.ofReal_le_iff_le_toReal hT').1
       (le_iSup₂ (f := fun w (_ : w ∈ Λ') ↦ ENNReal.ofReal (hfun w)) w hw)
@@ -167,8 +167,8 @@ theorem lemma5 {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) (h : IsSampling τ Λ) :
   refine ⟨Λ', hsub, ⟨η, hη0, hsep⟩, 2 * C,
     hC'.of_forall_exists_near hτ.le hη0.le ?_ hnear⟩
   rw [hη]
-  have h1 : (0 : ℝ) < Real.exp (2 * τ) := Real.exp_pos _
-  have h2 : (0 : ℝ) ≤ C := C.2
+  have : (0 : ℝ) < Real.exp (2 * τ) := Real.exp_pos _
+  have : (0 : ℝ) ≤ C := C.2
   field_simp
   nlinarith
 

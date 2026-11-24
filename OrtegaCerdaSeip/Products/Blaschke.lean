@@ -62,7 +62,7 @@ theorem sub_conj_ne_zero_of_im_pos' {z w : ℂ} (hz : 0 ≤ z.im) (hw : 0 < w.im
 theorem one_sub_pseudoHyp_sq_aux {z w : ℂ} (hz : 0 < z.im) (hw : 0 ≤ w.im) :
     1 - pseudoHyp z w ^ 2 = 4 * z.im * w.im / ‖z - conj w‖ ^ 2 := by
   have hne : z - conj w ≠ 0 := sub_conj_ne_zero_of_im_pos hz hw
-  have hd : 0 < ‖z - conj w‖ := norm_pos_iff.2 hne
+  have : 0 < ‖z - conj w‖ := norm_pos_iff.2 hne
   have hid := sq_norm_sub_conj_sub_sq_norm_sub z w
   unfold pseudoHyp
   rw [div_pow, eq_div_iff (by positivity), sub_mul, div_mul_cancel₀ _ (by positivity)]
@@ -109,9 +109,9 @@ theorem norm_sub_le_mul_norm_one_sub {α γ : ℂ} (hα : ‖α‖ ≤ 1) (hγ :
       conj_im, one_re, one_im]
     ring
   set N := ‖α - γ‖ ^ 2 with hNdef
-  set D := ‖1 - conj γ * α‖ ^ 2 with hDdef
-  set a := ‖α‖ with hadef
-  set b := ‖γ‖ with hbdef
+  set D := ‖1 - conj γ * α‖ ^ 2
+  set a := ‖α‖
+  set b := ‖γ‖
   have ha0 : 0 ≤ a := norm_nonneg _
   have hb0 : 0 ≤ b := norm_nonneg _
   have hN0 : 0 ≤ N := by positivity
@@ -143,8 +143,8 @@ theorem pseudoHyp_triangle {z w v : ℂ} (hz : 0 < z.im) (hw : 0 < w.im) (hv : 0
     intro h; apply hvw; rw [← map_eq_zero (starRingEnd ℂ)]; simpa using h
   have hvz' : conj v - z ≠ 0 := by
     intro h; apply hzv; rw [← neg_eq_zero, neg_sub]; exact h
-  set α := (z - w) / (z - conj w) with hαdef
-  set γ := (v - w) / (v - conj w) with hγdef
+  set α := (z - w) / (z - conj w)
+  set γ := (v - w) / (v - conj w)
   have hα : ‖α‖ = pseudoHyp z w := by simp only [α, pseudoHyp, norm_div]
   have hγ : ‖γ‖ = pseudoHyp w v := by
     rw [pseudoHyp_comm]; simp only [γ, pseudoHyp, norm_div]
@@ -179,7 +179,7 @@ theorem neg_log_le_one_sub_sq_div {ρ δ : ℝ} (hδ : 0 < δ) (hρ : δ ≤ ρ)
   have h1 := Real.one_sub_inv_le_log_of_pos (pow_pos hρ0 2)
   rw [Real.log_pow] at h1
   push_cast at h1
-  have hρ2 : 0 < ρ ^ 2 := by positivity
+  have : 0 < ρ ^ 2 := by positivity
   calc -Real.log ρ ≤ ((ρ ^ 2)⁻¹ - 1) / 2 := by linarith
     _ = (1 - ρ ^ 2) / (2 * ρ ^ 2) := by field_simp
     _ ≤ (1 - ρ ^ 2) / (2 * δ ^ 2) := by
@@ -260,7 +260,7 @@ theorem blaschkeFactor_conj (w z : ℂ) :
 
 theorem differentiableAt_blaschkeFactor {w z : ℂ} (hz : z ≠ conj w) :
     DifferentiableAt ℂ (blaschkeFactor w) z := by
-  show DifferentiableAt ℂ (fun z ↦ conj w / w * ((z - w) / (z - conj w))) z
+  change DifferentiableAt ℂ (fun z ↦ conj w / w * ((z - w) / (z - conj w))) z
   exact ((differentiableAt_id.sub_const w).div (differentiableAt_id.sub_const _)
     (sub_ne_zero.2 hz)).const_mul _
 
@@ -279,8 +279,8 @@ theorem norm_one_sub_blaschkeFactor_le {w z : ℂ} (hw : 0 < w.im) {η R : ℝ} 
     ‖1 - blaschkeFactor w z‖ ≤ 2 * R * (R + η) / η * (w.im / ‖w‖ ^ 2) := by
   have hw0 : w ≠ 0 := ne_zero_of_im_pos hw
   have hzw : z - conj w ≠ 0 := sub_conj_ne_zero_of_im_pos (hη.trans_le hz) hw.le
-  have hwn : 0 < ‖w‖ := norm_pos_iff.2 hw0
-  have hD : 0 < ‖z - conj w‖ := norm_pos_iff.2 hzw
+  have : 0 < ‖w‖ := norm_pos_iff.2 hw0
+  have : 0 < ‖z - conj w‖ := norm_pos_iff.2 hzw
   have hR0 : 0 ≤ R := (norm_nonneg z).trans hR
   have hD1 : η ≤ ‖z - conj w‖ := by
     calc η ≤ z.im + w.im := by linarith
@@ -371,7 +371,7 @@ theorem blaschkeProd_image_conj (Λ : Set ℂ) (z : ℂ) :
   rw [← e.tprod_eq]
   have h1 : ∀ c : Λ, blaschkeFactor ((e c : ℂ)) z = conj (blaschkeFactor c (conj z)) := by
     intro c
-    show blaschkeFactor (conj (c : ℂ)) z = _
+    change blaschkeFactor (conj (c : ℂ)) z = _
     exact blaschkeFactor_conj _ _
   simp_rw [h1]
   exact tprod_conj _
@@ -503,7 +503,8 @@ theorem blaschkeProd_eq_mul {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : 
 theorem norm_blaschkeProd_le_pseudoHyp {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im)
     (hB : IsBlaschkeSeq Λ) {z w : ℂ} (hz : 0 < z.im) (hw : w ∈ Λ) :
     ‖blaschkeProd Λ z‖ ≤ pseudoHyp z w := by
-  rw [blaschkeProd_eq_mul hup hB hw hz, norm_mul, norm_blaschkeFactor (ne_zero_of_im_pos (hup w hw)) z]
+  rw [blaschkeProd_eq_mul hup hB hw hz, norm_mul,
+    norm_blaschkeFactor (ne_zero_of_im_pos (hup w hw)) z]
   have := norm_blaschkeProd_le_one (Λ := Λ \ {w}) (fun v hv ↦ hup v (mem_of_mem_sdiff hv))
     (hB.mono sdiff_subset) hz
   calc pseudoHyp z w * ‖blaschkeProd (Λ \ {w}) z‖ ≤ pseudoHyp z w * 1 :=
@@ -516,7 +517,8 @@ theorem hasDerivAt_blaschkeProd_of_mem {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w
     HasDerivAt (blaschkeProd Λ) (conj w / w / (w - conj w) * blaschkeProd (Λ \ {w}) w) w := by
   have hw0 := hup w hw
   have hdiff : DifferentiableAt ℂ (blaschkeProd (Λ \ {w})) w :=
-    (differentiableOn_blaschkeProd (fun v hv ↦ hup v (mem_of_mem_sdiff hv)) (hB.mono sdiff_subset)).differentiableAt
+    (differentiableOn_blaschkeProd (fun v hv ↦ hup v (mem_of_mem_sdiff hv))
+      (hB.mono sdiff_subset)).differentiableAt
       (isOpen_upperHalf.mem_nhds hw0)
   have h1 := (hasDerivAt_blaschkeFactor_self hw0.ne').mul hdiff.hasDerivAt
   have hbw : blaschkeFactor w w = 0 := by simp [blaschkeFactor]
@@ -648,7 +650,7 @@ theorem norm_le_mul_pseudoHyp_of_eq_zero {f : ℂ → ℂ} {M : ℝ} {w : ℂ} (
     rw [Metric.mem_ball, dist_zero_right] at hζ
     rw [Metric.mem_closedBall, h00, dist_zero_right]
     exact hM _ (moebiusUpper_pos hw hζ)
-  set ζ := (z - w) / (z - conj w) with hζdef
+  set ζ := (z - w) / (z - conj w)
   have hζn : ‖ζ‖ = pseudoHyp z w := by simp only [ζ, pseudoHyp, norm_div]
   have hζ1 : ζ ∈ Metric.ball (0 : ℂ) 1 := by
     rw [Metric.mem_ball, dist_zero_right, hζn]
@@ -710,7 +712,7 @@ def finBlaschke (s : Finset ℂ) (z : ℂ) : ℂ :=
 theorem differentiableOn_finBlaschke {s : Finset ℂ} (hs : ∀ w ∈ s, 0 < w.im) :
     DifferentiableOn ℂ (finBlaschke s) {z | 0 ≤ z.im} := by
   intro z hz
-  show DifferentiableWithinAt ℂ (fun z ↦ ∏ w ∈ s, blaschkeFactor w z) _ z
+  change DifferentiableWithinAt ℂ (fun z ↦ ∏ w ∈ s, blaschkeFactor w z) _ z
   exact (DifferentiableAt.fun_finsetProd fun w hw ↦ differentiableAt_blaschkeFactor
     (sub_ne_zero.1 (sub_conj_ne_zero_of_im_pos' hz (hs w hw)))).differentiableWithinAt
 
@@ -746,7 +748,8 @@ theorem norm_le_mul_norm_finBlaschke {f : ℂ → ℂ} {M : ℝ} {s : Finset ℂ
   | empty => simp [finBlaschke, hM z hz]
   | insert w t hwt ih =>
     have hw : 0 < w.im := hs w (Finset.mem_insert_self w t)
-    obtain ⟨g, hg, hgM, hfg⟩ := exists_eq_blaschkeFactor_mul hf hM hw (h0 w (Finset.mem_insert_self w t))
+    obtain ⟨g, hg, hgM, hfg⟩ :=
+      exists_eq_blaschkeFactor_mul hf hM hw (h0 w (Finset.mem_insert_self w t))
     have hg0 : ∀ v ∈ t, g v = 0 := by
       intro v hv
       have hvw : v ≠ w := fun h ↦ hwt (h ▸ hv)

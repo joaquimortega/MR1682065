@@ -77,7 +77,8 @@ theorem dbar_cutoff_eq_im (z : ℂ) :
   congr 1
   apply Complex.ext <;> simp
 
-theorem exists_norm_dbar_cutoff_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ z, ‖dbar (fun z ↦ (cutoff z : ℂ)) z‖ ≤ C := by
+theorem exists_norm_dbar_cutoff_le :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ z, ‖dbar (fun z ↦ (cutoff z : ℂ)) z‖ ≤ C := by
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (1 : ℝ)) (b := 2)).exists_bound_of_continuousOn
     ((continuous_dbar_cutoff.comp (continuous_ofReal.mul continuous_const)).continuousOn)
   refine ⟨max C 0, le_max_right _ _, fun z ↦ ?_⟩
@@ -305,7 +306,7 @@ theorem continuous_upperG (hε : 0 < ε) (hL : IsCompact L) (hνL : ν Lᶜ = 0)
     have hmem : {w : ℂ | 0 < w.im} ∩ Lᶜ ∈ 𝓝 z := by
       refine inter_mem ((isOpen_lt continuous_const continuous_im).mem_nhds ?_)
         (hL.isClosed.isOpen_compl.mem_nhds fun hzL ↦ ?_)
-      · show 0 < z.im
+      · change 0 < z.im
         linarith
       · linarith [hL10 z hzL]
     exact (continuous_dbar_cutoff.continuousAt.mul
@@ -360,7 +361,8 @@ theorem integrableOn_strip_inv_one_add_sq (A : ℝ) :
   have hc : Continuous fun z : ℂ ↦ A / (1 + ‖z‖ ^ 2) :=
     continuous_const.div hden fun z ↦ (by positivity : (0 : ℝ) < 1 + ‖z‖ ^ 2).ne'
   refine ⟨hc.aestronglyMeasurable, ?_⟩
-  have hP := (isCarlesonWith_volume_strip (a := 1) (b := 2) (by norm_num)).isCarlesonLarge.lintegral_poisson_le 0 le_rfl
+  have hP := (isCarlesonWith_volume_strip (a := 1) (b := 2)
+    (by norm_num)).isCarlesonLarge.lintegral_poisson_le 0 le_rfl
   simp only [Complex.ofReal_zero, sub_zero, one_pow] at hP
   have heq : ∀ z : ℂ, ‖A / (1 + ‖z‖ ^ 2)‖ₑ =
       ‖A‖ₑ * ENNReal.ofReal (1 / (‖z‖ ^ 2 + 1)) := by
@@ -381,7 +383,7 @@ theorem integrable_upperG (hε : 0 < ε) (hL : IsCompact L) (hνL : ν Lᶜ = 0)
   obtain ⟨B, hB⟩ := upperG_bounded hε hνL hL10 hσ1
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 0)
   obtain ⟨D, R, hD0, hR1, hDR⟩ := upperG_decay hε hL hνL hL10 hσ1
-  set A := max (B * (1 + R ^ 2)) (2 * D) with hA
+  set A := max (B * (1 + R ^ 2)) (2 * D)
   have hdom : ∀ z, ‖upperG ε ν σ z‖ ≤
       {z : ℂ | 1 ≤ z.im ∧ z.im ≤ 2}.indicator (fun z ↦ A / (1 + ‖z‖ ^ 2)) z := by
     intro z
@@ -510,7 +512,7 @@ theorem tendsto_upperSol (hε : 0 < ε) (hL : IsCompact L) (hνL : ν Lᶜ = 0)
     filter_upwards [tendsto_norm_cocompact_atTop.eventually_ge_atTop (max R 1)] with z hz
     have hz0 : 0 < ‖z‖ := lt_of_lt_of_le one_pos ((le_max_right _ _).trans hz)
     rcases le_or_gt z.im 0 with hzi | hzi
-    · simp [cutoff_eq_zero (hzi.trans zero_le_one)]
+    · simp only [cutoff_eq_zero (hzi.trans zero_le_one), Complex.ofReal_zero, zero_mul, norm_zero]
       positivity
     · exact (norm_cutoff_mul_le ε _ z).trans ((hCR z hzi.le ((le_max_left _ _).trans hz)).trans
         (div_le_div_of_nonneg_right (le_max_left _ _) (by positivity)))

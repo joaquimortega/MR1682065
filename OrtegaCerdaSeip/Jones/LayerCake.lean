@@ -80,7 +80,7 @@ theorem lintegral_exp_neg_measure_le_le_one {α : Type*} [MeasurableSpace α] (m
     [IsFiniteMeasure m] {h : α → ℝ} (hh : Measurable h) :
     ∫⁻ a, ENNReal.ofReal (Real.exp (-(m {b | h b ≤ h a}).toReal)) ∂m ≤ 1 := by
   set F : α → ℝ≥0∞ := fun a ↦ m {b | h b ≤ h a} with hFdef
-  set f : α → ℝ := fun a ↦ (F a).toReal with hfdef
+  set f : α → ℝ := fun a ↦ (F a).toReal
   have hFm : Measurable F := by
     have hG : Monotone fun t ↦ (m.map h) (Iic t) := fun t t' htt' ↦
       measure_mono (Iic_subset_Iic.2 htt')

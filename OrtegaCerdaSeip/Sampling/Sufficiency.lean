@@ -209,7 +209,7 @@ theorem eq_zero_of_dense_zeros {τ : ℝ} (hτ : 0 ≤ τ) {g : ℂ → ℂ} (hg
   have hq0 : 0 < q := by linarith
   have hq1 : q < 1 := by linarith
   obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one hε0 hq1
-  set L := -Real.log q with hLdef
+  set L := -Real.log q
   have hL : ε ≤ L := by have := Real.log_le_sub_one_of_pos hq0; linarith
   set S := ∑ k ∈ Finset.range N, q ^ (k + 1) with hSdef
   have hS0 : 0 ≤ S := Finset.sum_nonneg fun k _ ↦ by positivity
@@ -403,3 +403,5 @@ theorem theorem2_sufficiency {τ : ℝ} (hτ : 0 < τ) (Λ : Set ℂ) {Λ' : Set
   have hz := eq_zero_of_dense_zeros hτ.le hg h0 (by linarith) (by linarith) hr₀ 0
   rw [hz, norm_zero] at hg0
   norm_num at hg0
+
+end OCS

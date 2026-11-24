@@ -97,7 +97,7 @@ theorem norm_jonesKernel_le_strip (h10 : ∀ᵐ w ∂ρ, 10 ≤ w.im) {K : ℝ�
 theorem norm_jonesSol_le_strip (h10 : ∀ᵐ w ∂ρ, 10 ≤ w.im) {K : ℝ≥0} (hC : IsCarlesonLarge ρ K)
     {θ : ℂ → ℂ} (hθ : ∀ z, ‖θ z‖ ≤ 1) {z : ℂ} (hz0 : 0 ≤ z.im) (hz2 : z.im ≤ 2) :
     ‖jonesSol ρ θ z‖ ≤ 3 / Real.pi * Real.exp (12 * K) := by
-  set C := 3 / Real.pi * Real.exp (12 * K) with hCdef
+  set C := 3 / Real.pi * Real.exp (12 * K)
   have hC0 : 0 ≤ C := by positivity
   have hρz := isFiniteMeasure_withDensity_jonesWeight h10 hz0
   have hpt : ∀ᵐ ζ ∂ρ, ‖jonesKernel ρ z ζ * θ ζ‖ₑ ≤ ENNReal.ofReal C *

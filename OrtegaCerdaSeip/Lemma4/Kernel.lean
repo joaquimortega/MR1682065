@@ -126,7 +126,7 @@ theorem norm_sinKernel_le {ε : ℝ} (hε : 0 < ε) (w : ℂ) :
     ‖sinKernel ε w‖ ≤ Real.exp (ε * |w.im|) / (Real.pi * ‖w‖) := by
   rcases eq_or_ne w 0 with rfl | hw
   · simp [sinKernel]
-  have hw' : 0 < ‖w‖ := norm_pos_iff.2 hw
+  have : 0 < ‖w‖ := norm_pos_iff.2 hw
   rw [norm_sinKernel_eq hε, div_le_div_iff₀ (by positivity) (by positivity)]
   have h := norm_csin_le_mul_exp (ε * w)
   rw [abs_im_ofReal_mul hε.le, norm_mul, Complex.norm_real, Real.norm_of_nonneg hε.le] at h
@@ -369,10 +369,10 @@ theorem continuousOn_kerSol {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [IsFini
   apply ContinuousAt.continuousWithinAt
   obtain ⟨δ, hδ, hδL⟩ := Metric.isOpen_iff.1 hL.isClosed.isOpen_compl z₀ hz₀
   obtain ⟨R₀, hR₀⟩ := hL.isBounded.subset_closedBall 0
-  have hM : 0 ≤ M := (norm_nonneg _).trans (hθM 0)
+  have : 0 ≤ M := (norm_nonneg _).trans (hθM 0)
   have hLae : ∀ᵐ ζ ∂ν, ζ ∈ L := mem_ae_iff.2 hνL
   set C := Real.exp (ε * (‖z₀‖ + δ + R₀)) / (Real.pi * (δ / 2)) * M
-  show ContinuousAt (fun z ↦ ∫ ζ, sinKernel ε (z - ζ) * θ ζ ∂ν) z₀
+  change ContinuousAt (fun z ↦ ∫ ζ, sinKernel ε (z - ζ) * θ ζ ∂ν) z₀
   refine continuousAt_of_dominated (F := fun z ζ ↦ sinKernel ε (z - ζ) * θ ζ)
     (bound := fun _ ↦ C) ?_ ?_ (integrable_const C) ?_
   · exact Filter.Eventually.of_forall fun z ↦
@@ -414,7 +414,7 @@ theorem tendsto_kerSol {ε : ℝ} (hε : 0 < ε) {ν : Measure ℂ} [IsFiniteMea
   obtain ⟨R₀, hR₀⟩ := hL.isBounded.subset_closedBall 0
   set R := max R₀ 0
   have hR : 0 ≤ R := le_max_right _ _
-  have hM : 0 ≤ M := (norm_nonneg _).trans (hθM 0)
+  have : 0 ≤ M := (norm_nonneg _).trans (hθM 0)
   have hLae : ∀ᵐ ζ ∂ν, ζ ∈ L := mem_ae_iff.2 hνL
   set A := Real.exp (ε * R) * 4 / (Real.pi * ε) * M * ν.real univ
   have hbound : ∀ z : ℂ, 2 * R + 1 ≤ ‖z‖ →
@@ -535,8 +535,8 @@ theorem lintegral_sinKernel_strip_le {ε : ℝ} (hε : 0 < ε) {a a' B : ℝ} (h
         ENNReal.ofReal (Real.exp (ε * B) / (Real.pi * ε)) *
           (ENNReal.ofReal (6 / 1) * ENNReal.ofReal (2 * (a' - a))) := by gcongr
     _ = ENNReal.ofReal (Real.exp (ε * B) * (2 + 12 * (a' - a) / (Real.pi * ε))) := by
-        have hpi := Real.pi_pos
-        have haa'' : 0 ≤ a' - a := sub_nonneg.2 haa'
+        have := Real.pi_pos
+        have : 0 ≤ a' - a := sub_nonneg.2 haa'
         rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
           ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity)
           (by positivity)]
@@ -676,7 +676,7 @@ theorem tendsto_kerSol_volume {ε : ℝ} (hε : 0 < ε) {g : ℂ → ℂ}
   set b' := max b 0
   have hb' : 0 ≤ b' := le_max_right _ _
   have hgb' : ∀ z, g z ≠ 0 → |z.im| ≤ b' := fun z hz ↦ (hgb z hz).trans (le_max_left _ _)
-  have hM : 0 ≤ M := (norm_nonneg _).trans (hgM 0)
+  have : 0 ≤ M := (norm_nonneg _).trans (hgM 0)
   obtain ⟨C, hC⟩ : ∃ C, C = Real.exp (ε * b') * (2 + 24 * b' / (Real.pi * ε)) := ⟨_, rfl⟩
   have hCpos : 0 < C := by rw [hC]; positivity
   rw [Metric.tendsto_nhds]

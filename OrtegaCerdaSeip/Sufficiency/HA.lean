@@ -29,7 +29,8 @@ shift, M14), we construct an entire `H` vanishing on `Λ` with
    (`exists_abs_log_norm_perturbedF_sub_le`).
 4. **`F_A` with corrected factors** (`suffE`, M12) and `H = F̃ F_A` (`suffH`).
    Upper bound: `log|H| ≤ log|F̃| − U + Φ + U = O(1) + Ψ + (τ − ε)|Im z|` with `Ψ ≤ C` (M12).
-   Lower bound at `λ₀`: `H'(λ₀) = F̃(λ₀) F_A'(λ₀)`, `log|F_A'(λ₀)| = Φ(λ₀) − log 2|η₀| + log|B_{Λ∖λ₀}(λ₀)|`
+   Lower bound at `λ₀`: `H'(λ₀) = F̃(λ₀) F_A'(λ₀)`, `log|F_A'(λ₀)| = Φ(λ₀) − log 2|η₀| +
+   log|B_{Λ∖λ₀}(λ₀)|`
    (M12), uniform separation of `Λ ∩ ℂ^±` (M06, `exists_neg_le_tsum_log_pseudoHyp`) and
    `Ψ(λ₀) ≥ log min(1, 2|η₀|) − C` (M12).
 -/
@@ -73,7 +74,7 @@ theorem exists_suffParams {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ} (hC : IsTwoSi
       ∀ t : ℝ, ε / Real.pi ≤ suffWeight τ ε A R Λ t := by
   have hπ := Real.pi_pos
   have hDfin : upperDensity Λ ≠ ⊤ := ne_top_of_lt hD
-  set D := (upperDensity Λ).toReal with hDdef
+  set D := (upperDensity Λ).toReal
   have hD0 : 0 ≤ D := ENNReal.toReal_nonneg
   have hDlt : D < τ / Real.pi := ENNReal.toReal_lt_of_lt_ofReal hD
   have hπD : Real.pi * D < τ := by rwa [lt_div_iff₀ hπ, mul_comm] at hDlt
@@ -142,7 +143,7 @@ theorem exists_suffParams {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ} (hC : IsTwoSi
 theorem isMultWeight_suffWeight {τ ε A R : ℝ} {Λ : Set ℂ} (hΛ : Λ.Countable) (hε : 0 < ε)
     (hR : 0 ≤ R) (hm : ∀ t : ℝ, ε / Real.pi ≤ suffWeight τ ε A R Λ t) :
     IsMultWeight (suffWeight τ ε A R Λ) (ε / Real.pi) ((τ - ε) / Real.pi) := by
-  have hπ := Real.pi_pos
+  have := Real.pi_pos
   refine ⟨?_, by positivity, hm, suffWeight_le τ ε A hR Λ⟩
   have hcount : Countable Λ := hΛ.to_subtype
   have hnn : ∀ (w : Λ) (t : ℝ), 0 ≤ poissonKer (liftHeight A R w) (w : ℂ).re t := fun w t ↦
@@ -319,7 +320,8 @@ private theorem log_norm_pertPt_sub_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : I
       Real.log ((‖pertPt m δ j‖ / |multBary m j|) ^ 2) / 2 := by
     rw [Real.log_pow]; push_cast; ring
   rw [h1]
-  have h2 : (‖pertPt m δ j‖ / |multBary m j|) ^ 2 = 1 + δ (multBary m j) ^ 2 / multBary m j ^ 2 := by
+  have h2 : (‖pertPt m δ j‖ / |multBary m j|) ^ 2
+      = 1 + δ (multBary m j) ^ 2 / multBary m j ^ 2 := by
     rw [div_pow, hsq, sq_abs]
     field_simp
   rw [h2]
@@ -354,7 +356,7 @@ theorem isGenusOneData_perturbedGammaC {m : ℝ → ℝ} {a b : ℝ} (hw : IsMul
     refine (hsum.mul_left (1 / 2)).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun j ↦ ?_
     simp only [Function.comp_apply, Equiv.ofInjective_apply, pertPt_re]
     have hγ := multBary_ne_zero hw j
-    have hγpos : 0 < |multBary m j| := abs_pos.mpr hγ
+    have : 0 < |multBary m j| := abs_pos.mpr hγ
     have hp := pertPt_ne_zero hw δ j
     have hle := abs_multBary_le_norm_pertPt m δ j
     have heq : ((multBary m j)⁻¹ : ℝ) - (pertPt m δ j)⁻¹ =
@@ -413,7 +415,7 @@ private theorem norm_pert_ratio_sub_one_le {m : ℝ → ℝ} {a b : ℝ} (hw : I
     linarith
   have hγz0 : (multBary m j : ℂ) - z ≠ 0 := by
     intro h0; rw [h0, norm_zero] at hγz; linarith [abs_pos.mpr hγ]
-  have hz1 : 1 - z / (multBary m j : ℂ) ≠ 0 := by
+  have : 1 - z / (multBary m j : ℂ) ≠ 0 := by
     rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq hγ']
     exact fun h ↦ hγz0 (by rw [h, sub_self])
   have heq : (1 - z / pertPt m δ j) / (1 - z / (multBary m j : ℂ)) - 1 =
@@ -425,7 +427,7 @@ private theorem norm_pert_ratio_sub_one_le {m : ℝ → ℝ} {a b : ℝ} (hw : I
     ring
   rw [heq, norm_div, norm_mul, norm_mul, norm_mul, Complex.norm_real, Complex.norm_I, mul_one,
     Real.norm_eq_abs]
-  have hγpos : 0 < |multBary m j| := abs_pos.mpr hγ
+  have : 0 < |multBary m j| := abs_pos.mpr hγ
   have hden : |multBary m j| ^ 2 / 2 ≤ ‖pertPt m δ j‖ * ‖(multBary m j : ℂ) - z‖ := by
     calc |multBary m j| ^ 2 / 2 = |multBary m j| * (|multBary m j| / 2) := by ring
       _ ≤ _ := mul_le_mul hle hγz (by positivity) (norm_nonneg _)
@@ -433,7 +435,7 @@ private theorem norm_pert_ratio_sub_one_le {m : ℝ → ℝ} {a b : ℝ} (hw : I
   have hu : (multBary m j)⁻¹ ^ 2 * |multBary m j| ^ 2 = 1 := by
     rw [sq_abs, ← mul_pow, inv_mul_cancel₀ hγ, one_pow]
   have h1 := hδ (multBary m j)
-  have h2 : 0 ≤ (multBary m j)⁻¹ ^ 2 := sq_nonneg _
+  have : 0 ≤ (multBary m j)⁻¹ ^ 2 := sq_nonneg _
   have h3 := norm_nonneg z
   have h4 : ‖z‖ * (multBary m j)⁻¹ ^ 2 * (|multBary m j| ^ 2 / 2) ≤
       ‖z‖ * (multBary m j)⁻¹ ^ 2 * (‖pertPt m δ j‖ * ‖(multBary m j : ℂ) - z‖) :=
@@ -491,7 +493,7 @@ theorem perturbedF_eq_mul_tprod {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight
       fun j ↦ genusOneFactor (pertPt m δ j) ((((pertPt m δ j).re)⁻¹ : ℝ) : ℂ) z := by
     funext j
     have hγ' : (multBary m j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (multBary_ne_zero hw j)
-    have hz1 : 1 - z / (multBary m j : ℂ) ≠ 0 := by
+    have : 1 - z / (multBary m j : ℂ) ≠ 0 := by
       rw [sub_ne_zero, ne_comm, Ne, div_eq_one_iff_eq hγ']
       exact hzγ j
     simp only [genusOneFactor, pertPt_re]
@@ -679,7 +681,8 @@ theorem exists_norm_perturbedF_le {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeig
     positivity
   · have hF : perturbedF m C δ z ≠ 0 := by
       rw [perturbedF]
-      exact mul_ne_zero (Complex.exp_ne_zero _) (by rw [Ne, canonicalProd_eq_zero_iff hg]; exact hz')
+      exact mul_ne_zero (Complex.exp_ne_zero _)
+        (by rw [Ne, canonicalProd_eq_zero_iff hg]; exact hz')
     have h := (abs_le.mp (hK z hz hz')).2
     have hmin : Real.log (min 1 (infDist z (perturbedGammaC m δ))) ≤ 0 :=
       Real.log_nonpos (le_min zero_le_one infDist_nonneg) (min_le_left _ _)
@@ -879,9 +882,9 @@ theorem exists_norm_deriv_suffH_ge (hsep : IsSeparated Λ) (hC : IsTwoSidedCarle
   obtain ⟨Cu, hCu⟩ := exists_neg_le_tsum_log_pseudoHyp hsep hC hreal
   have hgA := isGenusOneData_suffConv hsep hC hreal A hR
   refine ⟨c * Real.exp (-C₁ - Cu) / 2, by positivity, fun w₀ hw₀ ↦ ?_⟩
-  set s₀ := |w₀.im| with hs₀def
+  set s₀ := |w₀.im|
   have hs₀ : 0 < s₀ := abs_pos.mpr (hreal w₀ hw₀)
-  set m := suffWeight τ ε A R Λ with hmdef
+  set m := suffWeight τ ε A R Λ
   -- `H'(w₀) = F̃(w₀) F_A'(w₀)`
   have hderiv : deriv (suffH τ ε A R Λ δ) w₀ =
       perturbedF m 0 δ w₀ * deriv (suffE A R Λ) w₀ := by

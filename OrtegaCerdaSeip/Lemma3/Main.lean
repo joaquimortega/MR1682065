@@ -200,9 +200,9 @@ theorem abs_integral_logDist_le_of_near {m : ℝ → ℝ} {a b : ℝ} (hw : IsMu
     (hj : j ∈ Finset.Icc (multIdx m z.re - 1) (multIdx m z.re + 1)) :
     |∫ t in multPt m j..multPt m (j + 1), Real.log ‖(t : ℂ) - z‖ * m t| ≤
       Real.log (3 / a + 1) + b * ∫ s in (-(3 / a))..(3 / a), |Real.log ‖(s : ℂ) - 0‖| := by
-  set x := z.re with hx_def
-  set x₀ := multPt m j with hx₀
-  set x₁ := multPt m (j + 1) with hx₁
+  set x := z.re
+  set x₀ := multPt m j
+  set x₁ := multPt m (j + 1)
   have hx : x₀ ≤ x₁ := (multPt_lt_succ hw j).le
   have ha := hw.pos
   have hb := hw.b_pos
@@ -245,7 +245,7 @@ theorem abs_integral_logDist_le_of_near {m : ℝ → ℝ} {a b : ℝ} (hw : IsMu
       have h2 : -|Real.log ‖(t : ℂ) - (x : ℂ)‖| ≤ Real.log ‖(t : ℂ) - z‖ :=
         (neg_abs_le _).trans hlog
       have h3 := abs_nonneg (Real.log ‖(t : ℂ) - (x : ℂ)‖)
-      show -b * |Real.log ‖(t : ℂ) - (x : ℂ)‖| ≤ Real.log ‖(t : ℂ) - z‖ * m t
+      change -b * |Real.log ‖(t : ℂ) - (x : ℂ)‖| ≤ Real.log ‖(t : ℂ) - z‖ * m t
       nlinarith
     have hx0 : x - 3 / a ≤ x₀ := by
       have := abs_sub_le_of_near hw x hj ⟨le_rfl, hx⟩
@@ -356,10 +356,10 @@ theorem exists_abs_sum_multErr_sub_log_infDist_le {m : ℝ → ℝ} {a b : ℝ}
   set K₃ := 1 / (2 * a) *
     ∫ t, {s : ℝ | 1 / b ≤ |s - 0|}.indicator (fun s ↦ ((s - 0) ^ 2)⁻¹) t
   refine ⟨K₃ + 3 * K₁ + 3 * K₂, fun z hz1 _ ↦ ?_⟩
-  set k := multIdx m z.re with hk_def
+  set k := multIdx m z.re
   set N := Finset.Icc (k - 1) (k + 1) with hN
   set E : ℤ → ℝ := fun j ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j with hE_def
-  have hE : Summable E := (summable_multErr_logDist hw z).of_abs
+  have : Summable E := (summable_multErr_logDist hw z).of_abs
   obtain ⟨i, hi, hmin, hd⟩ := exists_infDist_multGammaC_eq hw z
   -- the far part
   set F : ℝ → ℝ := fun t ↦ {s : ℝ | 1 / b ≤ |s - z.re|}.indicator (fun s ↦ ((s - z.re) ^ 2)⁻¹) t

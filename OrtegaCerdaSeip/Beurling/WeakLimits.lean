@@ -267,7 +267,7 @@ theorem eq_zero_on_ulimSet_of_tendsto {τ M : ℝ} (hτ : 0 ≤ τ) {F : ι → 
   intro z hz
   obtain ⟨i₀, -⟩ := Filter.nonempty_of_mem (univ_mem : univ ∈ (𝒰 : Filter ι))
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM i₀ 0)
-  set L := Real.exp (2 * τ) * M with hL
+  set L := Real.exp (2 * τ) * M
   have hL0 : 0 ≤ L := by positivity
   set e := Real.exp (-τ * |z.im|) with he
   have he0 : 0 < e := Real.exp_pos _
@@ -341,7 +341,7 @@ theorem eventually_norm_mul_exp_le_of_eq_zero_on_ulimSet {τ L : ℝ} (hτ : 0 �
     (R : ℝ) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ i in (𝒰 : Filter ι), ∀ w ∈ Λ i, ‖w‖ ≤ R → ‖g w‖ * Real.exp (-τ * |w.im|) ≤ η := by
   have hL0 : 0 ≤ L := (norm_nonneg _).trans (hL 0)
-  set c := Real.exp (2 * τ) * L with hc
+  set c := Real.exp (2 * τ) * L
   have hc0 : 0 ≤ c := by positivity
   filter_upwards [eventually_forall_exists_ulimSet (𝒰 := 𝒰) (Λ := Λ) R
     (show 0 < η / (c + 1) by positivity)] with i hi w hw hwR
@@ -371,8 +371,8 @@ theorem exists_witness_of_not_isSamplingConst (hτ : 0 ≤ τ) {C : ℝ≥0} (hC
       ∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ 2 / C := by
   simp only [IsSamplingConst, not_forall, not_le, exists_prop] at h
   obtain ⟨f, hf, hlt⟩ := h
-  set S := ⨆ z : ℂ, ENNReal.ofReal (‖f z‖ * Real.exp (-τ * |z.im|)) with hSdef
-  set B := ⨆ w ∈ Λ, ENNReal.ofReal (‖f w‖ * Real.exp (-τ * |w.im|)) with hBdef
+  set S := ⨆ z : ℂ, ENNReal.ofReal (‖f z‖ * Real.exp (-τ * |z.im|))
+  set B := ⨆ w ∈ Λ, ENNReal.ofReal (‖f w‖ * Real.exp (-τ * |w.im|))
   have hS : S ≠ ⊤ := hf.iSup_ne_top hτ
   have hSR : S = ⨆ x : ℝ, ENNReal.ofReal ‖f x‖ := hf.iSup_eq hτ
   have hCB : (C : ℝ≥0∞) * B ≠ ⊤ := ne_top_of_lt (hlt.trans_le le_top)
@@ -625,7 +625,7 @@ theorem ofReal_mul_le_encard_inter_rect_ulimSet (hs : 0 < s) (hsep : ∀ i, IsES
     ∀ t : ℝ, ∀ r ≥ r₀ + 1,
       ENNReal.ofReal (d * (r - 1)) ≤ (ulimSet 𝒰 Λ ∩ rect t r (A + 1)).encard := by
   intro t r hr
-  set η := min (s / 2) (1 / 2) with hηdef
+  set η := min (s / 2) (1 / 2)
   have hη : 0 < η := lt_min (by positivity) (by norm_num)
   have hηs : η ≤ s / 2 := min_le_left _ _
   have hη1 : η ≤ 1 / 2 := min_le_right _ _

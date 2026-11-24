@@ -142,7 +142,8 @@ theorem integral_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) : ∫ t, pker s ξ t = 1
 /-! ## Derivatives of the elementary primitives -/
 
 theorem hasDerivAt_log_sq_add (a b t : ℝ) (h : (t - a) ^ 2 + b ^ 2 ≠ 0) :
-    HasDerivAt (fun t ↦ Real.log ((t - a) ^ 2 + b ^ 2)) (2 * (t - a) / ((t - a) ^ 2 + b ^ 2)) t := by
+    HasDerivAt (fun t ↦ Real.log ((t - a) ^ 2 + b ^ 2))
+      (2 * (t - a) / ((t - a) ^ 2 + b ^ 2)) t := by
   have := ((((hasDerivAt_id' t).sub_const a).pow 2).add_const (b ^ 2)).log h
   refine this.congr_deriv ?_
   simp only [Pi.pow_apply]
@@ -174,12 +175,12 @@ theorem integrable_pker_mul_pker {b s : ℝ} (hb : 0 < b) (hs : 0 < s) (a ξ : �
 theorem integral_pker_mul_pker_of_ne {b s : ℝ} (hb : 0 < b) (hs : 0 < s) {a ξ : ℝ}
     (hne : a ≠ ξ) : ∫ t, pker b a t * pker s ξ t = pker (b + s) ξ a := by
   set u := a - ξ with hu
-  have hu0 : u ≠ 0 := sub_ne_zero.mpr hne
-  set M := u ^ 2 + (b - s) ^ 2 with hM_def
+  have : u ≠ 0 := sub_ne_zero.mpr hne
+  set M := u ^ 2 + (b - s) ^ 2
   set N := u ^ 2 + (b + s) ^ 2 with hN_def
   have hM : 0 < M := by positivity
   have hN : 0 < N := by positivity
-  have hpi := Real.pi_pos
+  have := Real.pi_pos
   set K := b * s / (Real.pi ^ 2 * M * N) with hK
   set K1 := (u ^ 2 - b ^ 2 + s ^ 2) / b with hK1
   set K2 := (u ^ 2 + b ^ 2 - s ^ 2) / s with hK2
@@ -251,7 +252,7 @@ theorem log_norm_sub_ofReal (z : ℂ) (t : ℝ) :
 /-- `P_s(v) ≤ C/(1 + |v|)²`. -/
 theorem pker_le_div_one_add_abs_sq {s : ℝ} (hs : 0 < s) (v : ℝ) :
     pker s 0 v ≤ 2 * (s + 1 / s) / Real.pi / (1 + |v|) ^ 2 := by
-  have hpi := Real.pi_pos
+  have := Real.pi_pos
   rw [pker, sub_zero, div_div, div_le_div_iff₀ (by positivity) (by positivity)]
   have h1 : (1 + |v|) ^ 2 ≤ 2 * (1 + v ^ 2) := by
     nlinarith [sq_abs v, sq_nonneg (1 - |v|)]
@@ -272,7 +273,7 @@ theorem pker_le_div_one_add_abs_sq {s : ℝ} (hs : 0 < s) (v : ℝ) :
 theorem integrable_log_one_add_abs_mul_pker_zero {s : ℝ} (hs : 0 < s) :
     Integrable fun v : ℝ ↦ Real.log (1 + |v|) * pker s 0 v := by
   set C := 2 * (s + 1 / s) / Real.pi
-  have hC : 0 ≤ C := by positivity
+  have : 0 ≤ C := by positivity
   have hint : Integrable fun v : ℝ ↦ 2 * C * (1 + ‖v‖) ^ (-(3 / 2 : ℝ)) :=
     (integrable_one_add_norm (by simp; norm_num)).const_mul _
   refine hint.mono' ?_ (ae_of_all _ fun v ↦ ?_)
@@ -423,7 +424,7 @@ theorem ae_ne_pt_real (a : ℝ) : ∀ᵐ t : ℝ, t ≠ a := by
 theorem integral_height_deriv {a t : ℝ} (ht : t ≠ a) (c b : ℝ) :
     ∫ β in c..b, β / ((t - a) ^ 2 + β ^ 2) =
       Real.log ((t - a) ^ 2 + b ^ 2) / 2 - Real.log ((t - a) ^ 2 + c ^ 2) / 2 := by
-  have hta : t - a ≠ 0 := sub_ne_zero.mpr ht
+  have : t - a ≠ 0 := sub_ne_zero.mpr ht
   have hpos : ∀ β : ℝ, 0 < (t - a) ^ 2 + β ^ 2 := fun β ↦ by positivity
   have hderiv : ∀ β : ℝ, HasDerivAt (fun β ↦ Real.log ((t - a) ^ 2 + β ^ 2) / 2)
       (β / ((t - a) ^ 2 + β ^ 2)) β := by
@@ -625,9 +626,9 @@ def pvKer (s ξ t : ℝ) : ℝ :=
 
 theorem pvKer_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : t ≠ 0) :
     (pker s ξ t - pker s ξ (-t)) / t = pvKer s ξ t := by
-  have h1 : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
-  have h2 : 0 < (t + ξ) ^ 2 + s ^ 2 := by positivity
-  have h3 : 0 < (-t - ξ) ^ 2 + s ^ 2 := by positivity
+  have : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
+  have : 0 < (t + ξ) ^ 2 + s ^ 2 := by positivity
+  have : 0 < (-t - ξ) ^ 2 + s ^ 2 := by positivity
   have e : (-t - ξ) ^ 2 + s ^ 2 = (t + ξ) ^ 2 + s ^ 2 := by ring
   simp only [pker, pvKer, e]
   field_simp
@@ -636,8 +637,8 @@ theorem pvKer_eq {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : t ≠ 0) :
 theorem continuous_pvKer {s : ℝ} (hs : 0 < s) (ξ : ℝ) : Continuous (pvKer s ξ) := by
   unfold pvKer
   refine continuous_const.div (by fun_prop) (fun t ↦ ?_)
-  have h1 : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
-  have h2 : 0 < (t + ξ) ^ 2 + s ^ 2 := by positivity
+  have : 0 < (t - ξ) ^ 2 + s ^ 2 := by positivity
+  have : 0 < (t + ξ) ^ 2 + s ^ 2 := by positivity
   positivity
 
 theorem hasDerivAt_pvSym {s : ℝ} (hs : 0 < s) (ξ t : ℝ) :
@@ -650,7 +651,7 @@ theorem hasDerivAt_pvSym {s : ℝ} (hs : 0 < s) (ξ t : ℝ) :
       (hasDerivAt_arctan_sub_div (-ξ) hs.ne' t)).const_mul (ξ / s))).const_mul
     (s / (Real.pi * (ξ ^ 2 + s ^ 2)))
   refine h.congr_deriv ?_
-  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  have : 0 < ξ ^ 2 + s ^ 2 := by positivity
   simp only [pvKer, sub_neg_eq_add] at h2 ⊢
   field_simp
   ring
@@ -679,7 +680,7 @@ theorem hasDerivAt_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) {t : ℝ} (ht : t �
     ((hasDerivAt_arctan_sub_div ξ hs.ne' t).const_mul (ξ / s))).const_mul
     (s / (Real.pi * (ξ ^ 2 + s ^ 2)))
   refine h.congr_deriv ?_
-  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  have : 0 < ξ ^ 2 + s ^ 2 := by positivity
   simp only [pker, sub_zero]
   field_simp
   ring
@@ -689,7 +690,7 @@ theorem tendsto_pvPrim_atTop {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
   have h := ((((tendsto_log_sub_log_atTop 0 0 ξ s).div_const 2).add
     ((tendsto_arctan_sub_div_atTop hs ξ).const_mul (ξ / s))).const_mul
     (s / (Real.pi * (ξ ^ 2 + s ^ 2))))
-  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  have : 0 < ξ ^ 2 + s ^ 2 := by positivity
   have e : ξ / (2 * (ξ ^ 2 + s ^ 2)) =
       s / (Real.pi * (ξ ^ 2 + s ^ 2)) * (0 / 2 + ξ / s * (Real.pi / 2)) := by
     field_simp
@@ -702,7 +703,7 @@ theorem tendsto_pvPrim_atBot {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
   have h := ((((tendsto_log_sub_log_atBot 0 0 ξ s).div_const 2).add
     ((tendsto_arctan_sub_div_atBot hs ξ).const_mul (ξ / s))).const_mul
     (s / (Real.pi * (ξ ^ 2 + s ^ 2))))
-  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  have : 0 < ξ ^ 2 + s ^ 2 := by positivity
   have e : -(ξ / (2 * (ξ ^ 2 + s ^ 2))) =
       s / (Real.pi * (ξ ^ 2 + s ^ 2)) * (0 / 2 + ξ / s * -(Real.pi / 2)) := by
     field_simp
@@ -726,7 +727,7 @@ theorem integrableOn_inv_mul_pker {s : ℝ} (hs : 0 < s) (ξ : ℝ) {S : Set ℝ
 /-- `c(s, ξ) = ξ/ρ² − (Q(1) − Q(−1))` with the primitive `Q`. -/
 theorem pconv_eq_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
     pconv s ξ = ξ / (ξ ^ 2 + s ^ 2) - (pvPrim s ξ 1 - pvPrim s ξ (-1)) := by
-  set g : ℝ → ℝ := fun t ↦ t⁻¹ * pker s ξ t with hg
+  set g : ℝ → ℝ := fun t ↦ t⁻¹ * pker s ξ t
   set f : ℝ → ℝ := fun t ↦ (1 - (Icc (-1 : ℝ) 1).indicator 1 t) * g t with hf
   have hfIio : ∀ t ∈ Iio (-1 : ℝ), f t = g t := fun t ht ↦ by
     have : t ∉ Icc (-1 : ℝ) 1 := fun h ↦ absurd h.1 (not_le.mpr ht)
@@ -756,7 +757,8 @@ theorem pconv_eq_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
       (intervalIntegral.integral_Iio_add_Ici hfIio' (by
         rw [← Icc_union_Ioi_eq_Ici (by norm_num : (-1 : ℝ) ≤ 1)]
         exact hfIcc'.union hfIoi')).symm
-    have e2 : ∫ t in Ici (-1 : ℝ), f t = (∫ t in Icc (-1 : ℝ) 1, f t) + ∫ t in Ioi (1 : ℝ), f t := by
+    have e2 : ∫ t in Ici (-1 : ℝ), f t
+        = (∫ t in Icc (-1 : ℝ) 1, f t) + ∫ t in Ioi (1 : ℝ), f t := by
       rw [← Icc_union_Ioi_eq_Ici (by norm_num : (-1 : ℝ) ≤ 1)]
       exact setIntegral_union (disjoint_left.mpr fun t h1 h2 ↦ absurd h1.2 (not_le.mpr h2))
         measurableSet_Ioi hfIcc' hfIoi'
@@ -772,7 +774,7 @@ theorem pconv_eq_pvPrim {s : ℝ} (hs : 0 < s) (ξ : ℝ) :
     integral_Iic_of_hasDerivAt_of_tendsto' (fun t ht ↦ hasDerivAt_pvPrim hs ξ
       (by linarith [mem_Iic.mp ht])) hgIic (tendsto_pvPrim_atBot hs ξ)
   rw [hsplit, ← integral_Iic_eq_integral_Iio, hIoi, hIic]
-  have hρ : 0 < ξ ^ 2 + s ^ 2 := by positivity
+  have : 0 < ξ ^ 2 + s ^ 2 := by positivity
   field_simp
   ring
 
@@ -805,28 +807,28 @@ theorem pvKer_denom_ge {s ξ t : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) (ht0 : 0 ≤ 
       (t ^ 2 + (ξ ^ 2 + s ^ 2)) ^ 2 - 4 * t ^ 2 * ξ ^ 2 := by ring
   rw [e]
   set P := ξ ^ 2 + s ^ 2
-  have hξP : ξ ^ 2 ≤ P := by simp only [P]; nlinarith [sq_nonneg s]
+  have : ξ ^ 2 ≤ P := by simp only [P]; nlinarith [sq_nonneg s]
   have ht2 : t ^ 2 ≤ 1 := by nlinarith
   have h1 : 4 * t ^ 2 * ξ ^ 2 ≤ 4 * t ^ 2 * P := by
     have : 0 ≤ t ^ 2 := sq_nonneg t
     nlinarith
-  have h2 : 2 * t ^ 2 * P ≤ 2 * P := by nlinarith
+  have : 2 * t ^ 2 * P ≤ 2 * P := by nlinarith
   nlinarith [sq_nonneg (t ^ 2)]
 
 theorem abs_pconv_sub_le {s : ℝ} (hs : 0 < s) {ξ : ℝ} (hρ : 4 ≤ ξ ^ 2 + s ^ 2) :
     |pconv s ξ - ξ / (ξ ^ 2 + s ^ 2)| ≤ 11 * s / Real.sqrt (ξ ^ 2 + s ^ 2) ^ 3 := by
   rw [pconv_eq hs, sub_sub_cancel_left, abs_neg, integral_pker_sub_div_eq hs]
   set P := ξ ^ 2 + s ^ 2 with hP
-  set r := Real.sqrt P with hr
+  set r := Real.sqrt P
   have hP0 : 0 < P := by positivity
-  have hr0 : 0 < r := Real.sqrt_pos.mpr hP0
+  have : 0 < r := Real.sqrt_pos.mpr hP0
   have hr2 : r ^ 2 = P := Real.sq_sqrt hP0.le
   have hξr : |ξ| ≤ r := Real.abs_le_sqrt (by simp only [hP]; nlinarith [sq_nonneg s])
   have hbound : ∀ t ∈ Ι (0 : ℝ) 1, ‖pvKer s ξ t‖ ≤ 11 * s / r ^ 3 := by
     intro t ht
     rw [uIoc_of_le zero_le_one] at ht
     have hD := pvKer_denom_ge hρ ht.1.le ht.2
-    have hD0 : 0 < ((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2) := by positivity
+    have : 0 < ((t - ξ) ^ 2 + s ^ 2) * ((t + ξ) ^ 2 + s ^ 2) := by positivity
     have hpi := Real.pi_gt_three
     rw [Real.norm_eq_abs, pvKer, abs_div, abs_mul (4 * s) ξ,
       abs_of_pos (by positivity : (0 : ℝ) < 4 * s),

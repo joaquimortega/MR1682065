@@ -137,7 +137,7 @@ theorem exists_isInterpolatingWithConst (hτ : 0 ≤ τ) {Λ : Set ℂ} (h : IsI
     obtain ⟨g, hg, hgf⟩ := exists_mem_bernsteinWeighted hτ hf
     refine ⟨⟨g, hg⟩, ?_⟩
     ext w
-    show g w = y w
+    change g w = y w
     rw [hgf, hfa w w.2]
     simp only [a, w.2, ↓reduceDIte]
     push_cast
@@ -164,7 +164,8 @@ theorem exists_isInterpolatingWithConst (hτ : 0 ≤ τ) {Λ : Set ℂ} (h : IsI
       simpa [y, norm_mul, Complex.norm_exp] using ha w w.2
     have := (g : ℂ →ᵇ ℂ).norm_coe_le_norm x
     rw [hgf] at this
-    simp at this
+    simp only [Complex.ofReal_im, abs_zero, mul_zero, Real.exp_zero, Complex.ofReal_one,
+      mul_one] at this
     calc ‖f x‖ ≤ ‖(g : ℂ →ᵇ ℂ)‖ := this
       _ = ‖g‖ := rfl
       _ ≤ C * ‖y‖ := hgn

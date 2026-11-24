@@ -157,7 +157,8 @@ private theorem abs_log_one_add_le {u : ℝ} (hu : |u| ≤ 1 / 2) : |Real.log (1
   · linarith
   · linarith [le_abs_self u]
 
-private theorem norm_sub_ofReal_sq (z : ℂ) (γ : ℝ) : ‖z - (γ : ℂ)‖ ^ 2 = (z.re - γ) ^ 2 + z.im ^ 2 := by
+private theorem norm_sub_ofReal_sq (z : ℂ) (γ : ℝ) :
+    ‖z - (γ : ℂ)‖ ^ 2 = (z.re - γ) ^ 2 + z.im ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]
   simp only [sub_re, ofReal_re, sub_im, ofReal_im, sub_zero]
   ring
@@ -203,9 +204,9 @@ private theorem abs_log_norm_sub_perturb_le {z : ℂ} {γ d : ℝ} (hd : |d| ≤
     refine hu_le.trans ?_
     rw [div_le_iff₀ hNpos]; linarith
   have h1u : 0 < 1 + u := by linarith [(abs_le.mp hu_half).1]
-  have hne1 : ‖z - (γ : ℂ)‖ ≠ 0 := by
+  have : ‖z - (γ : ℂ)‖ ≠ 0 := by
     intro h; rw [hN, h] at hNpos; norm_num at hNpos
-  have hne2 : 0 < ‖z - ((γ : ℂ) + (d : ℂ) * I)‖ := by
+  have : 0 < ‖z - ((γ : ℂ) + (d : ℂ) * I)‖ := by
     rcases (norm_nonneg (z - ((γ : ℂ) + (d : ℂ) * I))).lt_or_eq with h | h
     · exact h
     · exfalso
@@ -383,7 +384,7 @@ private theorem abs_sum_log_norm_sub_log_min_infDist_le {p : ℤ → ℂ} {g C :
   have hsum : |∑ j ∈ W.erase j₀, Real.log ‖z - p j‖| ≤ (W.card - 1 : ℝ) * L := by
     calc |∑ j ∈ W.erase j₀, Real.log ‖z - p j‖|
         ≤ ∑ j ∈ W.erase j₀, |Real.log ‖z - p j‖| := Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ j ∈ W.erase j₀, L := Finset.sum_le_sum hterm
+      _ ≤ ∑ _ ∈ W.erase j₀, L := Finset.sum_le_sum hterm
       _ = (W.card - 1 : ℝ) * L := by
           rw [Finset.sum_const, Finset.card_erase_of_mem hj₀W, nsmul_eq_mul,
             Nat.cast_sub (Finset.card_pos.mpr hW)]
@@ -394,7 +395,7 @@ private theorem abs_sum_log_norm_sub_log_min_infDist_le {p : ℤ → ℂ} {g C :
     · rw [min_eq_left h.le, Real.log_one, sub_zero, abs_of_nonneg (Real.log_nonneg h.le)]
       exact Real.log_le_log hr₀pos hr₀C
   have hL0 : Real.log C ≤ L := by rw [hL]; linarith [abs_nonneg (Real.log (g / 2))]
-  have hcard : (1 : ℝ) ≤ W.card := by exact_mod_cast Finset.card_pos.mpr hW
+  have : (1 : ℝ) ≤ W.card := by exact_mod_cast Finset.card_pos.mpr hW
   calc |Real.log r₀ + ∑ j ∈ W.erase j₀, Real.log ‖z - p j‖ - Real.log (min 1 r₀)|
       = |(Real.log r₀ - Real.log (min 1 r₀)) + ∑ j ∈ W.erase j₀, Real.log ‖z - p j‖| := by
         ring_nf
@@ -413,7 +414,8 @@ private theorem card_window (k : ℤ) (M : ℕ) : (Finset.Icc (k - M) (k + M)).c
   rw [Int.card_Icc]
   omega
 
-private theorem abs_cast_sub_le_of_mem_window {k j : ℤ} {M : ℕ} (hj : j ∈ Finset.Icc (k - M) (k + M)) :
+private theorem abs_cast_sub_le_of_mem_window {k j : ℤ} {M : ℕ}
+    (hj : j ∈ Finset.Icc (k - M) (k + M)) :
     |((j - k : ℤ) : ℝ)| ≤ M := by
   rw [Finset.mem_Icc] at hj
   rw [← Int.cast_abs, ← Int.cast_natCast (R := ℝ)]
@@ -562,7 +564,7 @@ private theorem near_part_of_three_le (hδ : ∀ t, |δ t| ≤ 1 / 2) {z : ℂ}
     linarith
   rw [hq1, hp1, Real.log_one, sub_zero, add_zero]
   calc |∑ j ∈ W, logDiff m δ z j| ≤ ∑ j ∈ W, |logDiff m δ z j| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ j ∈ W, (1 : ℝ) := Finset.sum_le_sum fun j _ ↦ hterm j
+    _ ≤ ∑ _ ∈ W, (1 : ℝ) := Finset.sum_le_sum fun j _ ↦ hterm j
     _ = W.card := by rw [Finset.sum_const, nsmul_eq_mul, mul_one]
 
 /-- The near part, near the axis (`|Im z| < 3`): the generic near-term lemma for `Γ̃` and `Γ`. -/

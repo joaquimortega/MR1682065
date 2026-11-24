@@ -11,8 +11,10 @@ import OrtegaCerdaSeip.Foundations.Polar
 
 See `blueprint/M01_Foundations.md`.
 
-**Copy (MR1682065).** Copied verbatim from `OrtegaCerdaMultipliers/Foundations/LocalEstimates.lean` of the companion
-project `../MR1949832` (github.com/joaquimortega/MR1949832, commit `4aa833e`, same author, Apache-2.0).
+**Copy (MR1682065).** Copied verbatim from `OrtegaCerdaMultipliers/Foundations/LocalEstimates.lean`
+of the companion
+project `../MR1949832` (github.com/joaquimortega/MR1949832, commit `4aa833e`, same author,
+Apache-2.0).
 Changes: namespace `OC` → `OCS`, imports.  The provenance note below refers to the earlier copy
 from MR1340337 into MR1949832.
 
@@ -24,7 +26,8 @@ are in `Foundations/Basic.lean`.
 
 The circle mean-value property `DiffContOnCl.circleAverage` (applied to `g²`, resp. `G`) is
 integrated over the radius with the polar-coordinate formulas of BOC M02 (`Foundations/Polar.lean`)
-(`OCS.lintegral_ball_eq_lintegral_circle`, `OCS.setIntegral_ball_eq_intervalIntegral_circleAverage`).
+(`OCS.lintegral_ball_eq_lintegral_circle`,
+`OCS.setIntegral_ball_eq_intervalIntegral_circleAverage`).
 -/
 
 open MeasureTheory Metric Set Complex
@@ -83,7 +86,8 @@ theorem norm_sq_le_lintegral_ball {g : ℂ → ℂ} {a : ℂ} {r : ℝ} (hr : 0 
           rw [abs_of_pos hs.1]; exact closedBall_subset_ball hs.2
         refine (ofReal_two_pi_mul_norm_sq_le_lintegral_circle hg hsub).trans_eq ?_
         refine setLIntegral_congr_fun measurableSet_Ioc (fun θ _ ↦ ?_)
-        rw [hf_def, indicator_of_mem (hsub (sphere_subset_closedBall (circleMap_mem_sphere' a s θ)))]
+        rw [hf_def,
+          indicator_of_mem (hsub (sphere_subset_closedBall (circleMap_mem_sphere' a s θ)))]
 theorem norm_deriv_sq_le {g : ℂ → ℂ} {a z : ℂ} {R : ℝ} (hR : 0 < R)
     (hg : DifferentiableOn ℂ g (Metric.ball a R)) (hz : z ∈ Metric.ball a (R / 2)) :
     ENNReal.ofReal (‖deriv g z‖ ^ 2) ≤
@@ -91,7 +95,10 @@ theorem norm_deriv_sq_le {g : ℂ → ℂ} {a z : ℂ} {R : ℝ} (hR : 0 < R)
         ∫⁻ w in Metric.ball a R, ENNReal.ofReal (‖g w‖ ^ 2) := by
   set I := ∫⁻ w in Metric.ball a R, ENNReal.ofReal (‖g w‖ ^ 2) with hI_def
   by_cases hI : I = ∞
-  · rw [hI, ENNReal.mul_top (by simp; positivity)]; exact le_top
+  · rw [hI, ENNReal.mul_top (by
+      simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le, Nat.ofNat_pos, div_pos_iff_of_pos_left]
+      positivity)]
+    exact le_top
   rw [mem_ball] at hz
   have hball : ∀ w ∈ sphere z (R / 4), ball w (R / 4) ⊆ ball a R := by
     intro w hw u hu

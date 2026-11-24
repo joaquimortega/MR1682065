@@ -125,7 +125,7 @@ theorem memBernstein_decayApprox (hτ : 0 ≤ τ) (hf : MemBernstein τ f) (j : 
 theorem isDecaying_decayApprox (hτ : 0 < τ) (hf : MemBernstein τ f) (j : ℕ) :
     IsDecaying τ (decayApprox τ f j) := by
   obtain ⟨M, hM0, hM⟩ := hf.exists_bound
-  set d : ℝ := τ / (2 * ((j : ℝ) + 1)) with hd_def
+  set d : ℝ := τ / (2 * ((j : ℝ) + 1))
   have hd : 0 < d := by positivity
   have hj : (0 : ℝ) < (j : ℝ) + 1 := by positivity
   have hc0 : 0 ≤ 1 - 1 / ((j : ℝ) + 1) := by
@@ -148,7 +148,7 @@ theorem isDecaying_decayApprox (hτ : 0 < τ) (hf : MemBernstein τ f) (j : ℕ)
   have hbound : ∀ z : ℂ, z ≠ 0 →
       ‖decayApprox τ f j z‖ * Real.exp (-τ * |z.im|) ≤ M / d ^ 2 * (‖z‖ ^ 2)⁻¹ := by
     intro z hz
-    have hz' : 0 < d * ‖z‖ := mul_pos hd (norm_pos_iff.2 hz)
+    have : 0 < d * ‖z‖ := mul_pos hd (norm_pos_iff.2 hz)
     have e : M / d ^ 2 * (‖z‖ ^ 2)⁻¹ = M / (d * ‖z‖) ^ 2 := by
       rw [mul_pow, ← div_div, div_eq_mul_inv (M / d ^ 2)]
     rw [e, le_div_iff₀ (by positivity)]

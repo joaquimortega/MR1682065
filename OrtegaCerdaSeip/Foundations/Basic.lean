@@ -13,8 +13,8 @@ See `blueprint/M01_Foundations.md`.
 The files `Foundations/{Wirtinger,Polar,Pompeiu,LocalEstimates,Weyl}.lean` are copied from the
 companion project `../MR1949832` (github.com/joaquimortega/MR1949832, commit `4aa833e`), which
 copied them in turn from `../MR1340337`.  They use two definitions that are not statement-level in
-this project, so they are not in `Defs.lean`; they are collected here, with the *same* definitions as
-in MR1949832 (`OC.lap` in `Foundations/Basic.lean`, `OC.IsWeakDbarSol` in `Defs.lean`).
+this project, so they are not in `Defs.lean`; they are collected here, with the *same* definitions
+as in MR1949832 (`OC.lap` in `Foundations/Basic.lean`, `OC.IsWeakDbarSol` in `Defs.lean`).
 -/
 
 open MeasureTheory Metric Set Complex

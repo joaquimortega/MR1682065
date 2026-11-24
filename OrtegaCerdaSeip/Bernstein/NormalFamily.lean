@@ -10,7 +10,8 @@ import OrtegaCerdaSeip.Bernstein.PhragmenLindelof
 
 See `blueprint/M02_Bernstein.md`, §1.9.
 
-A family `F i ∈ 𝓑_τ` with `|F i| ≤ M` on `ℝ` satisfies `|F i z| ≤ M e^{τ|Im z|}` (Phragmén–Lindelöf),
+A family `F i ∈ 𝓑_τ` with `|F i| ≤ M` on `ℝ` satisfies `|F i z| ≤ M e^{τ|Im z|}`
+(Phragmén–Lindelöf),
 so it is locally bounded; by Montel's theorem it has locally uniform limits along ultrafilters,
 cluster points along any filter, and convergent subsequences.  Every such limit is in `𝓑_τ` with
 `|f| ≤ M` on `ℝ`.  This is the normal-family argument of p. 410 (passage from finite to infinite
@@ -110,7 +111,7 @@ theorem exists_tendstoLocallyUniformlyOn_of_ultrafilter {ι : Type*} (𝒰 : Ult
     have hy₀r := hTr y₀ hy₀T
     have hd : ‖y - y₀‖ < δ := by rw [← dist_eq_norm]; exact hyy₀
     have hd' : ‖y₀ - y‖ < δ := by rw [norm_sub_rev]; exact hd
-    have hCr : 0 ≤ C / r := by positivity
+    have : 0 ≤ C / r := by positivity
     have e1 : dist (H y) (H y₀) ≤ ε / 3 := by
       rw [dist_eq_norm]
       calc ‖H y - H y₀‖ ≤ C / r * ‖y - y₀‖ := hlipH y hyr y₀ hy₀r

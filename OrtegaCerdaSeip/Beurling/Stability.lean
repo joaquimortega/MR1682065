@@ -76,7 +76,7 @@ theorem isSamplingConst_of_norm_le (hτ : 0 ≤ τ)
       (∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B) → ∀ x : ℝ, ‖f x‖ ≤ C * B) :
     IsSamplingConst τ Λ C := by
   intro f hf
-  set S := ⨆ w ∈ Λ, ENNReal.ofReal (‖f w‖ * Real.exp (-τ * |w.im|)) with hSdef
+  set S := ⨆ w ∈ Λ, ENNReal.ofReal (‖f w‖ * Real.exp (-τ * |w.im|))
   obtain ⟨M, -, hM⟩ := hf.exists_bound
   have hS : S ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top
     (iSup₂_le fun w _ ↦ ENNReal.ofReal_le_ofReal (hf.norm_mul_exp_le hτ hM w))
@@ -148,7 +148,7 @@ theorem IsDecayingSamplingConst.isSamplingConst (hτ : 0 < τ)
   refine isSamplingConst_of_norm_le hτ.le fun f hf B hB0 hB x₀ ↦ ?_
   obtain ⟨M, -, hM⟩ := hf.exists_bound
   obtain ⟨a, ha, hrep⟩ := hC.exists_representation hτ.le hfin x₀
-  set e : ℂ → ℝ := fun z ↦ Real.exp (-τ * |z.im|) with he
+  set e : ℂ → ℝ := fun z ↦ Real.exp (-τ * |z.im|)
   have hsa : Summable (fun w ↦ ‖a w‖) := summable_of_sum_le (fun _ ↦ norm_nonneg _) ha
   have htsa : ∑' w, ‖a w‖ ≤ C := Real.tsum_le_of_sum_le (fun _ ↦ norm_nonneg _) ha
   -- the series for the approximants `f_j`, and their limit
@@ -189,7 +189,7 @@ theorem isDecayingSamplingConst_ulimSet (hτ : 0 ≤ τ) {C : ℝ≥0}
     (hS : ∀ i, IsSamplingConst τ (Λ i) C) : IsDecayingSamplingConst τ (ulimSet 𝒰 Λ) C := by
   intro f hf hdec B hB0 hB x
   obtain ⟨M, hM0, hM⟩ := hf.exists_bound
-  have hC0 : (0 : ℝ) ≤ C := C.coe_nonneg
+  have : (0 : ℝ) ≤ C := C.coe_nonneg
   -- it suffices that `|f(x)| ≤ C (B + ε)` for every `ε > 0`
   refine le_of_forall_pos_lt_add fun ε' hε' ↦ ?_
   set ε : ℝ := ε' / (2 * (C + 1)) with hεdef
@@ -315,7 +315,7 @@ theorem norm_csinc_mul_sub_div_le (hδ : 0 < δ) (x₁ : ℝ) {w₁ : ℂ} (hd :
     rw [hd_def, show z - w₁ = (z - x₁) + ((x₁ : ℂ) - w₁) by ring]
     exact norm_add_le _ _
   rw [norm_mul, norm_div, ← hd_def]
-  have hcs := norm_nonneg (csinc u)
+  have := norm_nonneg (csinc u)
   calc ‖csinc u‖ * (‖z - w₁‖ / d) ≤ ‖csinc u‖ * ((‖z - x₁‖ + d) / d) := by gcongr
     _ = ‖csinc u‖ * (δ * ‖z - x₁‖) / (δ * d) + ‖csinc u‖ := by
         field_simp
@@ -333,10 +333,10 @@ theorem IsSamplingConst.diff_singleton (hτ : 0 ≤ τ) (hδ : 0 < δ) {C : ℝ�
     (h : IsSamplingConst (τ + δ) Λ C) (w₁ : ℂ) : IsSampling τ (Λ \ {w₁}) := by
   set η : ℝ := Real.exp (-(2 * τ)) / 4 with hη_def
   have hη : 0 < η := by positivity
-  set K : ℝ := 2 / (δ * η) + 1 with hK_def
+  set K : ℝ := 2 / (δ * η) + 1
   have hK : 0 < K := by positivity
-  have hC0 : (0 : ℝ) ≤ C := C.coe_nonneg
-  set C' : ℝ≥0 := Real.toNNReal (16 * (C + 1) * K) with hC'_def
+  have : (0 : ℝ) ≤ C := C.coe_nonneg
+  set C' : ℝ≥0 := Real.toNNReal (16 * (C + 1) * K)
   have hC'R : (C' : ℝ) = 16 * (C + 1) * K := Real.coe_toNNReal _ (by positivity)
   have hC' : 0 < C' := by rw [← NNReal.coe_pos, hC'R]; positivity
   refine isSampling_iff_exists_isSamplingConst.2 ⟨C', ?_⟩

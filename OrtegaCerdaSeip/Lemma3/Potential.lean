@@ -59,7 +59,8 @@ def multG (m : ℝ → ℝ) (z : ℂ) : ℂ :=
 theorem hasSum_integral_multPt {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f) :
     HasSum (fun j : ℤ ↦ ∫ t in multPt m j..multPt m (j + 1), f t) (∫ t, f t) := by
-  have hdisj : Pairwise (Function.onFun Disjoint fun j : ℤ ↦ Ico (multPt m j) (multPt m (j + 1))) := by
+  have hdisj : Pairwise
+      (Function.onFun Disjoint fun j : ℤ ↦ Ico (multPt m j) (multPt m (j + 1))) := by
     intro i k hik
     refine Set.disjoint_left.2 fun t hi hk ↦ hik ?_
     exact ((multIdx_eq_iff hw).2 hi).symm.trans ((multIdx_eq_iff hw).2 hk)
@@ -145,8 +146,8 @@ theorem measurable_multUIntegrand {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeig
     Measurable (multUIntegrand m z) := by
   unfold multUIntegrand
   refine Measurable.mul ?_ hw.measurable
-  refine Measurable.add ?_ ((measurable_const.sub (measurable_const.indicator measurableSet_Icc)).mul
-    ?_)
+  refine Measurable.add ?_
+    ((measurable_const.sub (measurable_const.indicator measurableSet_Icc)).mul ?_)
   · exact Real.measurable_log.comp (measurable_const.sub (measurable_const.div
       Complex.measurable_ofReal)).norm
   · exact Complex.measurable_re.comp (measurable_const.div Complex.measurable_ofReal)
@@ -199,7 +200,7 @@ theorem abs_multUIntegrand_le_far {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeig
     rw [norm_neg]
     have h1 : (1 - ‖w‖)⁻¹ ≤ 2 := by
       rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
-    have h2 : 0 ≤ ‖w‖ ^ 2 := by positivity
+    have : 0 ≤ ‖w‖ ^ 2 := by positivity
     nlinarith
   have hw2' : ‖w‖ ^ 2 ≤ 2 * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹ := by
     rw [hwn, div_pow, sq_abs]
@@ -210,14 +211,15 @@ theorem abs_multUIntegrand_le_far {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeig
     rw [this]
     have : 1 ≤ 2 * t ^ 2 / (1 + t ^ 2) := by rw [le_div_iff₀ (by positivity)]; linarith
     nlinarith [sq_nonneg ‖z‖]
-  rw [multUIntegrand, indicator_of_notMem hχ, sub_zero, one_mul, abs_mul, abs_of_nonneg (hw.nonneg t)]
+  rw [multUIntegrand, indicator_of_notMem hχ, sub_zero, one_mul, abs_mul,
+    abs_of_nonneg (hw.nonneg t)]
   calc |Real.log ‖1 - w‖ + w.re| * m t ≤ (2 * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹) * b :=
         mul_le_mul (hbd.trans hw2') (hw.ge t) (hw.nonneg t) (by positivity)
     _ = 2 * b * ‖z‖ ^ 2 * (1 + t ^ 2)⁻¹ := by ring
 
 theorem integrable_multUIntegrand {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) (z : ℂ) :
     Integrable (multUIntegrand m z) := by
-  set R := 2 * ‖z‖ + 2 with hR
+  set R := 2 * ‖z‖ + 2
   have hR0 : 0 ≤ R := by positivity
   rw [← integrableOn_univ, ← Set.union_compl_self (Icc (-R) R)]
   refine IntegrableOn.union ?_ ?_
@@ -464,7 +466,7 @@ theorem summable_multLinCoeff {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m
     (((integrable_indicator_inv_sq one_pos 0).const_mul 2).intervalIntegrable) fun t ht ↦ ?_
   have ht1 := h1 t ht
   have hmem : t ∈ {s : ℝ | 1 ≤ |s - 0|} := by
-    show 1 ≤ |t - 0|; rw [sub_zero]; exact ht1.le
+    change 1 ≤ |t - 0|; rw [sub_zero]; exact ht1.le
   rw [indicator_of_mem hmem, sub_zero]
   have ht2 : 0 < t ^ 2 := by positivity [h0 t ht]
   simp only [g'']
@@ -602,7 +604,7 @@ theorem differentiableOn_multG {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight 
   intro z₀ hz₀
   have hy : z₀.im ≠ 0 := hz₀
   have hy0 : 0 < |z₀.im| := abs_pos.mpr hy
-  set r := |z₀.im| / 2 with hr_def
+  set r := |z₀.im| / 2
   have hr : 0 < r := by positivity
   have ha := hw.pos
   refine DifferentiableAt.differentiableWithinAt ?_
@@ -698,7 +700,7 @@ theorem hasSum_multErr_logDist {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight 
     HasSum (fun j : ℤ ↦ multErr m (fun t ↦ Real.log ‖(t : ℂ) - z‖) j) (-(multG m z).re) := by
   set φ : ℝ → ℝ := fun t ↦ multPeanoH m t *
     ((z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2) with hφ_def
-  have hq : ∀ t : ℝ, (t - z.re) ^ 2 + z.im ^ 2 ≠ 0 := fun t ↦ by positivity
+  have : ∀ t : ℝ, (t - z.re) ^ 2 + z.im ^ 2 ≠ 0 := fun t ↦ by positivity
   have hφ : ∀ t, φ t = -((multPeanoH m t : ℂ) / (z - t) ^ 2).re := by
     intro t
     have h1 : ((z - t) ^ 2).re = (t - z.re) ^ 2 - z.im ^ 2 := by
@@ -732,8 +734,8 @@ theorem abs_multPeanoLoc_le_sq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight 
       |multPeanoLoc m j x| ≤ b * (multPt m (j + 1) - x) ^ 2 / 2 := by
   have hH := (multPeanoLoc_bounds hw j hx).1
   rw [abs_of_nonpos hH]
-  set A := ∫ t in multPt m j..x, (x - t) * m t with hA_def
-  set B := ∫ t in x..multPt m (j + 1), (t - x) * m t with hB_def
+  set A := ∫ t in multPt m j..x, (x - t) * m t
+  set B := ∫ t in x..multPt m (j + 1), (t - x) * m t
   have hc : IntervalIntegrable (fun t : ℝ ↦ t) volume (multPt m j) x :=
     continuous_id.intervalIntegrable _ _
   have hc' : IntervalIntegrable (fun t : ℝ ↦ t) volume x (multPt m (j + 1)) :=
@@ -814,7 +816,7 @@ theorem integrable_multPeanoH_div_sq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultW
       · rw [abs_of_neg (by linarith)]; linarith
       · rw [abs_of_pos (by linarith)]; linarith
     have hmem : t ∈ {s : ℝ | 1 / b ≤ |s - 0|} := by
-      show 1 / b ≤ |t - 0|; rwa [sub_zero]
+      change 1 / b ≤ |t - 0|; rwa [sub_zero]
     simp only [F]
     rw [indicator_of_mem hmem, sub_zero]
     have htpos : 0 < t ^ 2 := by
@@ -830,7 +832,7 @@ theorem multErr_log_eq_neg_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWe
       -∫ t in multPt m j..multPt m (j + 1), multPeanoH m t / t ^ 2 := by
   set x₀ := multPt m j
   set x₁ := multPt m (j + 1)
-  have hb := hw.b_pos
+  have := hw.b_pos
   set p : ℝ → ℂ := fun ε ↦ (ε : ℂ) * I with hp_def
   have hpre : ∀ ε, (p ε).re = 0 := fun ε ↦ by simp [hp_def]
   have hpim : ∀ ε, (p ε).im = ε := fun ε ↦ by simp [hp_def]
@@ -909,7 +911,7 @@ theorem multErr_log_eq_neg_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWe
       (fun t ↦ |multPeanoH m t / t ^ 2|) ?_ ?_ ?_ ?_
     · exact Eventually.of_forall fun ε ↦ ((measurable_multPeanoH hw).mul
         (by fun_prop)).aestronglyMeasurable
-    · filter_upwards [hsmall] with ε hε
+    · filter_upwards [hsmall] with ε _
       filter_upwards [ae_ne_real 0] with t ht _
       have htre : t ≠ (p ε).re := by rw [hpre]; exact ht
       have := abs_logDist_deriv2_le (p ε) htre
@@ -927,7 +929,8 @@ theorem multErr_log_eq_neg_integral {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWe
       have him : Continuous fun z : ℂ ↦ z.im ^ 2 := Complex.continuous_im.pow 2
       have : ContinuousAt (fun z : ℂ ↦ multPeanoH m t *
           ((z.im ^ 2 - (t - z.re) ^ 2) / ((t - z.re) ^ 2 + z.im ^ 2) ^ 2)) 0 :=
-        continuousAt_const.mul ((him.sub hre).continuousAt.div ((hre.add him).pow 2).continuousAt hden)
+        continuousAt_const.mul
+          ((him.sub hre).continuousAt.div ((hre.add him).pow 2).continuousAt hden)
       exact this.tendsto.comp hl
   rw [multErr_log_eq m j]
   exact tendsto_nhds_unique hL (hR.congr' hid.symm)

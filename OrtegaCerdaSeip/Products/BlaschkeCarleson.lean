@@ -66,7 +66,8 @@ theorem IsSeparated.isHypSeparated {Λ : Set ℂ} (h : IsSeparated Λ) : IsHypSe
   rw [le_div_iff₀ hD]
   nlinarith
 
-/-- Separation implies pseudo-hyperbolic separation in a horizontal strip.  Now a trivial corollary of
+/-- Separation implies pseudo-hyperbolic separation in a horizontal strip.  Now a trivial corollary
+of
 `IsSeparated.isHypSeparated` (`hA` is unused); prove it as `hsep.isHypSeparated`. -/
 theorem isHypSeparated_of_isSeparated_of_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ) :
     IsHypSeparated Λ :=
@@ -151,7 +152,7 @@ theorem sum_poisson_le_of_carleson {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im)
   · have hw := hup w w.2
     rw [abs_of_pos hw, ← ENNReal.ofReal_mul hw.le]
     apply ENNReal.ofReal_le_ofReal
-    have hD : 0 < ‖z - conj (w : ℂ)‖ ^ 2 :=
+    have : 0 < ‖z - conj (w : ℂ)‖ ^ 2 :=
       pow_pos (norm_pos_iff.2 (sub_conj_ne_zero_of_im_pos hz hw.le)) 2
     have hD' : 0 < ‖(w : ℂ) - (z.re : ℂ)‖ ^ 2 + z.im ^ 2 := by positivity
     have hcmp : ‖(w : ℂ) - (z.re : ℂ)‖ ^ 2 + z.im ^ 2 ≤ ‖z - conj (w : ℂ)‖ ^ 2 := by
@@ -267,7 +268,8 @@ theorem exists_uniformSep {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : Is
   obtain ⟨C, hC'⟩ := hC
   obtain ⟨δ, hδ, hsep⟩ := hhyp
   refine ⟨Real.exp (-(10 * C / δ ^ 2)), Real.exp_pos _, fun w hw ↦ ?_⟩
-  exact norm_blaschkeProd_ge_of_carleson (fun v hv ↦ hup v (mem_of_mem_sdiff hv)) (hB.mono sdiff_subset)
+  exact norm_blaschkeProd_ge_of_carleson (fun v hv ↦ hup v (mem_of_mem_sdiff hv))
+    (hB.mono sdiff_subset)
     (carleson_mono hC' sdiff_subset) hδ (hup w hw) fun μ hμ ↦
       hsep w hw μ hμ.1 (fun e ↦ hμ.2 e.symm) (mul_pos (hup w hw) (hup μ hμ.1))
 
@@ -288,7 +290,7 @@ theorem exists_norm_blaschkeProd_ge_mul_iInf {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
   obtain ⟨δ, hδ, hsep⟩ := hhyp
   have hδ3 : 0 < δ / 3 := by positivity
   refine ⟨Real.exp (-(10 * C / (δ / 3) ^ 2)), Real.exp_pos _, fun z hz ↦ ?_⟩
-  set c := Real.exp (-(10 * C / (δ / 3) ^ 2)) with hc
+  set c := Real.exp (-(10 * C / (δ / 3) ^ 2))
   have hc0 : 0 < c := Real.exp_pos _
   have hbdd : BddBelow (Set.range fun w : Λ ↦ pseudoHyp z w) :=
     ⟨0, by rintro _ ⟨w, rfl⟩; exact pseudoHyp_nonneg _ _⟩
@@ -311,7 +313,8 @@ theorem exists_norm_blaschkeProd_ge_mul_iInf {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
       have h2 := pseudoHyp_triangle (hup w hw) hz (hup μ hμ.1)
       rw [pseudoHyp_comm w z] at h2
       linarith
-    have h1 := norm_blaschkeProd_ge_of_carleson (fun v hv ↦ hup v (mem_of_mem_sdiff hv)) (hB.mono sdiff_subset)
+    have h1 := norm_blaschkeProd_ge_of_carleson (fun v hv ↦ hup v (mem_of_mem_sdiff hv))
+      (hB.mono sdiff_subset)
       (carleson_mono hC' sdiff_subset) hδ3 hz hrest
     rw [blaschkeProd_eq_mul hup hB hw hz, norm_mul,
       norm_blaschkeFactor (ne_zero_of_im_pos (hup w hw))]

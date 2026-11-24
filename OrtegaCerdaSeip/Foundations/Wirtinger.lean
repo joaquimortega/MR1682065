@@ -10,8 +10,10 @@ import OrtegaCerdaSeip.Foundations.Basic
 
 See `blueprint/M01_Foundations.md`.
 
-**Copy (MR1682065).** Copied verbatim from `OrtegaCerdaMultipliers/Foundations/Wirtinger.lean` of the companion
-project `../MR1949832` (github.com/joaquimortega/MR1949832, commit `4aa833e`, same author, Apache-2.0).
+**Copy (MR1682065).** Copied verbatim from `OrtegaCerdaMultipliers/Foundations/Wirtinger.lean` of
+the companion
+project `../MR1949832` (github.com/joaquimortega/MR1949832, commit `4aa833e`, same author,
+Apache-2.0).
 Changes: namespace `OC` → `OCS`, imports.  The provenance note below refers to the earlier copy
 from MR1340337 into MR1949832.
 
@@ -381,7 +383,8 @@ theorem lap_log_normSq {z : ℂ} (hz : z ≠ 0) : lap (fun w ↦ Real.log (‖w�
   ring
 
 theorem lap_const_mul_normSq (α : ℝ) (z : ℂ) : lap (fun w ↦ α * ‖w‖ ^ 2) z = α := by
-  have h := lap_comp_normSq (F := fun t ↦ α * t) (z := z) (contDiff_const.mul contDiff_id).contDiffAt
+  have h := lap_comp_normSq (F := fun t ↦ α * t) (z := z)
+    (contDiff_const.mul contDiff_id).contDiffAt
   rw [h]
   have : deriv (fun t : ℝ ↦ α * t) = fun _ ↦ α := by
     ext t; simp

@@ -77,7 +77,7 @@ theorem IsInterpolatingWithConst.isSamplingConst_of_unique (hτ : 0 ≤ τ)
     (hu : ∀ g, MemBernstein τ g → (∀ w ∈ Λ, g w = 0) → ∀ z, g z = 0) :
     IsSamplingConst τ Λ K.toNNReal := by
   intro f hf
-  set B := ⨆ w ∈ Λ, ENNReal.ofReal (‖f w‖ * Real.exp (-τ * |w.im|)) with hB
+  set B := ⨆ w ∈ Λ, ENNReal.ofReal (‖f w‖ * Real.exp (-τ * |w.im|))
   have hBtop : B ≠ ⊤ := ne_top_of_le_ne_top (hf.iSup_ne_top hτ)
     (iSup₂_le fun w _ ↦ le_iSup (fun z : ℂ ↦ ENNReal.ofReal (‖f z‖ * Real.exp (-τ * |z.im|))) w)
   have hle : ∀ w ∈ Λ, ‖f w‖ * Real.exp (-τ * |w.im|) ≤ B.toReal := fun w hw ↦
@@ -160,7 +160,6 @@ given `τ, δ, k`, there is `C > 0` with `ρ(x, Λ) ≥ C` whenever `Λ` is inte
 with constant `k` and `x ∈ ℝ` is at distance `≥ δ` from `Λ`.  By contradiction along a weak limit
 of translates (M16), using `exists_rho_pos` for the limit set with one more point, and
 `beurling_lemma1`. -/
-
 theorem beurling_lemma2 : BeurlingLemma2 := by
   intro τ hτ δ hδ k
   by_contra hcon
@@ -180,7 +179,7 @@ theorem beurling_lemma2 : BeurlingLemma2 := by
     simp at h1; rw [one_div] at h2; linarith
   have hk : 1 ≤ k := (hΛ 0).one_le hτ.le (hne 0)
   -- Step 0: translate `x n` to `0`
-  set Λ' : ℕ → Set ℂ := fun n ↦ (· - (x n : ℂ)) '' Λ n with hΛ'def
+  set Λ' : ℕ → Set ℂ := fun n ↦ (· - (x n : ℂ)) '' Λ n
   have hΛ' : ∀ n, IsInterpolatingWithConst τ (Λ' n) k := fun n ↦ (hΛ n).translate (x n)
   have hx' : ∀ n, ∀ w ∈ Λ' n, δ ≤ ‖w - 0‖ := by
     rintro n _ ⟨w, hw, rfl⟩
@@ -191,12 +190,12 @@ theorem beurling_lemma2 : BeurlingLemma2 := by
     have := hφ n (fun z ↦ φ (z - x n)) (hB.comp_sub_ofReal (x n))
       (fun w hw ↦ h0 _ ⟨w, hw, rfl⟩) (fun y ↦ by simpa using h1 (y - x n))
     simpa using this
-  set s := 1 / (4 * k * Real.exp (2 * τ)) with hsdef
+  set s := 1 / (4 * k * Real.exp (2 * τ))
   have hs : 0 < s := by positivity
   have hsep : ∀ n, IsESep (Λ' n) s := fun n ↦ (hΛ' n).isESep hτ.le
   -- Step 1: the weak limit
   obtain ⟨𝒰, h𝒰⟩ := Ultrafilter.exists_le (atTop : Filter ℕ)
-  set L := ulimSet 𝒰 Λ' with hLdef
+  set L := ulimSet 𝒰 Λ'
   have h0L : (0 : ℂ) ∉ L := fun h ↦ by
     have := le_norm_sub_of_mem_ulimSet hx' 0 h
     simp at this; linarith

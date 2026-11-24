@@ -57,11 +57,11 @@ theorem ennreal_tsum_poissonKer_high_le {Λ : Set ℂ} (hC : IsTwoSidedCarlesonS
         ENNReal.ofReal (poissonKer |(w : ℂ).im| (w : ℂ).re t) ≤ ENNReal.ofReal η := by
   obtain ⟨K, hK⟩ := (isTwoSidedCarlesonSeq_iff Λ).1 hC
   have hL := hK.isCarlesonLarge
-  set A : ℝ := max 1 (6 * K / (Real.pi * η)) with hAdef
+  set A : ℝ := max 1 (6 * K / (Real.pi * η))
   have hA1 : 1 ≤ A := le_max_left _ _
   have hA0 : 0 < A := zero_lt_one.trans_le hA1
   refine ⟨A, hA0, fun t ↦ ?_⟩
-  set T : Set ℂ := {v : ℂ | A ≤ |v.im|} with hT
+  set T : Set ℂ := {v : ℂ | A ≤ |v.im|}
   have hTm : MeasurableSet T :=
     measurableSet_le measurable_const (continuous_abs.comp Complex.continuous_im).measurable
   have hint := hL.lintegral_abs_im_ge_le t hA1
@@ -86,8 +86,8 @@ theorem ennreal_tsum_poissonKer_high_le {Λ : Set ℂ} (hC : IsTwoSidedCarlesonS
         field_simp
     _ ≤ ENNReal.ofReal η := by
         apply ENNReal.ofReal_le_ofReal
-        have hπ := Real.pi_pos
-        have hK0 : (0 : ℝ) ≤ K := K.coe_nonneg
+        have := Real.pi_pos
+        have : (0 : ℝ) ≤ K := K.coe_nonneg
         have hA' : 6 * K / (Real.pi * η) ≤ A := le_max_right _ _
         rw [div_le_iff₀ (by positivity)] at hA' ⊢
         nlinarith
@@ -154,7 +154,7 @@ private theorem poissonKer_le_densBlock {A R L t : ℝ} (hR : 0 < R) (hL : 0 < L
     (hw : |w.im| < A) :
     poissonKer (|w.im| + R) w.re t ≤
       (1 + A / R) * R / (Real.pi * (((densBlock t L w : ℝ) * L) ^ 2 + R ^ 2)) := by
-  have hπ := Real.pi_pos
+  have := Real.pi_pos
   have hn : (densBlock t L w : ℝ) * L ≤ |w.re - t| := by
     have := Nat.floor_le (a := |w.re - t| / L) (by positivity)
     rw [densBlock]
@@ -175,7 +175,7 @@ private theorem summable_tsum_densBlock_le {A R L : ℝ} (hA : 0 < A) (hR : 0 < 
     Summable (fun n : ℕ ↦ (1 + A / R) * R / (Real.pi * (((n : ℝ) * L) ^ 2 + R ^ 2))) ∧
       ∑' n : ℕ, (1 + A / R) * R / (Real.pi * (((n : ℝ) * L) ^ 2 + R ^ 2)) ≤
         (1 + A / R) * (1 / (Real.pi * R) + 1 / (2 * L)) := by
-  have hπ := Real.pi_pos
+  have := Real.pi_pos
   obtain ⟨hs, hb⟩ := tsum_mul_div_sq_add_sq_le hL hR
   have heq : ∀ n : ℕ, (1 + A / R) * R / (Real.pi * ((((n + 1 : ℕ) : ℝ) * L) ^ 2 + R ^ 2)) =
       (1 + A / R) / (Real.pi * L) * (L * R / (L ^ 2 * ((n : ℝ) + 1) ^ 2 + R ^ 2)) := by
@@ -240,7 +240,7 @@ private theorem densBlock_arith {A d e L R : ℝ} (hA : 0 < A) (hd : 0 < d) (he 
     ring
   rw [hexp]
   have hprod : (1 + A / R) * (1 + 2 * L / (Real.pi * R)) ≤ 1 + 3 * β := by nlinarith
-  have hdL0 : 0 ≤ d * (1 + 1 / L) := by positivity
+  have : 0 ≤ d * (1 + 1 / L) := by positivity
   calc d * (1 + 1 / L) * ((1 + A / R) * (1 + 2 * L / (Real.pi * R)))
       ≤ (d + e / 2) * (1 + 3 * β) := by
         apply mul_le_mul hdL hprod (by positivity) (by positivity)
@@ -257,21 +257,21 @@ theorem ennreal_tsum_poissonKer_low_le {Λ : Set ℂ} {A d d' : ℝ} (hA : 0 < A
   obtain ⟨r₀, -, hcount⟩ := exists_encard_inter_rect_le (A := A) hd
   set e := d' - d with he_def
   have he : 0 < e := by linarith
-  set L := max (max r₀ 1) (2 * d / e) with hLdef
+  set L := max (max r₀ 1) (2 * d / e)
   have hL1 : 1 ≤ L := le_trans (le_max_right _ _) (le_max_left _ _)
   have hL : 0 < L := by linarith
   have hLd : 2 * d / e ≤ L := le_max_right _ _
   have hr₀L : r₀ ≤ L + 1 := by
     have := le_trans (le_max_left r₀ 1) (le_max_left _ (2 * d / e)); linarith
-  set B := max A L with hBdef
+  set B := max A L
   have hB0 : 0 < B := lt_max_of_lt_left hA
   refine ⟨B * (3 * (2 * d + e) / e) + B + 1, by positivity, fun R hR t ↦ ?_⟩
   have hBe : 0 ≤ B * (3 * (2 * d + e) / e) := by positivity
   have hRB : B ≤ R := by linarith
   have hRe : B * (3 * (2 * d + e) / e) ≤ R := by linarith
   have hR0 : 0 < R := lt_of_lt_of_le hB0 hRB
-  set S := Λ ∩ {v : ℂ | |v.im| < A} with hS
-  set q : ℕ → ℝ := fun n ↦ (1 + A / R) * R / (Real.pi * (((n : ℝ) * L) ^ 2 + R ^ 2)) with hq
+  set S := Λ ∩ {v : ℂ | |v.im| < A}
+  set q : ℕ → ℝ := fun n ↦ (1 + A / R) * R / (Real.pi * (((n : ℝ) * L) ^ 2 + R ^ 2))
   have hq0 : ∀ n, 0 ≤ q n := fun n ↦ by have := Real.pi_pos; positivity
   obtain ⟨hqs, hqb⟩ := summable_tsum_densBlock_le hA hR0 hL
   have harith := densBlock_arith hA hd0 he hL1 hLd hRB hRe

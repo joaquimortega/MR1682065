@@ -17,10 +17,12 @@ theorem [G, p. 287] gives hyperbolic separation and the one-sided Carleson condi
 `ℂ^±_a`, "equivalent to the separation and two-sided Carleson condition of Theorem 1".
 
 We prove the needed (easy) half of Carleson's theorem instead.
-* **Uniform separation** (`IsInterpolatingWithConst.one_le_mul_prod_pseudoHyp`): with `g ∈ H^∞(ℂ⁺_a)`,
+* **Uniform separation** (`IsInterpolatingWithConst.one_le_mul_prod_pseudoHyp`): with `g ∈
+  H^∞(ℂ⁺_a)`,
   `g(w) = 1`, `g = 0` on a finite `s`, the division by the finite Blaschke product `B_s` (M06,
   `norm_le_mul_norm_finBlaschke`) gives `1 ≤ K e^{2τ|a|} ∏_{μ∈s} ρ_a(w, μ)`.
-* **Separation** for the paper's `σ(z,ζ) = |z−ζ|/(1+|z−ζ̄|)`: `s = {w'}` in the half-planes `ℂ⁺_{-1}`
+* **Separation** for the paper's `σ(z,ζ) = |z−ζ|/(1+|z−ζ̄|)`: `s = {w'}` in the half-planes
+  `ℂ⁺_{-1}`
   (both points with `Im > −1`) and its reflection; points far apart are trivially separated.
 * **Uniform separation ⇒ Carleson** (`IsUniformlySeparated.tsum_im_le`): from
   `Σ_μ (1 − ρ(w,μ)²) ≤ 2 log(1/δ)` and `1 − ρ² = 4 Im z Im w/|z − w̄|²`, a box whose top half
@@ -44,7 +46,8 @@ theorem sigmaDist_conj_conj (z w : ℂ) : sigmaDist (conj z) (conj w) = sigmaDis
   rw [← map_sub, Complex.norm_conj, Complex.conj_conj, ← Complex.norm_conj (conj z - w), map_sub,
     Complex.conj_conj]
 
-/-- The Carleson box `Q(t, ℓ) = {t ≤ Re z < t + ℓ, 0 < Im z ≤ ℓ}` over `[t, t + ℓ)`.  Its top half is
+/-- The Carleson box `Q(t, ℓ) = {t ≤ Re z < t + ℓ, 0 < Im z ≤ ℓ}` over `[t, t + ℓ)`.  Its top half
+is
 `ℓ/2 < Im z ≤ ℓ`; its two halves are `Q(t, ℓ/2)` and `Q(t + ℓ/2, ℓ/2)`. -/
 def carlesonBox (t ℓ : ℝ) : Set ℂ :=
   {z : ℂ | t ≤ z.re ∧ z.re < t + ℓ ∧ 0 < z.im ∧ z.im ≤ ℓ}
@@ -228,7 +231,7 @@ theorem IsInterpolatingWithConst.le_sigmaDist (hτ : 0 ≤ τ) (h : IsInterpolat
   intro w hw w' hw' hne
   rcases le_or_gt 0 w.im with him | him
   · exact h.le_sigmaDist_of_im_nonneg hτ hw hw' hne him
-  rcases le_or_gt 0 w'.im with him' | him'
+  rcases le_or_gt 0 w'.im with him' | _
   · rw [sigmaDist_comm]
     exact h.le_sigmaDist_of_im_nonneg hτ hw' hw hne.symm him'
   · rw [← sigmaDist_conj_conj]
@@ -286,11 +289,11 @@ theorem IsUniformlySeparated.sum_im_le_of_mem_top (hup : ∀ w ∈ Λ, 0 < w.im)
     ∑ z ∈ F, z.im ≤ 5 / 2 * (1 + 2 * Real.log δ⁻¹) * ℓ := by
   classical
   have hwim : 0 < w.im := hup w hw
-  have hδ1 : δ ≤ 1 := by simpa using hU w hw ∅ (by simp)
+  have : δ ≤ 1 := by simpa using hU w hw ∅ (by simp)
   have hpt : ∀ z ∈ F, z.im ≤ 5 / 2 * ℓ * (1 - pseudoHyp w z ^ 2) := by
     intro z hz
     obtain ⟨hzΛ, h1, h2, h3, h4⟩ := hF z hz
-    obtain ⟨h1', h2', h3', h4'⟩ := hwQ
+    obtain ⟨h1', h2', _, h4'⟩ := hwQ
     have hzim : 0 < z.im := hup z hzΛ
     rw [one_sub_pseudoHyp_sq hwim hzim, sq_norm_sub_conj_aux]
     have hN : 0 < (w.re - z.re) ^ 2 + (w.im + z.im) ^ 2 := by positivity
@@ -394,7 +397,8 @@ theorem IsInterpolatingWithConst.sum_im_le_of_mem_ball (hτ : 0 ≤ τ)
     ∑ z ∈ F, z.im ≤ 5 * (1 + 2 * Real.log (max K 1)) * r := by
   have hδ : 0 < (max K 1)⁻¹ := inv_pos.2 (lt_max_of_lt_right one_pos)
   have hδ1 : (max K 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (le_max_right _ _)
-  have := (h.isUniformlySeparated hτ).sum_im_le (fun w hw ↦ mem_of_mem_inter_right hw) hδ hδ1 (t := x - r)
+  have := (h.isUniformlySeparated hτ).sum_im_le (fun w hw ↦ mem_of_mem_inter_right hw) hδ hδ1
+    (t := x - r)
     (ℓ := 2 * r) (by positivity) F fun z hz ↦
       ⟨⟨(hF z hz).1, (hF z hz).2.1⟩, mem_carlesonBox_of_mem_ball (hF z hz).2.1 (hF z hz).2.2⟩
   rw [inv_inv] at this

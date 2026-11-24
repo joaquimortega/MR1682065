@@ -44,7 +44,7 @@ theorem norm_le_mul_exp_im_of_im_nonneg (hd : Differentiable ℂ f) (he : IsExpT
   have key : ∀ ε > 0, ‖f z‖ ≤ M * Real.exp ((τ + ε) * z.im) := by
     intro ε hε
     set τ' := τ + ε with hτ'
-    have hτ'0 : 0 ≤ τ' := by linarith
+    have : 0 ≤ τ' := by linarith
     set g : ℂ → ℂ := fun w ↦ f (I * w) * Complex.exp (-(τ' : ℂ) * w) with hg
     have hgd : Differentiable ℂ g :=
       (hd.comp (differentiable_id.const_mul I)).mul
@@ -137,7 +137,7 @@ theorem MemBernstein.norm_mul_exp_le (hf : MemBernstein τ f) (hτ : 0 ≤ τ) {
 theorem MemBernstein.iSup_eq (hf : MemBernstein τ f) (hτ : 0 ≤ τ) :
     (⨆ z : ℂ, ENNReal.ofReal (‖f z‖ * Real.exp (-τ * |z.im|))) = ⨆ x : ℝ, ENNReal.ofReal ‖f x‖ := by
   apply le_antisymm
-  · set S := ⨆ x : ℝ, ENNReal.ofReal ‖f x‖ with hSdef
+  · set S := ⨆ x : ℝ, ENNReal.ofReal ‖f x‖
     obtain ⟨M, -, hM⟩ := hf.exists_bound
     have hS : S ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top
       (iSup_le fun x ↦ ENNReal.ofReal_le_ofReal (hM x))

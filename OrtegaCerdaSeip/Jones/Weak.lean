@@ -195,7 +195,7 @@ theorem continuousAt_jonesKernel (h0 : ∀ᵐ w ∂ρ, 0 ≤ w.im) {ζ z₀ : �
     rw [h, norm_zero] at this
     linarith
   have hden : (z₀ - ζ) * (z₀ - conj ζ) ≠ 0 := mul_ne_zero (sub_ne_zero.2 hne) hne2
-  have h1 : ContinuousAt (fun z : ℂ ↦ (z - ζ) * (z - conj ζ)) z₀ := by fun_prop
+  have : ContinuousAt (fun z : ℂ ↦ (z - ζ) * (z - conj ζ)) z₀ := by fun_prop
   have h2 : ContinuousAt (fun z : ℂ ↦ (ζ.im : ℂ) / ((z - ζ) * (z - conj ζ))) z₀ := by
     fun_prop (disch := exact hden)
   unfold jonesKernel

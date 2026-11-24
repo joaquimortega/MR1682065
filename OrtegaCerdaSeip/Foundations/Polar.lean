@@ -10,8 +10,9 @@ import OrtegaCerdaSeip.Foundations.Basic
 
 See `blueprint/M01_Foundations.md`.
 
-**Copy (MR1682065).** Copied verbatim from `OrtegaCerdaMultipliers/Foundations/Polar.lean` of the companion
-project `../MR1949832` (github.com/joaquimortega/MR1949832, commit `4aa833e`, same author, Apache-2.0).
+**Copy (MR1682065).** Copied verbatim from `OrtegaCerdaMultipliers/Foundations/Polar.lean` of the
+companion project `../MR1949832` (github.com/joaquimortega/MR1949832, commit `4aa833e`, same author,
+Apache-2.0).
 Changes: namespace `OC` → `OCS`, imports.  The provenance note below refers to the earlier copy
 from MR1340337 into MR1949832.
 
@@ -74,7 +75,7 @@ theorem lintegral_eq_lintegral_circle (c : ℂ) {f : ℂ → ℝ≥0∞} (hf : M
     (ENNReal.measurable_ofReal.comp measurable_fst).smul
       (hf.comp (continuous_circleMap_prod c).measurable)
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict, lintegral_prod _ hm.aemeasurable]
-  refine setLIntegral_congr_fun measurableSet_Ioi (fun s hs ↦ ?_)
+  refine setLIntegral_congr_fun measurableSet_Ioi (fun s _ ↦ ?_)
   simp only [smul_eq_mul]
   have hm' : Measurable fun θ ↦ f (circleMap c s θ) :=
     hf.comp (continuous_circleMap c s).measurable

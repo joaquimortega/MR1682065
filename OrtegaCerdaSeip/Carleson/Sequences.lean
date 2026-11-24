@@ -64,7 +64,7 @@ theorem encard_le_ofReal_of_forall_finset {α : Type*} {s : Set α} {N : ℝ}
     have := h F hF
     rw [hcard] at this
     push_cast at this
-    have hN : 0 ≤ N := le_trans (by positivity) this
+    have : 0 ≤ N := le_trans (by positivity) this
     linarith [Nat.lt_floor_add_one N]
 
 /-- **Packing.**  If the points of a finite set `F` are `2ρ`-separated and the discs `D(a, ρ)`,
@@ -126,7 +126,7 @@ theorem encard_inter_rect_le {Λ : Set ℂ} {δ : ℝ} (hδ : 0 < δ)
     simp
   obtain ⟨z₀, -, hz₀⟩ := hne
   obtain ⟨h1, h2, h3⟩ := hz₀
-  have hr : 0 < r := by linarith
+  have : 0 < r := by linarith
   have hA : 0 < A := (abs_nonneg _).trans_lt h3
   refine encard_le_ofReal_of_forall_finset fun F hF ↦ ?_
   have hδ2 : 0 < δ / 2 := by positivity
@@ -146,7 +146,7 @@ theorem encard_inter_rect_le {Λ : Set ℂ} {δ : ℝ} (hδ : 0 < δ)
   have hpack := card_mul_le_of_packing hδ2
     (V := (t + r + δ / 2 - (t - δ / 2)) * (A + δ / 2 - (-A - δ / 2))) (by nlinarith)
     (fun a ha b hb hab ↦ by linarith [hΛ a (hF ha).1 b (hF hb).1 hab]) hsub hvol.le
-  have hπ := Real.pi_pos
+  have := Real.pi_pos
   rw [le_div_iff₀ (by positivity)]
   nlinarith
 
@@ -319,7 +319,7 @@ theorem IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I {Λ : Set ℂ} (hsep : IsSe
       _ ≤ ENNReal.ofReal C₁ * ENNReal.ofReal r := by
           refine mul_le_mul_left ((encard_inter_ball_le hδ hΛe _ _).trans
             (ENNReal.ofReal_le_ofReal ?_)) _
-          show (2 * r / δ + 1) ^ 2 ≤ (2 / δ + 1) ^ 2
+          change (2 * r / δ + 1) ^ 2 ≤ (2 / δ + 1) ^ 2
           gcongr
           linarith
       _ ≤ ((Real.toNNReal C₁ + C₂ : ℝ≥0) : ℝ≥0∞) * ENNReal.ofReal r := by

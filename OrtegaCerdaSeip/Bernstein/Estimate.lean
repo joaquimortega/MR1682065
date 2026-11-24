@@ -151,8 +151,8 @@ theorem MemBernstein.abs_sub_le_sigmaDist_of_im_nonneg (hf : MemBernstein τ f) 
   have he1 : 1 ≤ Real.exp (2 * τ) := Real.one_le_exp (by positivity)
   set B := Real.exp (2 * τ) * M with hB
   have hB0 : 0 ≤ B := by positivity
-  have hMB : M ≤ B := by rw [hB]; nlinarith
-  set m := min z.im w.im with hm
+  have : M ≤ B := by rw [hB]; nlinarith
+  set m := min z.im w.im
   have hm0 : 0 ≤ m := le_min hz hw
   set g : ℂ → ℂ := fun u ↦ f u * Complex.exp (I * τ * u) with hg
   have hgd : Differentiable ℂ g := hf.1.mul (by fun_prop)
@@ -180,7 +180,8 @@ theorem MemBernstein.abs_sub_le_sigmaDist_of_im_nonneg (hf : MemBernstein τ f) 
   have hmv := Convex.norm_image_sub_le_of_norm_deriv_le (fun x _ ↦ hgd x) hder
     (convex_halfSpace_im_ge m) hmw hmz
   set t := ‖z - w‖ with ht
-  have hΔ : |‖f z‖ * Real.exp (-τ * |z.im|) - ‖f w‖ * Real.exp (-τ * |w.im|)| ≤ B / (1 + m) * t := by
+  have hΔ : |‖f z‖ * Real.exp (-τ * |z.im|) - ‖f w‖ * Real.exp (-τ * |w.im|)|
+      ≤ B / (1 + m) * t := by
     rw [hh z hz, hh w hw]
     exact (abs_norm_sub_norm_le _ _).trans hmv
   have hΔM : |‖f z‖ * Real.exp (-τ * |z.im|) - ‖f w‖ * Real.exp (-τ * |w.im|)| ≤ M := by
@@ -237,7 +238,7 @@ theorem MemBernstein.abs_sub_le_sigmaDist_of_im_mul_nonpos (hf : MemBernstein τ
     have h3 : 0 ≤ ‖f z‖ * Real.exp (-τ * |z.im|) := by positivity
     have h4 : 0 ≤ ‖f w‖ * Real.exp (-τ * |w.im|) := by positivity
     exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
-  set Δ := |‖f z‖ * Real.exp (-τ * |z.im|) - ‖f w‖ * Real.exp (-τ * |w.im|)| with hΔdef
+  set Δ := |‖f z‖ * Real.exp (-τ * |z.im|) - ‖f w‖ * Real.exp (-τ * |w.im|)|
   have hΔ0 : 0 ≤ Δ := abs_nonneg _
   have hgeo := norm_sub_conj_le_of_im_mul_nonpos hzw
   set t := ‖z - w‖ with ht
@@ -273,8 +274,8 @@ theorem MemBernstein.abs_sub_le_sigmaDist (hf : MemBernstein τ f) (hτ : 0 ≤ 
     (hM : ∀ x : ℝ, ‖f x‖ ≤ M) (z w : ℂ) :
     |‖f z‖ * Real.exp (-τ * |z.im|) - ‖f w‖ * Real.exp (-τ * |w.im|)| ≤
       8 * Real.exp (2 * τ) * M * sigmaDist z w := by
-  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  have he1 : 1 ≤ Real.exp (2 * τ) := Real.one_le_exp (by positivity)
+  have : 0 ≤ M := (norm_nonneg _).trans (hM 0)
+  have : 1 ≤ Real.exp (2 * τ) := Real.one_le_exp (by positivity)
   rcases le_total 0 z.im with hz | hz <;> rcases le_total 0 w.im with hw | hw
   · exact hf.abs_sub_le_sigmaDist_of_im_nonneg hτ hM hz hw
   · exact hf.abs_sub_le_sigmaDist_of_im_mul_nonpos hτ hM (mul_nonpos_of_nonneg_of_nonpos hz hw)

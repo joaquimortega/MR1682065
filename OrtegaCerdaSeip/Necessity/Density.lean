@@ -152,8 +152,9 @@ theorem upperDensity_diff_strip_le {Λ : Set ℂ} {K : ℝ≥0}
 /-! ## The Jensen kernel -/
 
 /-- The kernel `k_A(u, y) = log⁺(A / max(1, |u| + y))`.  For a point `λ` and a centre `x`,
-`k_A(Re λ − x, |Im λ|) = ∫_1^A χ(λ ∈ square(x, s)) ds/s`, where `square(x, s) = {|Re z − x| + |Im z| < s}`
-is the square of Fig. 1 (p. 405) inscribed in `D(x, s)`. -/
+`k_A(Re λ − x, |Im λ|) = ∫_1^A χ(λ ∈ square(x, s)) ds/s`, where
+`square(x, s) = {|Re z − x| + |Im z| < s}` is the square of Fig. 1 (p. 405) inscribed in
+`D(x, s)`. -/
 def jensenKernel (A u y : ℝ) : ℝ :=
   max 0 (Real.log (A / max 1 (|u| + y)))
 
@@ -251,7 +252,8 @@ theorem integral_jensenKernel_zero_ge {A y : ℝ} (hA : 1 ≤ A) (hy : 0 ≤ y) 
   rw [hshift]
   linarith
 
-/-- **The averaged kernel** (p. 405): `∫ k_A(c − x, y) dx = ∫_1^A 2(s − y)⁺ ds/s ≥ 2(A − 1) − 2y log A`
+/-- **The averaged kernel** (p. 405):
+`∫ k_A(c − x, y) dx = ∫_1^A 2(s − y)⁺ ds/s ≥ 2(A − 1) − 2y log A`
 over any interval containing `[c − A, c + A]`. -/
 theorem integral_jensenKernel_ge {A y : ℝ} (hA : 1 ≤ A) (hy : 0 ≤ y) {a b c : ℝ}
     (ha : a ≤ c - A) (hb : c + A ≤ b) :
@@ -381,7 +383,7 @@ theorem MemBernstein.circleAverage_log_norm_le {τ : ℝ} {f : ℂ → ℂ} (hf 
   have hint1 : CircleIntegrable (fun z ↦ Real.log ‖f z‖) (x : ℂ) A :=
     hfa.meromorphicOn.circleIntegrable_log_norm
   have hcont : Continuous fun z : ℂ ↦ |z.im| := continuous_im.abs
-  have hint2 : CircleIntegrable (fun z : ℂ ↦ |z.im|) (x : ℂ) A :=
+  have : CircleIntegrable (fun z : ℂ ↦ |z.im|) (x : ℂ) A :=
     hcont.continuousOn.circleIntegrable'
   have hint3 : CircleIntegrable (fun z : ℂ ↦ τ • |z.im|) (x : ℂ) A :=
     (continuous_const.mul hcont).continuousOn.circleIntegrable'
@@ -442,7 +444,7 @@ theorem exists_finset_real_near {η : ℝ} (hη : 0 < η) (N : ℕ) :
         (∀ p ∈ P, ∀ w ∈ Λ, h ≤ ‖(p : ℂ) - w‖) ∧ ∀ p ∈ P, ∀ q ∈ P, p ≠ q → h ≤ |p - q| := by
   classical
   set N₀ := ⌈(2 * 2 / η + 1) ^ 2⌉₊
-  set m : ℕ := N + N₀ + 1 with hm
+  set m : ℕ := N + N₀ + 1
   have hm0 : (0 : ℝ) < m := by positivity
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
   set h : ℝ := 1 / (4 * m) with hh
@@ -475,7 +477,7 @@ theorem exists_finset_real_near {η : ℝ} (hη : 0 < η) (N : ℕ) :
   have h2h : 2 * h ≤ 1 / (2 * m) := by
     rw [hh]; field_simp; norm_num
   -- the bad candidates
-  set B := (Finset.range m).filter (fun i ↦ ∃ w ∈ Λ, ‖((c i : ℝ) : ℂ) - w‖ < h) with hB
+  set B := (Finset.range m).filter (fun i ↦ ∃ w ∈ Λ, ‖((c i : ℝ) : ℂ) - w‖ < h)
   obtain ⟨hS, hScard⟩ := card_inter_ball_two_le hη hsep (x : ℂ)
   have hBcard : B.card ≤ N₀ := by
     let g : ℕ → ℂ := fun i ↦
@@ -542,8 +544,8 @@ theorem exists_finset_real_near {η : ℝ} (hη : 0 < η) (N : ℕ) :
     by_contra hlt
     exact hiB (Finset.mem_filter.2 ⟨him, w, hw, not_le.1 hlt⟩)
   · intro p hp q hq hpq
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hp
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hq
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.1 hp
+    obtain ⟨j, _, rfl⟩ := Finset.mem_image.1 hq
     have hij : i ≠ j := fun h' ↦ hpq (h' ▸ rfl)
     linarith [hcsep i j hij]
 
@@ -635,7 +637,7 @@ theorem exists_sum_jensenKernel_le (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < �
   refine ⟨max M₁ M₀, fun A hA x F hF ↦ ?_⟩
   have hA0 : 0 < A := by linarith
   have hlogA : 0 ≤ Real.log A := Real.log_nonneg hA
-  set Λ' := Λ ∩ {w : ℂ | η / 2 ≤ ‖(x : ℂ) - w‖} with hΛ'
+  set Λ' := Λ ∩ {w : ℂ | η / 2 ≤ ‖(x : ℂ) - w‖}
   have hsep' : ∀ a ∈ Λ', ∀ b ∈ Λ', a ≠ b → η ≤ ‖a - b‖ := fun a ha b hb hab ↦
     hsep a ha.1 b hb.1 hab
   have hx' : ∀ w ∈ Λ', η / 2 ≤ ‖(x : ℂ) - w‖ := fun w hw ↦ hw.2
@@ -652,7 +654,7 @@ theorem exists_sum_jensenKernel_le (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < �
       exact ⟨f, P, h1, h2, fun y ↦ (h3 y).trans (le_max_left _ _), h4, h5, h6⟩
   -- Jensen on the zero set `F' ∪ P`
   set F' := (F.filter fun w ↦ η / 2 ≤ ‖(x : ℂ) - w‖).filter fun w ↦ ‖(x : ℂ) - w‖ ≤ A with hF'
-  set PC := P.image fun p : ℝ ↦ (p : ℂ) with hPC
+  set PC := P.image fun p : ℝ ↦ (p : ℂ)
   have hF'mem : ∀ w ∈ F', w ∈ Λ' ∧ ‖(x : ℂ) - w‖ ≤ A := by
     intro w hw
     obtain ⟨hw1, hw2⟩ := Finset.mem_filter.1 hw
@@ -833,7 +835,7 @@ theorem exists_encard_inter_rect_le (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < 
 theorem density_bound_le {p m A : ℝ} (hA : 2 ≤ A) (hL : 2 * (2 * p + m) ≤ Real.log A) :
     (2 * p * A + m - Real.log A) / (2 * (A - 1)) ≤ p - Real.log A / (4 * A) := by
   have hA1 : 0 < A - 1 := by linarith
-  have hA0 : 0 < A := by linarith
+  have : 0 < A := by linarith
   have hL0 : 0 ≤ Real.log A := Real.log_nonneg (by linarith)
   rw [div_le_iff₀ (by positivity)]
   have hq : Real.log A / (4 * A) * (2 * (A - 1)) = Real.log A / 2 - Real.log A / (2 * A) := by
@@ -842,7 +844,8 @@ theorem density_bound_le {p m A : ℝ} (hA : 2 ≤ A) (hL : 2 * (2 * p + m) ≤ 
   have hq0 : 0 ≤ Real.log A / (2 * A) := by positivity
   nlinarith
 
-/-- **Estimate (1)** (p. 403), with `C = 1/4`: `D⁺(Λ ∩ S_A) ≤ τ/π − (log A)/(4A)` for wide strips. -/
+/-- **Estimate (1)** (p. 403), with `C = 1/4`: `D⁺(Λ ∩ S_A) ≤ τ/π − (log A)/(4A)` for wide strips.
+-/
 theorem exists_upperDensity_inter_strip_le (hB : BeurlingLemma2) {τ : ℝ} (hτ : 0 < τ)
     {Λ : Set ℂ} (h : IsInterpolating τ Λ) :
     ∃ A₀ : ℝ, 1 < A₀ ∧ ∀ A : ℝ, A₀ ≤ A →
@@ -880,7 +883,7 @@ theorem theorem1_necessity_density_of_beurlingLemma2 (hB : BeurlingLemma2) {τ :
   obtain ⟨A₀, hA₀1, hA₀⟩ := exists_upperDensity_inter_strip_le hB hτ h
   have hpi : 0 < τ / Real.pi := div_pos hτ Real.pi_pos
   -- choose `A` large
-  set A := max A₀ (max (Real.exp (2 * KC + 1)) (KC / (τ / Real.pi) + 1)) with hAdef
+  set A := max A₀ (max (Real.exp (2 * KC + 1)) (KC / (τ / Real.pi) + 1))
   have hAA₀ : A₀ ≤ A := le_max_left _ _
   have hA0 : 0 < A := by linarith
   have hlog : 2 * KC < Real.log A := by

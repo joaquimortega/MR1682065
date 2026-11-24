@@ -27,7 +27,8 @@ Notation: `λ = ξ + iη ∈ Λ`, `s = |η|`, `P_s(t − ξ) = s/(π((t − ξ)�
   `h_λ = |η| + R` (Poisson smoothing of `w_A` by `P_R`, a deliberate replacement of the paper's
   box average `w_{A,R}`, see the blueprint §3, D1); points with `|η| ≥ A` keep `h_λ = |η|`
   (`liftHeight`).  `m = (τ − ε)/π − Σ_λ P_{h_λ}(· − ξ)` (`suffWeight`).
-* **`Φ` and the corrected `F_A`** (§1.7–§1.9).  `suffPhi Λ c z = Σ_λ (log|Re z − ξ + i(|Im z| + |η|)| −
+* **`Φ` and the corrected `F_A`** (§1.7–§1.9).  `suffPhi Λ c z = Σ_λ (log|Re z − ξ + i(|Im z| +
+  |η|)| −
   log|λ| + Re z · c_λ)` is the paper's `Φ = log|F_A/B^±|` (for `F_A` with real convergence factors
   `c_λ`), regularised on `ℝ`.  With the corrected convergence factors `c_λ = c(h_λ, ξ)`
   (`suffConv`; NOTEBOOK N-04), `Ψ = Φ + U_m − (τ − ε)|Im z|` (`suffPsi`) is
@@ -180,7 +181,7 @@ theorem multU_one (z : ℂ) : multU (fun _ ↦ 1) 0 z = Real.pi * |z.im| := by
   set φ : ℝ → ℝ → ℝ := fun S t ↦ Real.pi * S * poissonKer S 0 t with hφ
   have hφ1 : ∀ S, 0 < S → ∀ t, 0 ≤ φ S t ∧ φ S t ≤ 1 := by
     intro S hS t
-    have hpi := Real.pi_pos
+    have := Real.pi_pos
     have hd : 0 < t ^ 2 + S ^ 2 := by positivity
     have e : φ S t = S ^ 2 / (t ^ 2 + S ^ 2) := by
       simp only [hφ, poissonKer, sub_zero]
@@ -210,7 +211,7 @@ theorem multU_one (z : ℂ) : multU (fun _ ↦ 1) 0 z = Real.pi * |z.im| := by
         refine (tendsto_div_sq_ratio tendsto_inv_atTop_zero (eventually_ne_atTop 0)
           0 0 0 t).congr' ?_
         filter_upwards [eventually_gt_atTop 0] with S hS
-        have hpi := Real.pi_pos
+        have := Real.pi_pos
         simp only [hφ, poissonKer, sub_zero]
         field_simp
         ring
@@ -275,7 +276,7 @@ theorem exists_tsum_poisson_le {Λ : Set ℂ} (hsep : IsSeparated Λ)
   refine ⟨3 * K, by positivity, fun x T hT ↦ ?_⟩
   have h := hν.lintegral_poisson_le x hT
   rw [lintegral_diracSum] at h
-  have hT0 : 0 < T := by linarith
+  have : 0 < T := by linarith
   calc ∑' w : Λ, ENNReal.ofReal ((1 + |(w : ℂ).im|) * (T / (‖(w : ℂ) - x‖ ^ 2 + T ^ 2)))
       = ∑' w : Λ, ENNReal.ofReal (1 + |(w : ℂ).im|) *
           ENNReal.ofReal (T / (‖(w : ℂ) - x‖ ^ 2 + T ^ 2)) :=
@@ -299,12 +300,12 @@ theorem poissonKer_liftHeight_le {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (w : ℂ)
   rw [norm_sub_ofReal_sq_eq_re]
   have hη2 : w.im ^ 2 = |w.im| ^ 2 := (sq_abs _).symm
   rw [hη2]
-  set u := (t - w.re) ^ 2 with hu
+  set u := (t - w.re) ^ 2
   have hu0 : 0 ≤ u := sq_nonneg _
   have hpi := Real.pi_gt_three
   have hc1 : 0 ≤ 1 / A ^ 2 := by positivity
   have hc2 : 0 ≤ (A + R) * (1 + (A ^ 2 + 1) / R ^ 2) := by positivity
-  set η := |w.im| with hη
+  set η := |w.im|
   have hη0 : 0 ≤ η := abs_nonneg _
   have hD : 0 < u + η ^ 2 + 1 ^ 2 := by positivity
   split_ifs with hlow
@@ -312,7 +313,8 @@ theorem poissonKer_liftHeight_le {A R : ℝ} (hA : 0 < A) (hR : 0 < R) (w : ℂ)
     have h1 : (η + R) / (Real.pi * (u + (η + R) ^ 2)) ≤ (A + R) / (u + R ^ 2) := by
       refine div_le_div₀ (by positivity) (by linarith) (by positivity) ?_
       nlinarith [sq_nonneg η, mul_nonneg hη0 hR.le]
-    have h2 : (A + R) / (u + R ^ 2) ≤ (A + R) * (1 + (A ^ 2 + 1) / R ^ 2) / (u + η ^ 2 + 1 ^ 2) := by
+    have h2 : (A + R) / (u + R ^ 2)
+        ≤ (A + R) * (1 + (A ^ 2 + 1) / R ^ 2) / (u + η ^ 2 + 1 ^ 2) := by
       rw [div_le_div_iff₀ (by positivity) hD, mul_assoc]
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       have e : (1 + (A ^ 2 + 1) / R ^ 2) * (u + R ^ 2) =
@@ -363,7 +365,7 @@ theorem exists_tsum_poissonKer_liftHeight_le {Λ : Set ℂ} (hsep : IsSeparated 
     ∃ B : ℝ, ∀ t : ℝ, Summable (fun w : Λ ↦ poissonKer (liftHeight A R w) (w : ℂ).re t) ∧
       ∑' w : Λ, poissonKer (liftHeight A R w) (w : ℂ).re t ≤ B := by
   obtain ⟨K, hK0, hK⟩ := exists_tsum_poisson_le hsep hC
-  set C := 1 + 1 / A ^ 2 + (A + R) * (1 + (A ^ 2 + 1) / R ^ 2) with hC_def
+  set C := 1 + 1 / A ^ 2 + (A + R) * (1 + (A ^ 2 + 1) / R ^ 2)
   have hC0 : 0 ≤ C := by positivity
   refine ⟨C * K, fun t ↦ ?_⟩
   have h : ∑' w : Λ, ENNReal.ofReal (poissonKer (liftHeight A R w) (w : ℂ).re t) ≤
@@ -465,7 +467,7 @@ theorem abs_suffConv_sub_re_inv_le (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} 
     |suffConv A R w - (w⁻¹).re| ≤ (11 * (|w.im| + R) + R * (2 * |w.im| + R)) / ‖w‖ ^ 3 := by
   obtain ⟨hh1, hh2⟩ := abs_im_le_liftHeight A hR w
   have hη : 0 < |w.im| := abs_pos.mpr hw
-  set h := liftHeight A R w with hh
+  set h := liftHeight A R w
   have hh0 : 0 < h := hη.trans_le hh1
   set N := ‖w‖ with hN
   have hN0 : 0 < N := by linarith
@@ -482,7 +484,7 @@ theorem abs_suffConv_sub_re_inv_le (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} 
   have hhη : h ^ 2 - |w.im| ^ 2 ≤ R * (2 * |w.im| + R) := by nlinarith
   have hhη0 : 0 ≤ h ^ 2 - |w.im| ^ 2 := by nlinarith
   have step2 : |w.re / (w.re ^ 2 + h ^ 2) - w.re / N ^ 2| ≤ R * (2 * |w.im| + R) / N ^ 3 := by
-    have hD : 0 < w.re ^ 2 + h ^ 2 := by linarith
+    have : 0 < w.re ^ 2 + h ^ 2 := by linarith
     have e : w.re / (w.re ^ 2 + h ^ 2) - w.re / N ^ 2 =
         -(w.re * (h ^ 2 - |w.im| ^ 2)) / ((w.re ^ 2 + h ^ 2) * N ^ 2) := by
       rw [hN2]
@@ -522,7 +524,7 @@ theorem isGenusOneData_suffConv {Λ : Set ℂ} (hsep : IsSeparated Λ) (hC : IsT
   set N := ‖(w : ℂ)‖
   set η := |(w : ℂ).im|
   have hη : 0 ≤ η := abs_nonneg _
-  have hN0 : 0 < N := by linarith
+  have : 0 < N := by linarith
   have hnum : 11 * (η + R) + R * (2 * η + R) ≤ C₀ * (1 + η) := by
     simp only [hC₀]; nlinarith [mul_nonneg hR.le hη, mul_nonneg (mul_nonneg hR.le hR.le) hη]
   have hden : N ^ 2 + 1 ≤ N ^ 3 := by nlinarith
@@ -638,7 +640,7 @@ theorem summable_suffPhi {Λ : Set ℂ} {c : ℂ → ℝ} (h : IsGenusOneData Λ
     have := norm_sub_norm_le (w : ℂ) z
     rw [norm_sub_rev] at this
     linarith
-  have hwpos : 0 < ‖(w : ℂ)‖ := norm_pos_iff.mpr hw0
+  have : 0 < ‖(w : ℂ)‖ := norm_pos_iff.mpr hw0
   have him : |(w : ℂ).im| / ‖(w : ℂ)‖ ^ 2 ≤ ‖c' w - (w : ℂ)⁻¹‖ := by
     refine le_trans (le_of_eq ?_) (Complex.abs_im_le_norm _)
     simp only [c', Complex.sub_im, Complex.ofReal_im, Complex.inv_im, Complex.normSq_eq_norm_sq,
@@ -795,7 +797,7 @@ theorem liftTerm_nonpos (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w : ℂ} (hw : w.im 
     liftTerm A R w z ≤ 0 := by
   unfold liftTerm
   rw [log_norm_add_mul_I, log_norm_add_mul_I, sub_nonpos]
-  have h1 : 0 < |z.im| + |w.im| := by positivity
+  have : 0 < |z.im| + |w.im| := by positivity
   have h2 := (abs_im_le_liftHeight A hR w).1
   gcongr
 
@@ -898,7 +900,7 @@ theorem liftTerm_self_ge (A : ℝ) {R : ℝ} (hR : 0 ≤ R) {w₀ : ℂ} (hw : w
   have hlogR : 0 ≤ Real.log (1 + R) := Real.log_nonneg (by linarith)
   have e : liftTerm A R w₀ w₀ = Real.log (s₀ + s₀) - Real.log (s₀ + liftHeight A R w₀) := by
     rw [liftTerm, sub_self, log_norm_add_mul_I, log_norm_add_mul_I, ← hs₀]
-    have h1 : 0 < s₀ + liftHeight A R w₀ :=
+    have : 0 < s₀ + liftHeight A R w₀ :=
       add_pos_of_pos_of_nonneg hs₀0 (hs₀0.le.trans (abs_im_le_liftHeight A hR w₀).1)
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_add, Real.log_pow]
     push_cast
@@ -998,7 +1000,7 @@ theorem neg_liftTerm_le_poisson {A R δ : ℝ} (hA : 0 ≤ A) (hR : 0 ≤ R) (h�
     rw [hM, hT]
     exact aux_QD hu0 hδ hDδ hDs hsA
   have hP : R * (2 * s₀ + 2 * A + R) ≤ R * (R + 2 * A + 2) * T := by
-    have e1 : R * (R + 2 * A + 2) * T - R * (2 * s₀ + 2 * A + R) = R * (R + 2 * A) * s₀ + 2 * R := by
+    have : R * (R + 2 * A + 2) * T - R * (2 * s₀ + 2 * A + R) = R * (R + 2 * A) * s₀ + 2 * R := by
       rw [hT]; ring
     have : 0 ≤ R * (R + 2 * A) * s₀ + 2 * R := by positivity
     linarith

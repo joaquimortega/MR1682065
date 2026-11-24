@@ -152,7 +152,7 @@ theorem multPt_eq_of {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) {j 
   unfold multPt
   have : {y : ℝ | (j : ℝ) ≤ multPrim m y} = Ici x := by
     ext y
-    show (j : ℝ) ≤ multPrim m y ↔ x ≤ y
+    change (j : ℝ) ≤ multPrim m y ↔ x ≤ y
     rw [← hx]
     exact (strictMono_multPrim hw).le_iff_le
   rw [this, csInf_Ici]
@@ -325,7 +325,7 @@ theorem zero_notMem_multGamma {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m
 /-- `Γ` is separated (for the paper's `σ`). -/
 theorem isSeparated_multGamma {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a b) :
     IsSeparated ((fun t : ℝ ↦ (t : ℂ)) '' multGamma m) := by
-  set c := a / b ^ 2 with hc_def
+  set c := a / b ^ 2
   have hc : 0 < c := div_pos hw.pos (pow_pos hw.b_pos 2)
   refine ⟨c / (1 + c), by positivity, ?_⟩
   rintro _ ⟨_, ⟨j, rfl⟩, rfl⟩ _ ⟨_, ⟨k, rfl⟩, rfl⟩ hne
@@ -382,11 +382,11 @@ theorem summable_multBary_inv_sq {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeigh
   simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_not] at hj
   have hj' : (2 : ℝ) ≤ |(j : ℝ)| := by exact_mod_cast hj
   have h1 := hbound j
-  have hpos : 0 < (|(j : ℝ)| - 1) / b := div_pos (by linarith) hb
+  have : 0 < (|(j : ℝ)| - 1) / b := div_pos (by linarith) hb
   have h2 : |(j : ℝ)| / (2 * b) ≤ (|(j : ℝ)| - 1) / b := by
     rw [div_le_div_iff₀ (by positivity) hb]; nlinarith
   have h3 : |(j : ℝ)| / (2 * b) ≤ |multBary m j| := h2.trans h1
-  have hjpos : 0 < |(j : ℝ)| / (2 * b) := by positivity
+  have : 0 < |(j : ℝ)| / (2 * b) := by positivity
   rw [norm_pow, norm_inv, Real.norm_eq_abs, inv_pow]
   calc (|multBary m j| ^ 2)⁻¹ ≤ ((|(j : ℝ)| / (2 * b)) ^ 2)⁻¹ := by
         gcongr
@@ -511,9 +511,9 @@ theorem multPeanoLoc_bounds {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeight m a
     (hx : x ∈ Icc (multPt m j) (multPt m (j + 1))) :
     multPeanoLoc m j x ≤ 0 ∧ -(x - multPt m j) ≤ multPeanoLoc m j x ∧
       -(multPt m (j + 1) - x) ≤ multPeanoLoc m j x := by
-  obtain ⟨hm1, hm2, hm3, hm4⟩ := integral_multPt_left_le_one hw j hx
-  set A := ∫ t in multPt m j..x, (x - t) * m t with hA_def
-  set B := ∫ t in x..multPt m (j + 1), (t - x) * m t with hB_def
+  obtain ⟨_, hm2, _, hm4⟩ := integral_multPt_left_le_one hw j hx
+  set A := ∫ t in multPt m j..x, (x - t) * m t
+  set B := ∫ t in x..multPt m (j + 1), (t - x) * m t
   have hA0 : 0 ≤ A := intervalIntegral.integral_nonneg hx.1
     fun t ht ↦ mul_nonneg (by linarith [ht.2]) (hw.nonneg t)
   have hB0 : 0 ≤ B := intervalIntegral.integral_nonneg hx.2
@@ -631,8 +631,8 @@ theorem integral_triangle_swap {m g'' : ℝ → ℝ} {x₀ ξ c : ℝ} (hx : x�
       constructor
       · rintro ⟨⟨h1, _⟩, h2⟩; exact ⟨h1, h2⟩
       · rintro ⟨h1, h2⟩; exact ⟨⟨h1, h2.trans ht.2⟩, h2⟩
-    rw [this, setIntegral_indicator measurableSet_Iic, hset, intervalIntegral.integral_of_le ht.1.le,
-      ← integral_mul_const]
+    rw [this, setIntegral_indicator measurableSet_Iic, hset,
+      intervalIntegral.integral_of_le ht.1.le, ← integral_mul_const]
   have hR : ∀ s ∈ I, m s * ∫ t in s..ξ, (t - s) * g'' t = ∫ t in I, K t s := by
     intro s hs
     have : (fun t ↦ K t s) = (Ici s).indicator (fun t ↦ m s * ((t - s) * g'' t)) := by
@@ -652,7 +652,8 @@ theorem integral_triangle_swap {m g'' : ℝ → ℝ} {x₀ ξ c : ℝ} (hx : x�
       (volume : Measure (ℝ × ℝ)).restrict (I ×ˢ I) := by
     rw [Measure.prod_restrict, Measure.volume_eq_prod]
   have hg_ae : AEStronglyMeasurable g'' (volume.restrict I) := hg''.1.aestronglyMeasurable
-  have hmeas : AEStronglyMeasurable (Function.uncurry K) ((volume.restrict I).prod (volume.restrict I)) := by
+  have hmeas : AEStronglyMeasurable (Function.uncurry K)
+      ((volume.restrict I).prod (volume.restrict I)) := by
     have h1 : Measurable fun p : ℝ × ℝ ↦ if p.2 ≤ p.1 then (p.1 - p.2) * m p.2 else 0 :=
       Measurable.ite (measurableSet_le measurable_snd measurable_fst)
         ((measurable_fst.sub measurable_snd).mul (hm.comp measurable_snd)) measurable_const
@@ -668,11 +669,11 @@ theorem integral_triangle_swap {m g'' : ℝ → ℝ} {x₀ ξ c : ℝ} (hx : x�
   refine hbound.mono' hmeas ?_
   rw [hprod]
   filter_upwards [ae_restrict_mem (hI.prod hI)] with p hp
-  obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩⟩ := hp
+  obtain ⟨⟨h1, h2⟩, ⟨h3, _⟩⟩ := hp
   simp only [Function.uncurry, hK]
   split_ifs with h
   · rw [norm_mul, norm_mul, Real.norm_eq_abs (p.1 - p.2), abs_of_nonneg (sub_nonneg.mpr h)]
-    have hc : 0 ≤ c := (norm_nonneg _).trans (hmb 0)
+    have : 0 ≤ c := (norm_nonneg _).trans (hmb 0)
     have h5 : p.1 - p.2 ≤ ξ - x₀ := by linarith
     have h6 := hmb p.2
     have h7 : 0 ≤ ‖g'' p.1‖ := norm_nonneg _
@@ -751,7 +752,8 @@ theorem multErr_eq_integral_peano {m : ℝ → ℝ} {a b : ℝ} (hw : IsMultWeig
       rw [taylor_integral_right hs hg hg' hg'']; ring
     rw [intervalIntegral.integral_congr e]
     have j1 : IntervalIntegrable (fun s ↦ g' ξ * ((ξ - s) * m s)) volume x₀ ξ :=
-      (hw.intervalIntegrable_mul ((continuous_const.sub continuous_id).intervalIntegrable _ _)).const_mul _
+      (hw.intervalIntegrable_mul
+        ((continuous_const.sub continuous_id).intervalIntegrable _ _)).const_mul _
     have j2 : IntervalIntegrable (fun s ↦ g ξ * m s) volume x₀ ξ :=
       (hw.intervalIntegrable _ _).const_mul _
     have j3 : IntervalIntegrable (fun s ↦ g s * m s) volume x₀ ξ :=

@@ -86,7 +86,7 @@ theorem IsExpTypeLE.mul (hf : IsExpTypeLE σ f) (hg : IsExpTypeLE τ g) :
     IsExpTypeLE (σ + τ) (f * g) := by
   intro ε hε
   obtain ⟨C₁, hC₁, h1⟩ := hf.exists_nonneg (half_pos hε)
-  obtain ⟨C₂, hC₂, h2⟩ := hg.exists_nonneg (half_pos hε)
+  obtain ⟨C₂, _, h2⟩ := hg.exists_nonneg (half_pos hε)
   refine ⟨C₁ * C₂, fun z ↦ ?_⟩
   calc ‖(f * g) z‖ = ‖f z‖ * ‖g z‖ := norm_mul _ _
     _ ≤ (C₁ * Real.exp ((σ + ε / 2) * ‖z‖)) * (C₂ * Real.exp ((τ + ε / 2) * ‖z‖)) :=
@@ -133,7 +133,7 @@ theorem IsExpTypeLE.comp_const_mul (hf : IsExpTypeLE τ f) (a : ℂ) :
     simpa using isExpTypeLE_const (f 0)
   · intro ε hε
     have ha' : 0 < ‖a‖ := norm_pos_iff.2 ha
-    obtain ⟨C, hC0, hC⟩ := hf.exists_nonneg (div_pos hε ha')
+    obtain ⟨C, _, hC⟩ := hf.exists_nonneg (div_pos hε ha')
     refine ⟨C, fun z ↦ (hC (a * z)).trans (le_of_eq ?_)⟩
     congr 2
     rw [norm_mul]
@@ -204,7 +204,7 @@ theorem MemBernstein.prod {ι : Type*} (s : Finset ι) {t : ι → ℝ} {F : ι 
     · obtain ⟨M, hM0, hM⟩ := (h i hi).exists_bound
       exact ⟨M, hM0, fun _ ↦ hM⟩
     · exact ⟨0, le_rfl, fun h' ↦ absurd h' hi⟩
-  choose M hM0 hM using hb
+  choose M _ hM using hb
   refine ⟨Differentiable.fun_finsetProd fun i hi ↦ (h i hi).1,
     IsExpTypeLE.prod s fun i hi ↦ (h i hi).2.1, ⟨∏ i ∈ s, M i, fun x ↦ ?_⟩⟩
   rw [norm_prod]
