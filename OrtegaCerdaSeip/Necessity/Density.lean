@@ -328,7 +328,7 @@ theorem sum_log_div_le_circleAverage {f : ℂ → ℂ} (hf : Differentiable ℂ 
     ∑ u ∈ Z, Real.log (A / ‖c - u‖) ≤
       Real.circleAverage (fun z ↦ Real.log ‖f z‖) c A - Real.log ‖f c‖ := by
   have hfa : AnalyticOnNhd ℂ f (closedBall c |A|) := fun z _ ↦ hf.analyticAt z
-  rw [hfa.circleAverage_log_norm hA.ne' hfc, add_sub_cancel_right]
+  rw [hfa.circleAverage_log_norm hfc, add_sub_cancel_right]
   set d := MeromorphicOn.divisor f (closedBall c |A|)
   set g : ℂ → ℝ := fun u ↦ (d u : ℝ) * Real.log (A * ‖c - u‖⁻¹) with hg
   have hfin : (Function.support d).Finite := d.finiteSupport (isCompact_closedBall c |A|)
@@ -768,7 +768,7 @@ theorem sum_abs_im_le_of_subset_rect {Λ : Set ℂ} {C : ℝ≥0}
         = ∑ w ∈ F, S.indicator (fun w : ℂ ↦ ENNReal.ofReal |w.im|) w :=
           Finset.sum_congr rfl fun w hw ↦
             (indicator_of_mem (hFS w hw) (fun w : ℂ ↦ ENNReal.ofReal |w.im|)).symm
-      _ ≤ ∑' w, S.indicator (fun w : ℂ ↦ ENNReal.ofReal |w.im|) w := ENNReal.sum_le_tsum F
+      _ ≤ ∑' w, S.indicator (fun w : ℂ ↦ ENNReal.ofReal |w.im|) w := sum_le_tsum F
       _ ≤ _ := h1
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h2
 

@@ -274,19 +274,19 @@ theorem ennreal_tsum_poissonKer_low_le {Λ : Set ℂ} {A d d' : ℝ} (hA : 0 < A
   calc ∑' w : S, ENNReal.ofReal (poissonKer (|(w : ℂ).im| + R) (w : ℂ).re t)
       ≤ ∑' w : S, ∑' n : ℕ,
           {v : ℂ | densBlock t L v = n}.indicator (fun _ ↦ ENNReal.ofReal (q n)) w := by
-        refine ENNReal.tsum_le_tsum fun w ↦ ?_
-        refine le_trans ?_ (ENNReal.le_tsum (densBlock t L w))
+        refine tsum_le_tsum fun w ↦ ?_
+        refine le_trans ?_ (le_tsum _ (densBlock t L w))
         rw [indicator_of_mem (by simp : (w : ℂ) ∈ {v : ℂ | densBlock t L v = densBlock t L w})]
         exact ENNReal.ofReal_le_ofReal (poissonKer_le_densBlock hR0 hL w.2.2)
     _ = ∑' n : ℕ, ∑' w : S,
           {v : ℂ | densBlock t L v = n}.indicator (fun _ ↦ ENNReal.ofReal (q n)) w :=
-        ENNReal.tsum_comm
+        tsum_comm
     _ = ∑' n : ℕ, ((S ∩ {v | densBlock t L v = n}).encard : ℝ≥0∞) * ENNReal.ofReal (q n) := by
         refine tsum_congr fun n ↦ ?_
         exact tsum_indicator_const_eq S _ _
     _ ≤ ∑' n : ℕ, (ENNReal.ofReal (d * (L + 1)) + ENNReal.ofReal (d * (L + 1))) *
           ENNReal.ofReal (q n) := by
-        refine ENNReal.tsum_le_tsum fun n ↦ ?_
+        refine tsum_le_tsum fun n ↦ ?_
         gcongr
         exact encard_inter_densBlock_le hL r₀ hr₀L hcount n
     _ = ENNReal.ofReal (2 * (d * (L + 1)) * ∑' n, q n) := by

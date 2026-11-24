@@ -33,7 +33,7 @@ def diracSum (Λ : Set ℂ) (c : ℂ → ℝ≥0∞) : Measure ℂ :=
 theorem diracSum_apply (Λ : Set ℂ) (c : ℂ → ℝ≥0∞) {s : Set ℂ} (hs : MeasurableSet s) :
     diracSum Λ c s = ∑' w : ↥(Λ ∩ s), c w := by
   rw [diracSum, Measure.sum_apply _ hs]
-  simp only [Measure.smul_apply, Measure.dirac_apply' _ hs, smul_eq_mul]
+  simp only [smul_apply, Measure.dirac_apply' _ hs, smul_eq_mul]
   have h : ∀ w : ℂ, c w * s.indicator 1 w = s.indicator c w := fun w ↦ by
     by_cases hw : w ∈ s <;> simp [hw]
   simp only [h]
@@ -182,9 +182,9 @@ theorem IsTwoSidedCarlesonSeq.ofReal_mul_encard_le {Λ : Set ℂ} (h : IsTwoSide
       = ∑' _ : ↥(Λ ∩ ball (x : ℂ) r ∩ {w | A ≤ |w.im|}), ENNReal.ofReal A := by
         rw [ENNReal.tsum_set_const, mul_comm]
     _ ≤ ∑' w : ↥(Λ ∩ ball (x : ℂ) r ∩ {w | A ≤ |w.im|}), ENNReal.ofReal |(w : ℂ).im| :=
-        ENNReal.tsum_le_tsum fun w ↦ ENNReal.ofReal_le_ofReal w.2.2
+        tsum_le_tsum fun w ↦ ENNReal.ofReal_le_ofReal w.2.2
     _ ≤ ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im| :=
-        ENNReal.tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal |w.im|) inter_subset_left
+        tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal |w.im|) inter_subset_left
     _ ≤ K * ENNReal.ofReal r := hK x r hr
 
 /-- For a separated two-sided Carleson sequence, `Σ_{λ ∈ Λ ∩ D(x,r)} (1 + |Im λ|) ≤ K r` for
@@ -228,7 +228,7 @@ theorem tsum_one_add_abs_im_le {Λ : Set ℂ} (hsep : IsSeparated Λ)
       = ∑' w : ↥(Λ ∩ ball (x : ℂ) r), (1 + ENNReal.ofReal |(w : ℂ).im|) := tsum_congr hsplit
     _ = ((Λ ∩ ball (x : ℂ) r).encard : ℝ≥0∞) +
           ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im| := by
-        rw [ENNReal.tsum_add, ENNReal.tsum_set_one]
+        rw [tsum_add, ENNReal.tsum_set_one]
     _ ≤ (K₁ * ENNReal.ofReal r + Real.toNNReal C * ENNReal.ofReal r) + K₀ * ENNReal.ofReal r := by
         refine add_le_add ?_ (hK₀ x r hr0)
         calc ((Λ ∩ ball (x : ℂ) r).encard : ℝ≥0∞)
@@ -255,9 +255,9 @@ theorem isCarlesonLarge_diracSum {Λ : Set ℂ} (hsep : IsSeparated Λ)
   rw [diracSum_apply _ _ measurableSet_ball]
   calc ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), c w
       ≤ ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
-        ENNReal.tsum_le_tsum fun w ↦ hc w w.2.1
+        tsum_le_tsum fun w ↦ hc w w.2.1
     _ ≤ ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
-        ENNReal.tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal (1 + |w.im|))
+        tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal (1 + |w.im|))
           (inter_subset_inter_left _ hΛ')
     _ ≤ K * ENNReal.ofReal r := hK x r hr
 
@@ -308,7 +308,7 @@ theorem IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I {Λ : Set ℂ} (hsep : IsSe
   · -- small radii: at most `(2/δ + 1)²` points, each of height `< r`
     calc ∑' w : ↥(e '' Λ ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im|
         ≤ ∑' _ : ↥(e '' Λ ∩ ball (x : ℂ) r), ENNReal.ofReal r :=
-          ENNReal.tsum_le_tsum fun w ↦ ENNReal.ofReal_le_ofReal (abs_im_lt_of_mem_ball w.2.2).le
+          tsum_le_tsum fun w ↦ ENNReal.ofReal_le_ofReal (abs_im_lt_of_mem_ball w.2.2).le
       _ = ((e '' Λ ∩ ball (x : ℂ) r).encard : ℝ≥0∞) * ENNReal.ofReal r :=
           ENNReal.tsum_set_const _ _
       _ ≤ ENNReal.ofReal C₁ * ENNReal.ofReal r := by
@@ -335,7 +335,7 @@ theorem IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I {Λ : Set ℂ} (hsep : IsSe
     calc ∑' w : ↥(Λ ∩ e ⁻¹' ball (x : ℂ) r), ENNReal.ofReal |(e w).im|
         ≤ ∑' w : ↥(Λ ∩ e ⁻¹' ball (x : ℂ) r),
             ENNReal.ofReal (1 + |a|) * ENNReal.ofReal (1 + |(w : ℂ).im|) := by
-          refine ENNReal.tsum_le_tsum fun w ↦ ?_
+          refine tsum_le_tsum fun w ↦ ?_
           rw [← ENNReal.ofReal_mul (by positivity)]
           apply ENNReal.ofReal_le_ofReal
           have him : (e w).im = (w : ℂ).im + a := by simp [he]
@@ -347,7 +347,7 @@ theorem IsTwoSidedCarlesonSeq.image_add_ofReal_mul_I {Λ : Set ℂ} (hsep : IsSe
           ENNReal.tsum_mul_left
       _ ≤ ENNReal.ofReal (1 + |a|) *
             ∑' w : ↥(Λ ∩ ball (x : ℂ) (r + |a|)), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
-          mul_le_mul_right (ENNReal.tsum_mono_subtype
+          mul_le_mul_right (tsum_mono_subtype
             (fun w : ℂ ↦ ENNReal.ofReal (1 + |w.im|)) hsub) _
       _ ≤ ENNReal.ofReal (1 + |a|) * (K * ENNReal.ofReal (r + |a|)) :=
           mul_le_mul_right (hK x _ (by linarith)) _

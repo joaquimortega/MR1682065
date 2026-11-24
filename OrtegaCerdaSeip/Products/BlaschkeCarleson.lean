@@ -86,7 +86,7 @@ theorem carleson_mono {Λ Λ' : Set ℂ} {C : ℝ≥0}
     (hΛ' : Λ' ⊆ Λ) :
     ∀ x : ℝ, ∀ r : ℝ, 0 < r →
       (∑' w : ↥(Λ' ∩ ball (x : ℂ) r), ENNReal.ofReal |(w : ℂ).im|) ≤ C * ENNReal.ofReal r :=
-  fun x r hr ↦ (ENNReal.tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal |w.im|)
+  fun x r hr ↦ (tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal |w.im|)
     (inter_subset_inter_left _ hΛ')).trans (hC x r hr)
 
 /-! ## Reflection invariance -/
@@ -129,7 +129,7 @@ theorem isHypSeparated_image_conj {Λ : Set ℂ} (h : IsHypSeparated Λ) :
 theorem isTwoSidedCarlesonSeq_mono {Λ Λ' : Set ℂ} (h : IsTwoSidedCarlesonSeq Λ) (hΛ' : Λ' ⊆ Λ) :
     IsTwoSidedCarlesonSeq Λ' := by
   obtain ⟨C, hC⟩ := h
-  exact ⟨C, fun x r hr ↦ (ENNReal.tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal |w.im|)
+  exact ⟨C, fun x r hr ↦ (tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal |w.im|)
     (inter_subset_inter_left _ hΛ')).trans (hC x r hr)⟩
 
 /-! ## The Poisson bound and the Blaschke condition -/
@@ -142,7 +142,7 @@ theorem sum_poisson_le_of_carleson {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im)
     {z : ℂ} (hz : 0 < z.im) :
     ∑' w : Λ, ENNReal.ofReal (z.im * (w : ℂ).im / ‖z - conj (w : ℂ)‖ ^ 2) ≤ 5 * C := by
   have h := tsum_abs_im_mul_poisson_le hC z.re hz
-  refine le_trans (ENNReal.tsum_le_tsum fun w ↦ ?_) (h.trans ?_)
+  refine le_trans (tsum_le_tsum fun w ↦ ?_) (h.trans ?_)
   · have hw := hup w w.2
     rw [abs_of_pos hw, ← ENNReal.ofReal_mul hw.le]
     apply ENNReal.ofReal_le_ofReal
@@ -262,7 +262,7 @@ theorem exists_uniformSep {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : Is
   obtain ⟨C, hC'⟩ := hC
   obtain ⟨δ, hδ, hsep⟩ := hhyp
   refine ⟨Real.exp (-(10 * C / δ ^ 2)), Real.exp_pos _, fun w hw ↦ ?_⟩
-  exact norm_blaschkeProd_ge_of_carleson (fun v hv ↦ hup v hv.1) (hB.mono sdiff_subset)
+  exact norm_blaschkeProd_ge_of_carleson (fun v hv ↦ hup v (mem_of_mem_sdiff hv)) (hB.mono sdiff_subset)
     (carleson_mono hC' sdiff_subset) hδ (hup w hw) fun μ hμ ↦
       hsep w hw μ hμ.1 (fun e ↦ hμ.2 e.symm) (mul_pos (hup w hw) (hup μ hμ.1))
 
@@ -306,7 +306,7 @@ theorem exists_norm_blaschkeProd_ge_mul_iInf {Λ : Set ℂ} (hup : ∀ w ∈ Λ,
       have h2 := pseudoHyp_triangle (hup w hw) hz (hup μ hμ.1)
       rw [pseudoHyp_comm w z] at h2
       linarith
-    have h1 := norm_blaschkeProd_ge_of_carleson (fun v hv ↦ hup v hv.1) (hB.mono sdiff_subset)
+    have h1 := norm_blaschkeProd_ge_of_carleson (fun v hv ↦ hup v (mem_of_mem_sdiff hv)) (hB.mono sdiff_subset)
       (carleson_mono hC' sdiff_subset) hδ3 hz hrest
     rw [blaschkeProd_eq_mul hup hB hw hz, norm_mul,
       norm_blaschkeFactor (ne_zero_of_im_pos (hup w hw))]

@@ -103,7 +103,7 @@ theorem exists_suffParams {τ : ℝ} (hτ : 0 < τ) {Λ : Set ℂ} (hC : IsTwoSi
         (∑' w : ↥(Λ ∩ {v : ℂ | |v.im| < A}), ENNReal.ofReal (f w)) +
           ∑' w : ↥(Λ ∩ {v : ℂ | A ≤ |v.im|}), ENNReal.ofReal (f w) := by
       conv_lhs => rw [hΛ]
-      exact ENNReal.tsum_union_le (fun w ↦ ENNReal.ofReal (f w)) _ _
+      exact tsum_union_le (fun w ↦ ENNReal.ofReal (f w)) _ _
     have h2 : ∑' w : ↥(Λ ∩ {v : ℂ | |v.im| < A}), ENNReal.ofReal (f w) =
         ∑' w : ↥(Λ ∩ {v : ℂ | |v.im| < A}),
           ENNReal.ofReal (poissonKer (|(w : ℂ).im| + R) (w : ℂ).re t) := by

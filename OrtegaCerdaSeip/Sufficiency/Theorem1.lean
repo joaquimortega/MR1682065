@@ -70,11 +70,11 @@ theorem exists_isCarlesonLarge_diracSum_le_mul {Λ : Set ℂ} (hsep : IsSeparate
   rw [diracSum_apply _ _ measurableSet_ball]
   calc ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), c w
       ≤ ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), (B : ℝ≥0∞) * ENNReal.ofReal (1 + |(w : ℂ).im|) :=
-        ENNReal.tsum_le_tsum fun w ↦ hc w w.2.1
+        tsum_le_tsum fun w ↦ hc w w.2.1
     _ = B * ∑' w : ↥(Λ' ∩ ball (x : ℂ) r), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
         ENNReal.tsum_mul_left
     _ ≤ B * ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal (1 + |(w : ℂ).im|) :=
-        mul_le_mul_right (ENNReal.tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal (1 + |w.im|))
+        mul_le_mul_right (tsum_mono_subtype (fun w : ℂ ↦ ENNReal.ofReal (1 + |w.im|))
           (inter_subset_inter_left _ hΛ')) _
     _ ≤ B * (K * ENNReal.ofReal r) := mul_le_mul_right (hK x r hr) _
     _ = ((K * B : ℝ≥0) : ℝ≥0∞) * ENNReal.ofReal r := by push_cast; ring
@@ -227,8 +227,8 @@ theorem differentiable_finInterp {H u a c : ℂ → ℂ} {s : Finset ℂ} (hH : 
     rintro y ⟨hyb, hyz⟩ hys
     exact hyz (hball y hys hyb)
   have hv_cont : ContinuousOn (u - k) (ball z r \ {z}) := by
-    refine (hud.continuousOn.mono hsubO).sub (ContinuousOn.div continuousOn_const
-      (by fun_prop) ?_)
+    have hden : Continuous fun y : ℂ ↦ (Real.pi : ℂ) * (y - z) := by fun_prop
+    refine (hud.continuousOn.mono hsubO).sub ((continuousOn_const (c := c z)).div hden.continuousOn ?_)
     rintro y ⟨-, hyz⟩
     exact mul_ne_zero hπ (sub_ne_zero.2 hyz)
   have heq : EqOn (u - k) g (ball z r \ {z}) :=
@@ -370,7 +370,7 @@ theorem norm_mul_le_of_lemma4_bound {τ ε C B δ : ℝ} {CL : ℝ≥0} (hε : 0
     have hne : (x : ℂ) ≠ w := fun h ↦ hreal w hwΛ (by rw [← h]; simp)
     have hpos : 0 < ‖(x : ℂ) - w‖ := norm_pos_iff.2 (sub_ne_zero.2 hne)
     have hinv : (‖(x : ℂ) - w‖₊ : ℝ≥0∞)⁻¹ = ENNReal.ofReal ‖(x : ℂ) - w‖⁻¹ := by
-      rw [ENNReal.ofReal_inv_of_pos hpos, ofReal_norm, enorm_eq_nnnorm]
+      rw [ENNReal.ofReal_inv_of_pos hpos, ofReal_norm, eNorm_eq_nnNorm]
     have hHx := norm_le_mul_norm_sub_of_eq_zero hτε hHB hHr (hH0 w hwΛ) him.le x
     have hcw : ‖cc w‖ ≤ 2 * Real.exp ε * B := by
       have h1 := hcc w hwΛ

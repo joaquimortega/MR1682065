@@ -86,7 +86,7 @@ private theorem sq_norm_sub_aux (z w : ℂ) :
 private theorem tsum_ofReal_le_of_sum_le_aux {S : Set ℂ} {g : ℂ → ℝ} (hg : ∀ z ∈ S, 0 ≤ g z) {A : ℝ}
     (h : ∀ F : Finset ℂ, (∀ z ∈ F, z ∈ S) → ∑ z ∈ F, g z ≤ A) :
     ∑' w : ↥S, ENNReal.ofReal (g w) ≤ ENNReal.ofReal A := by
-  rw [ENNReal.tsum_eq_iSup_sum]
+  rw [tsum_eq_iSup_sum]
   refine iSup_le fun s ↦ ?_
   rw [← ENNReal.ofReal_sum_of_nonneg (fun (w : ↥S) _ ↦ hg w w.2)]
   refine ENNReal.ofReal_le_ofReal ?_
@@ -367,7 +367,8 @@ theorem IsUniformlySeparated.tsum_im_le (hup : ∀ w ∈ Λ, 0 < w.im) (hU : IsU
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) (x : ℝ) {r : ℝ} (hr : 0 < r) :
     ∑' w : ↥(Λ ∩ ball (x : ℂ) r), ENNReal.ofReal (w : ℂ).im ≤
       ENNReal.ofReal (5 * (1 + 2 * Real.log δ⁻¹) * r) := by
-  refine tsum_ofReal_le_of_sum_le_aux (fun z hz ↦ (hup z hz.1).le) fun F hF ↦ ?_
+  refine tsum_ofReal_le_of_sum_le_aux (fun z (hz : z ∈ Λ ∩ ball (x : ℂ) r) ↦ (hup z hz.1).le)
+    fun F hF ↦ ?_
   have := hU.sum_im_le hup hδ hδ1 (t := x - r) (ℓ := 2 * r) (by positivity) F fun z hz ↦
     ⟨(hF z hz).1, mem_carlesonBox_of_mem_ball (hup z (hF z hz).1) (hF z hz).2⟩
   linarith
@@ -388,7 +389,7 @@ theorem IsInterpolatingWithConst.sum_im_le_of_mem_ball (hτ : 0 ≤ τ)
     ∑ z ∈ F, z.im ≤ 5 * (1 + 2 * Real.log (max K 1)) * r := by
   have hδ : 0 < (max K 1)⁻¹ := inv_pos.2 (lt_max_of_lt_right one_pos)
   have hδ1 : (max K 1)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (le_max_right _ _)
-  have := (h.isUniformlySeparated hτ).sum_im_le (fun w hw ↦ hw.2) hδ hδ1 (t := x - r)
+  have := (h.isUniformlySeparated hτ).sum_im_le (fun w hw ↦ mem_of_mem_inter_right hw) hδ hδ1 (t := x - r)
     (ℓ := 2 * r) (by positivity) F fun z hz ↦
       ⟨⟨(hF z hz).1, (hF z hz).2.1⟩, mem_carlesonBox_of_mem_ball (hF z hz).2.1 (hF z hz).2.2⟩
   rw [inv_inv] at this
@@ -399,7 +400,8 @@ theorem IsInterpolatingWithConst.tsum_im_le (hτ : 0 ≤ τ) (h : IsInterpolatin
     (x : ℝ) {r : ℝ} (hr : 0 < r) :
     ∑' w : ↥(Λ ∩ {z : ℂ | 0 < z.im} ∩ ball (x : ℂ) r), ENNReal.ofReal (w : ℂ).im ≤
       ENNReal.ofReal (5 * (1 + 2 * Real.log (max K 1)) * r) := by
-  refine tsum_ofReal_le_of_sum_le_aux (fun z hz ↦ hz.1.2.le) fun F hF ↦ ?_
+  refine tsum_ofReal_le_of_sum_le_aux
+    (fun z (hz : z ∈ Λ ∩ {z : ℂ | 0 < z.im} ∩ ball (x : ℂ) r) ↦ hz.1.2.le) fun F hF ↦ ?_
   exact h.sum_im_le_of_mem_ball hτ x hr F fun z hz ↦ ⟨(hF z hz).1.1, (hF z hz).1.2, (hF z hz).2⟩
 
 /-- **Two-sided Carleson condition**: the upper half directly, the lower half by reflection

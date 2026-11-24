@@ -485,9 +485,9 @@ theorem blaschkeProd_eq_mul {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w.im) (hB : 
     {w z : ℂ} (hw : w ∈ Λ) (hz : 0 < z.im) :
     blaschkeProd Λ z = blaschkeFactor w z * blaschkeProd (Λ \ {w}) z := by
   have hm : Multipliable fun v : (Λ \ {w} : Set ℂ) ↦ blaschkeFactor v z :=
-    multipliable_blaschkeFactor (fun v hv ↦ hup v hv.1) (hB.mono sdiff_subset) hz
+    multipliable_blaschkeFactor (fun v hv ↦ hup v (mem_of_mem_sdiff hv)) (hB.mono sdiff_subset) hz
   have hΛ : {w} ∪ (Λ \ {w}) = Λ := Set.union_sdiff_cancel (singleton_subset_iff.2 hw)
-  have h := Multipliable.tprod_union_disjoint (f := fun v ↦ blaschkeFactor v z)
+  have h := Multipliable.tprod_union_of_disjoint (f := fun v ↦ blaschkeFactor v z)
     (s := {w}) (t := Λ \ {w}) disjoint_sdiff_right Multipliable.of_finite hm
   have hs : ∏' x : ({w} : Set ℂ), blaschkeFactor (x : ℂ) z = blaschkeFactor w z :=
     tprod_singleton w (fun v ↦ blaschkeFactor v z)
@@ -499,7 +499,7 @@ theorem norm_blaschkeProd_le_pseudoHyp {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w
     (hB : IsBlaschkeSeq Λ) {z w : ℂ} (hz : 0 < z.im) (hw : w ∈ Λ) :
     ‖blaschkeProd Λ z‖ ≤ pseudoHyp z w := by
   rw [blaschkeProd_eq_mul hup hB hw hz, norm_mul, norm_blaschkeFactor (ne_zero_of_im_pos (hup w hw)) z]
-  have := norm_blaschkeProd_le_one (Λ := Λ \ {w}) (fun v hv ↦ hup v hv.1)
+  have := norm_blaschkeProd_le_one (Λ := Λ \ {w}) (fun v hv ↦ hup v (mem_of_mem_sdiff hv))
     (hB.mono sdiff_subset) hz
   calc pseudoHyp z w * ‖blaschkeProd (Λ \ {w}) z‖ ≤ pseudoHyp z w * 1 :=
         mul_le_mul_of_nonneg_left this (pseudoHyp_nonneg _ _)
@@ -511,7 +511,7 @@ theorem hasDerivAt_blaschkeProd_of_mem {Λ : Set ℂ} (hup : ∀ w ∈ Λ, 0 < w
     HasDerivAt (blaschkeProd Λ) (conj w / w / (w - conj w) * blaschkeProd (Λ \ {w}) w) w := by
   have hw0 := hup w hw
   have hdiff : DifferentiableAt ℂ (blaschkeProd (Λ \ {w})) w :=
-    (differentiableOn_blaschkeProd (fun v hv ↦ hup v hv.1) (hB.mono sdiff_subset)).differentiableAt
+    (differentiableOn_blaschkeProd (fun v hv ↦ hup v (mem_of_mem_sdiff hv)) (hB.mono sdiff_subset)).differentiableAt
       (isOpen_upperHalf.mem_nhds hw0)
   have h1 := (hasDerivAt_blaschkeFactor_self hw0.ne').mul hdiff.hasDerivAt
   have hbw : blaschkeFactor w w = 0 := by simp [blaschkeFactor]
@@ -633,9 +633,8 @@ theorem norm_le_mul_pseudoHyp_of_eq_zero {f : ℂ → ℂ} {M : ℝ} {w : ℂ} (
       rw [← h, norm_one] at hζ
       exact lt_irrefl _ hζ
     have hφ : DifferentiableAt ℂ (moebiusUpper w) ζ := by
-      show DifferentiableAt ℂ (fun ζ ↦ (w - conj w * ζ) / (1 - ζ)) ζ
-      exact ((differentiableAt_const _).sub (differentiableAt_id.const_mul _)).div
-        ((differentiableAt_const _).sub differentiableAt_id) h1
+      unfold moebiusUpper
+      fun_prop (disch := exact h1)
     have hfφ : DifferentiableAt ℂ f (moebiusUpper w ζ) :=
       hf.differentiableAt (isOpen_upperHalf.mem_nhds (moebiusUpper_pos hw hζ))
     exact (hfφ.comp ζ hφ).differentiableWithinAt

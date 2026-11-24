@@ -366,7 +366,7 @@ theorem exists_tsum_poissonKer_liftHeight_le {Λ : Set ℂ} (hsep : IsSeparated 
     calc ∑' w : Λ, ENNReal.ofReal (poissonKer (liftHeight A R w) (w : ℂ).re t)
         ≤ ∑' w : Λ, ENNReal.ofReal C *
             ENNReal.ofReal ((1 + |(w : ℂ).im|) * (1 / (‖(w : ℂ) - t‖ ^ 2 + 1 ^ 2))) :=
-          ENNReal.tsum_le_tsum fun w ↦ by
+          tsum_le_tsum fun w ↦ by
             rw [← ENNReal.ofReal_mul hC0]
             exact ENNReal.ofReal_le_ofReal (poissonKer_liftHeight_le hA hR w t)
       _ = ENNReal.ofReal C *
