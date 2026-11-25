@@ -4,7 +4,7 @@
 - Reference copy (gitignored): `literature/1-s2.0-S0022123698933572-main.pdf` (16 pages = journal pp. 400–415).
 - Page references `[p. 405]` are to the journal pagination.
 
-**Lean project.** Library `OrtegaCerdaSeip`, namespace `OCS`, Lean/Mathlib v4.35.0. The statement-level definitions are in `OrtegaCerdaSeip/Defs.lean` (imports only Mathlib); the main statements are in `comparator/statements.lean`.
+**Lean project.** Library `OrtegaCerdaSeip`, namespace `OCS`, Lean/Mathlib v4.36.0 (the blueprint was written for v4.35.0; the Lean statements quoted in it are those of the implementation, before the final quality pass, which split long proofs and merged duplicated auxiliary lemmas; the code is authoritative). The statement-level definitions are in `OrtegaCerdaSeip/Defs.lean` (imports only Mathlib); the main statements are in `comparator/statements.lean`.
 
 **Companion projects.** Same author, same toolchain:
 - `../MR1340337`: Berndtsson–Ortega-Cerdà 1995, namespace `BOC`.

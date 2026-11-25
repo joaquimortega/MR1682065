@@ -59,7 +59,7 @@ Both are proved here for complex sequences, following Beurling's Mittag-Leffler 
 
 **Not formalized.** §5, an alternative proof of sufficiency via Earl's interpolating Blaschke products.
 
-**Corrections and gaps in the paper.** Details are in `NOTEBOOK.md`: 42 entries, checked by five rounds of independent referee agents.
+**Corrections and gaps in the paper.** Details are in `NOTEBOOK.md`: 42 entries, checked by five rounds of independent referee agents. A corrected version of the paper, with these corrections incorporated, is in [`fixed/paper.pdf`](fixed/paper.pdf).
 - Lemma 4 is applied on p. 410 to a measure that does not satisfy its hypothesis at small scales. The formalization proves a large-scale version (`lemma4_strong`) and applies that, with a missing factor `π` restored (N-20).
 - The function `h` of p. 408 is not constant for the printed `F_Λ` (N-04). The fix is corrected convergence factors.
 - Estimate (5) and `|U_m − U_{m_R}| ≲ 1` fail when `Λ` approaches the real axis (N-35, N-36). One-sided bounds suffice.
@@ -75,10 +75,11 @@ Both are proved here for complex sequences, following Beurling's Mittag-Leffler 
 | `blueprint/` | The plan: one Markdown file per module, with a detailed proof, the Lean statements and explicit dependencies, plus implementation notes. Start with `blueprint/README.md`. |
 | `reviews/` | The independent referee reports on the blueprint (rv1–rv4 for v1.0, rv5 for phase 2). |
 | `OrtegaCerdaSeip/Defs.lean` | All definitions appearing in the main statements. Imports only Mathlib. |
-| `OrtegaCerdaSeip/**.lean` | The formalization (about 20,000 lines in 50 files). `Beurling/` holds phase 2: weak limits, the stability theorem and Beurling's Lemma 2. |
+| `OrtegaCerdaSeip/**.lean` | The formalization (about 20,600 lines in 50 files). `Beurling/` holds phase 2: weak limits, the stability theorem and Beurling's Lemma 2. |
 | `OrtegaCerdaSeip/Main.lean` | Assembles Theorems 1 and 2 and imports every module with a main result. |
 | `OCSChallenge.lean`, `OCSSolution.lean`, `comparator/` | The self-contained statement file and the comparator setup. |
 | `NOTEBOOK.md` | Errata, gaps, clarifications and simplifications found in the source (N-xx), and implementation notes (I-xx). |
+| `fixed/paper.pdf` | The corrected paper (its TeX source and the version with the changes marked are kept locally). |
 | `formalization.yaml` | Metadata in the [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) format. |
 | `scripts/` | `make_challenge.py`, `check_statements.py` (the statement freeze check), `make_imports.py`, `new_worktree.sh`. |
 
@@ -96,7 +97,52 @@ lake exe cache get   # once
 lake build
 ```
 
-Toolchain: Lean v4.35.0, Mathlib v4.35.0.
+Toolchain: Lean v4.36.0, Mathlib v4.36.0.
+
+## Quality pass (Tau Ceti filters)
+
+Final pass (November 2026, after the port to Lean/Mathlib v4.36.0). Mechanical filters, all
+passing on the final tree:
+
+- no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds
+  anywhere in `OrtegaCerdaSeip/` (`grep`); axioms of all 18 main results of
+  `comparator/config.json`: `propext`, `Classical.choice`, `Quot.sound`;
+- `lake build OrtegaCerdaSeip OCSChallenge OCSSolution` with the Mathlib standard linter set on
+  `OrtegaCerdaSeip` (`weak.linter.mathlibStandardSet`, `unusedVariables.analyzeTactics`,
+  `longFile = 1500`): **0 errors, 0 warnings, 0 infos** (only the `sorry` warnings of
+  `OCSChallenge.lean`); every file has the copyright header and a module docstring; longest file
+  1028 lines;
+- Mathlib environment linters (`#lint in OrtegaCerdaSeip`, 15 linters incl. `docBlame`,
+  `unusedArguments`): **0 errors in 1178 declarations**;
+- no declaration is longer than 100 lines (57 of 51–100 lines remain).
+
+Not applied (or only partly):
+
+- Tau Ceti requires every file to be a `module`; here only `Defs.lean` is (it must be, for the
+  comparator challenge); the proof files use plain `import`.
+- No hypothesis of a main theorem was dropped (the frozen statements are kept for fidelity).
+- Q1/Q2 were a systematic but heuristic sweep (short lemmas restating Mathlib, repeated blocks,
+  statements repeated across files), not a statement-by-statement audit.
+
+```
+Quality pass:
+- Q1 Mathlib duplicates: checked — no project lemma restates a Mathlib lemma; declined:
+  `ennreal_limsup_add_le` stays (Mathlib's `ENNReal.limsup_add_le` needs a `CountableInterFilter`,
+  which `atTop : Filter ℝ` is not).
+- Q2 project duplicates: changed — the layer-cake argument shared by
+  `IsCarlesonLarge.lintegral_poisson_le` and `IsCarlesonWith.lintegral_poisson_le_two` is now
+  `lintegral_poisson_le_of_measure_lt_le`; the Poisson kernels `pker`/`pconv` and
+  `poissonKer`/`poissonConv` (same definitions in two files) are merged; the norm identities of
+  `SepCarleson` merged into `Products/Blaschke`; `isBlaschkeSeq_image_conj` (one-line wrapper)
+  and a second copy of `abs_im_ofReal_mul` removed.
+- Q3 hypotheses: checked — `unusedArguments` and the unused-variables linter report nothing in
+  non-main statements; hypotheses of the main theorems are frozen.
+- Q4 section variables: checked — no declaration picks up an unused `variable`.
+- Q5 proofs: changed — the 6 declarations over 100 lines (`beurling_lemma2`,
+  `eq_zero_of_dense_zeros`, `exists_finset_real_near`, `multErr_log_eq_neg_integral`,
+  `exists_abs_sum_multErr_sub_log_infDist_le`, `integral_dbar_div_eq`) were split into helper
+  lemmas; no declaration now exceeds 100 lines.
+```
 
 ## License
 

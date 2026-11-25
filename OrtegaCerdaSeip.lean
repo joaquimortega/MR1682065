@@ -53,3 +53,12 @@ import OrtegaCerdaSeip.Beurling.WeakLimits
 import OrtegaCerdaSeip.Beurling.Stability
 import OrtegaCerdaSeip.Beurling.Lemma2
 import OrtegaCerdaSeip.Main
+
+/-!
+# Ortega-Cerdà – Seip (1999): root module
+
+Imports every module of the formalization of J. Ortega-Cerdà, K. Seip, *Multipliers for entire
+functions and an interpolation problem of Beurling*, J. Funct. Anal. 162 (1999), 400–415.
+The main results and their Lean names are listed in `README.md`; their statements are collected
+in `comparator/statements.lean`.
+-/

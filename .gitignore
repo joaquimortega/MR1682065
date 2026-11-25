@@ -5,6 +5,10 @@
 # Source papers and books are kept locally only.
 *.pdf
 
+# Corrected paper: only its PDF is committed; sources, diff and original stay local.
+fixed/*
+!fixed/paper.pdf
+
 # Claude Code session files
 .claude/
 *.djvu
