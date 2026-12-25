@@ -97,12 +97,12 @@ lake exe cache get   # once
 lake build
 ```
 
-Toolchain: Lean v4.36.0, Mathlib v4.36.0.
+Toolchain: Lean v4.37.0-rc2, Mathlib commit `a7bad5a`.
 
 ## Quality pass (Tau Ceti filters)
 
-Final pass (November 2026, after the port to Lean/Mathlib v4.36.0). Mechanical filters, all
-passing on the final tree:
+Final pass in November 2026 (Lean/Mathlib v4.36.0); the mechanical filters were run again after the
+port to Lean v4.37.0-rc2 (25 December 2026). All pass on the present tree:
 
 - no `sorry`, `admit`, `axiom`, `native_decide`, `set_option`, `nolint` or `have _ := h` workarounds
   anywhere in `OrtegaCerdaSeip/` (`grep`); axioms of all 18 main results of
@@ -110,16 +110,14 @@ passing on the final tree:
 - `lake build OrtegaCerdaSeip OCSChallenge OCSSolution` with the Mathlib standard linter set on
   `OrtegaCerdaSeip` (`weak.linter.mathlibStandardSet`, `unusedVariables.analyzeTactics`,
   `longFile = 1500`): **0 errors, 0 warnings, 0 infos** (only the `sorry` warnings of
-  `OCSChallenge.lean`); every file has the copyright header and a module docstring; longest file
-  1028 lines;
-- Mathlib environment linters (`#lint in OrtegaCerdaSeip`, 15 linters incl. `docBlame`,
+  `OCSChallenge.lean`); every file is a `module` and has the copyright header and a module
+  docstring; longest file 1030 lines;
+- Mathlib environment linters (`#lint in OrtegaCerdaSeip`, 14 linters incl. `docBlame`,
   `unusedArguments`): **0 errors in 1178 declarations**;
 - no declaration is longer than 100 lines (57 of 51–100 lines remain).
 
 Not applied (or only partly):
 
-- Tau Ceti requires every file to be a `module`; here only `Defs.lean` is (it must be, for the
-  comparator challenge); the proof files use plain `import`.
 - No hypothesis of a main theorem was dropped (the frozen statements are kept for fidelity).
 - Q1/Q2 were a systematic but heuristic sweep (short lemmas restating Mathlib, repeated blocks,
   statements repeated across files), not a statement-by-statement audit.

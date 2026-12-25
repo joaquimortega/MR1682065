@@ -395,3 +395,6 @@ The formal proof follows referee rv2's route: the Cauchy estimate on discs of ra
 - **Constants.** The project's Lipschitz bound for `|f|e^{-τ|Im|}` is `e^{2τ} sup_ℝ|f|`, not the sharp Bernstein constant `τ sup|f|`. The blueprint's `η = 1/(4τ)` in "removing a point" was wrong for `τ < 1` (rv5). The code uses `η = e^{-2τ}/4`.
 - **Dividing out zeros.** `MemBernstein.dslope_mem`, then `HasFPowerSeriesAt.eq_pow_order_mul_iterate_dslope` and `iterate_dslope_fslope_ne_zero` for zeros of higher order. A lemma named `MemBernstein.dslope` would shadow `dslope` inside its own proof.
 - **Empty sets.** `IsInterpolatingWithConst τ ∅ K ↔ K = 0`, because the data bound `M` may be negative. `isInterpolatingWithConst_ulimSet` therefore assumes the limit set is nonempty, and M18 treats an empty limit separately.
+
+### I-19 — Port to Lean v4.37.0-rc2 (25 December 2026)
+The project was moved from Lean / Mathlib v4.36.0 to Lean v4.37.0-rc2 and Mathlib `a7bad5a`. No statement and no definition changed: `OCSChallenge.lean` is the same file. All the files are now modules (`module`, `public import`, `@[expose] public noncomputable section`). One lemma of Mathlib has a new name (`LinearEquiv.coe_toLinearMap`), and the elements of subtypes use `.property` instead of `.2`, as the new Mathlib linter asks.

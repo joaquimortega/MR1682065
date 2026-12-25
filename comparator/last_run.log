@@ -1,6 +1,6 @@
 Resolving dependencies
 Building OCSChallenge
-⚠ [18250/18252] Replayed OCSChallenge
+⚠ [18399/18401] Replayed OCSChallenge
 warning: OCSChallenge.lean:190:8: declaration uses `sorry`
 warning: OCSChallenge.lean:197:8: declaration uses `sorry`
 warning: OCSChallenge.lean:203:8: declaration uses `sorry`
@@ -19,12 +19,11 @@ warning: OCSChallenge.lean:291:8: declaration uses `sorry`
 warning: OCSChallenge.lean:298:8: declaration uses `sorry`
 warning: OCSChallenge.lean:305:8: declaration uses `sorry`
 warning: OCSChallenge.lean:310:8: declaration uses `sorry`
-Build completed successfully (18252 jobs).
+Build completed successfully (18401 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OCS.theorem1, OCS.theorem1_of_beurlingLemma2, OCS.theorem1_sufficiency, OCS.theorem1_necessity_separated_carleson, OCS.theorem1_necessity_density, OCS.theorem1_necessity_density_of_beurlingLemma2, OCS.lemma3, OCS.lemma4, OCS.theoremOCS, OCS.beurling_lemma1, OCS.lemma5, OCS.theorem2_necessity_le, OCS.theorem2_necessity, OCS.theorem2_necessity_of_beurlingStability, OCS.theorem2_sufficiency, OCS.theorem2, OCS.beurling_lemma2, OCS.beurling_stability, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OCSChallenge
 Building OCSSolution
-Build completed successfully (18354 jobs).
+Build completed successfully (18504 jobs).
 Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OCS.theorem1, OCS.theorem1_of_beurlingLemma2, OCS.theorem1_sufficiency, OCS.theorem1_necessity_separated_carleson, OCS.theorem1_necessity_density, OCS.theorem1_necessity_density_of_beurlingLemma2, OCS.lemma3, OCS.lemma4, OCS.theoremOCS, OCS.beurling_lemma1, OCS.lemma5, OCS.theorem2_necessity_le, OCS.theorem2_necessity, OCS.theorem2_necessity_of_beurlingStability, OCS.theorem2_sufficiency, OCS.theorem2, OCS.beurling_lemma2, OCS.beurling_stability, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OCSSolution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution
 Your solution is okay!
-exit=0

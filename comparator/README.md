@@ -14,7 +14,7 @@
 | `../scripts/make_challenge.py` | Regenerates `OCSChallenge.lean` and `config.json` from `Defs.lean` and `statements.lean`. |
 | `../OCSSolution.lean` | `import OrtegaCerdaSeip`. The project proves the theorems with the same names (namespace `OCS`). |
 | `config.json` | The comparator configuration (18 theorems). |
-| `last_run.log` | The output of the last run (2026-11-25, Lean/Mathlib v4.36.0, after the final quality pass: all 18 theorems accepted). |
+| `last_run.log` | The output of the last run (2026-12-25, Lean v4.37.0-rc2, Mathlib `a7bad5a`: all 18 theorems accepted). |
 
 ## The 18 theorems
 

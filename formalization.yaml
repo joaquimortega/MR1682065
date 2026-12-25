@@ -182,7 +182,7 @@ status:
         Hahn–Banach are Mathlib's.
       - Not formalized: Section 5 (an alternative proof of sufficiency via Earl's interpolating
         Blaschke products [E]).
-      - Size: about 20,600 lines of Lean in 50 files under OrtegaCerdaSeip/ (Lean/Mathlib v4.36.0); phase 2 (M16–M19)
+      - Size: about 20,600 lines of Lean in 50 files under OrtegaCerdaSeip/ (Lean v4.37.0-rc2, Mathlib a7bad5a); phase 2 (M16–M19)
         is about 2,150 lines.
   sorry_count: 0
   sorry_in_definitions: 0
